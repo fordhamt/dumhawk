@@ -38,6 +38,11 @@ const STATIC = [
   { loc: `${SITE}/only-floofs/privacy`, priority: "0.2", changefreq: "yearly" },
   { loc: `${SITE}/only-floofs/terms`, priority: "0.2", changefreq: "yearly" },
   { loc: `${SITE}/only-floofs/child-safety`, priority: "0.2", changefreq: "yearly" },
+  // Critter Derby: Pet Marble Run marketing, Twitch OBS Studio, Settle It! picker & privacy.
+  { loc: `${SITE}/critter-derby/`, priority: "0.9", changefreq: "weekly" },
+  { loc: `${SITE}/critter-derby/twitch/`, priority: "0.8", changefreq: "weekly" },
+  { loc: `${SITE}/critter-derby/settle-it/`, priority: "0.8", changefreq: "weekly" },
+  { loc: `${SITE}/critter-derby/privacy/`, priority: "0.2", changefreq: "yearly" },
 ];
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>

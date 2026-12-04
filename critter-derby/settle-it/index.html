@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Marble Race Decision Maker & 弹珠抽签器 — Critter Derby Settle It!</title>
+  <meta name="description" content="Free instant marble race random picker! Supports English, 简体中文, 繁體中文, 日本語 & more — enter up to 16 choices and watch marbles bounce to settle any group decision." />
+  <link rel="canonical" href="https://dumhawk.com/critter-derby/settle-it/" />
+  <style>
+:root { --surface:#FAFCFF; --border:#3B82F6; --gold:#FFD84D; --cta:#EA580C; --cta-dark:#9A3412; --ink:#102A52; --footer:#102A52; }
+@media (prefers-color-scheme: dark) {
+  :root { --surface:#152546; --border:#38BDF8; --ink:#F4F8FF; --footer:#CBE2FF; }
+  body { background:linear-gradient(180deg,#091326 0%,#0F1D3A 55%,#16284C 100%) !important; }
+}
+* { box-sizing:border-box; font-family: ui-rounded, 'SF Pro Rounded', 'PingFang SC', 'PingFang TC', system-ui, sans-serif; }
+body { margin:0; background:linear-gradient(180deg,#1E6FE8 0%,#58B4FF 52%,#DCEFFE 100%); color:var(--ink); min-height:100vh; }
+.wrap { max-width:860px; margin:0 auto; padding:22px 18px 64px; text-align:center; }
+.topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+select { background:var(--surface); color:var(--ink); border:2px solid var(--border); border-radius:999px; padding:6px 14px; font-weight:800; cursor:pointer; }
+.card { background:var(--surface); border:2.5px solid var(--border); border-radius:28px; padding:24px 20px; box-shadow:0 16px 36px rgba(16,42,82,0.20); margin-top:16px; text-align:center; }
+h1 { font-size:clamp(1.9rem,5vw,3rem); margin:8px 0; color:#FFFFFF; text-shadow:0 4px 0 #102A52, 0 8px 18px rgba(16,42,82,0.32); -webkit-text-stroke:1.5px #102A52; font-weight:900; }
+.pill { display:inline-block; background:#102A52; color:#FFFFFF; border:2px solid var(--gold); border-radius:999px; padding:6px 16px; font-weight:800; font-size:0.88rem; }
+.btn { display:inline-block; background:linear-gradient(180deg,#FF8C1A,var(--cta)); color:#fff; text-decoration:none; font-weight:900; font-size:1.1rem; padding:13px 26px; border-radius:999px; border:3px solid #FAFCFF; box-shadow:0 5px 0 var(--cta-dark), 0 10px 22px rgba(16,42,82,0.24); cursor:pointer; margin:6px; }
+canvas { width:100%; max-width:440px; height:520px; background:linear-gradient(180deg,#E0F2FE,#BAE6FD); border-radius:22px; border:4px solid #2563EB; display:block; margin:14px auto; box-shadow:inset 0 4px 16px rgba(16,42,82,0.14); }
+input { width:100%; padding:12px 14px; border-radius:14px; border:2px solid var(--border); background:var(--surface); color:var(--ink); font-size:1rem; font-weight:700; margin-bottom:10px; }
+footer { margin-top:28px; font-size:0.9rem; color:var(--footer); font-weight:700; }
+footer a { color:var(--footer); margin:0 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <span id="sPill" class="pill">FREE INSTANT MARBLE RACE PICKER</span>
+      <select id="langSel" aria-label="Language" onchange="setLang(this.value)">
+        <option value="en">🌐 English</option>
+        <option value="zh-CN">🇨🇳 简体中文</option>
+        <option value="zh-TW">🇹🇼 繁體中文</option>
+        <option value="ja">🇯🇵 日本語</option>
+        <option value="ko">🇰🇷 한국어</option>
+      </select>
+    </div>
+    <h1 id="sTitle">SETTLE IT! DERBY</h1>
+    <div class="card">
+      <p id="sHint" style="margin-top:0;font-weight:700;"></p>
+      <input id="choices" value="Pizza, Sushi, Tacos, Burgers" aria-label="Choices" />
+      <button id="sDrop" class="btn" onclick="startRace()">🏁 DROP MARBLES!</button>
+      <div id="winnerBanner" style="font-size:1.3rem;font-weight:900;color:#C54308;min-height:32px;margin-top:6px;"></div>
+      <canvas id="track" width="440" height="520"></canvas>
+      <p id="sUpsell" style="font-weight:800;margin-bottom:6px;"></p>
+      <a id="sCta" class="btn" href="https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=utm_source%3Dweb_settle_it">RACE 100 NAMES IN 3D ON GOOGLE PLAY</a>
+    </div>
+    <footer><a href="/critter-derby/">Critter Derby Home</a> · <a href="/critter-derby/privacy/">Privacy Policy</a></footer>
+  </div>
+  <script>
+    const STR = {
+      'en': { pill:'FREE MARBLE RACE PICKER', title:'SETTLE IT! DERBY', hint:'Enter choices separated by commas and drop the marbles!', def:'Pizza, Sushi, Tacos, Burgers', drop:'🏁 DROP MARBLES!', racing:'Racing...', win:'🏆 WINNER: ', up:'Want 3D obstacle courses & up to 100 names at once?', cta:'RACE IN 3D ON GOOGLE PLAY' },
+      'zh-CN': { pill:'免费在线弹珠抽签器', title:'命运抽签赛！', hint:'输入选项（支持中文逗号或顿号分隔），让萌宠弹珠帮你做决定！', def:'火锅、奶茶、烧烤、寿司、披萨', drop:'🏁 发射弹珠！', racing:'冲刺中...', win:'🏆 冠军选择：', up:'想要体验 6 大 3D 赛道与 100 个名字同场抽签？', cta:'下载安卓完整 3D 版' },
+      'zh-TW': { pill:'免費線上彈珠抽籤器', title:'命運抽籤賽！', hint:'輸入選項（支援逗號或頓號分隔），交給彈珠決定今天吃什麼！', def:'火鍋、珍奶、燒肉、壽司、鹹酥雞', drop:'🏁 發射彈珠！', racing:'衝刺中...', win:'🏆 冠軍選擇：', up:'想玩 6 大 3D 機關賽道與 100 人名單同場大亂鬥？', cta:'下載 Android 完整 3D 版' },
+      'ja': { pill:'無料マーブル抽選メーカー', title:'おまかせ抽選レース！', hint:'候補をカンマ区切りで入力してマーブルを落とそう！', def:'寿司、ラーメン、焼肉、カレー、ピザ', drop:'🏁 スタート！', racing:'レース中...', win:'🏆 優勝：', up:'6つの3Dコース＆最大100名抽選はアプリ版で！', cta:'Google Play で3D版を遊ぶ' },
+      'ko': { pill:'무료 구슬 뽑기 레이스', title:'운명 결정 레이스!', hint:'항목을 쉼표로 입력하고 구슬을 떨어뜨리세요!', def:'삼겹살, 치킨, 떡볶이, 초밥, 피자', drop:'🏁 구슬 출발!', racing:'레이스 중...', win:'🏆 우승: ', up:'3D 장애물 트랙과 최대 100명 추첨을 원하시나요?', cta:'Google Play에서 3D로 플레이' }
+    };
+    let curLang = 'en';
+    const cv = document.getElementById('track'), ctx = cv.getContext('2d');
+    const palette = ['#FF7A45','#47C5FF','#FF6E9F','#56C972','#FFB800','#A78BFA','#F97316','#14B8A6'];
+    const pegs = [];
+    for (let r = 0; r < 8; r++) {
+      const cols = (r % 2 === 0) ? 6 : 5;
+      const startX = (440 - (cols - 1) * 62) / 2;
+      for (let c = 0; c < cols; c++) pegs.push({ x: startX + c * 62, y: 95 + r * 46, r: 7 });
+    }
+    let marbles = [], winner = null, animId = null;
+    function setLang(code) {
+      curLang = STR[code] ? code : 'en';
+      const s = STR[curLang];
+      document.getElementById('langSel').value = curLang;
+      document.getElementById('sPill').textContent = s.pill;
+      document.getElementById('sTitle').textContent = s.title;
+      document.getElementById('sHint').textContent = s.hint;
+      document.getElementById('sDrop').textContent = s.drop;
+      document.getElementById('sUpsell').textContent = s.up;
+      document.getElementById('sCta').textContent = s.cta;
+      document.getElementById('choices').value = s.def;
+      startRace();
+    }
+    function startRace() {
+      const s = STR[curLang];
+      const items = document.getElementById('choices').value.split(/[,，、;；\n]+/).map(x => x.trim()).filter(Boolean).slice(0, 16);
+      if (items.length < 2) items.push('A', 'B');
+      winner = null;
+      document.getElementById('winnerBanner').textContent = s.racing;
+      marbles = items.map((label, i) => ({
+        label, color: palette[i % palette.length],
+        x: 60 + (320 / Math.max(1, items.length - 1)) * i + (Math.random() - 0.5) * 10,
+        y: 28 + Math.random() * 10, vx: (Math.random() - 0.5) * 1.6, vy: 0, r: 14
+      }));
+      if (animId) cancelAnimationFrame(animId);
+      step();
+    }
+    function step() {
+      ctx.clearRect(0, 0, 440, 520);
+      for (let x = 0; x < 440; x += 22) {
+        ctx.fillStyle = ((x / 22) % 2 === 0) ? '#102A52' : '#FAFCFF';
+        ctx.fillRect(x, 476, 22, 16);
+      }
+      for (const p of pegs) {
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#2563EB'; ctx.fill();
+        ctx.strokeStyle = '#FAFCFF'; ctx.lineWidth = 2; ctx.stroke();
+      }
+      for (const m of marbles) {
+        m.vy += 0.22; m.x += m.vx; m.y += m.vy;
+        if (m.x < m.r + 10) { m.x = m.r + 10; m.vx = Math.abs(m.vx) * 0.75; }
+        if (m.x > 430 - m.r) { m.x = 430 - m.r; m.vx = -Math.abs(m.vx) * 0.75; }
+        for (const p of pegs) {
+          const dx = m.x - p.x, dy = m.y - p.y, d = Math.hypot(dx, dy);
+          if (d < m.r + p.r && d > 0.01) {
+            const nx = dx / d, ny = dy / d;
+            m.x = p.x + nx * (m.r + p.r + 0.5); m.y = p.y + ny * (m.r + p.r + 0.5);
+            const dot = m.vx * nx + m.vy * ny;
+            m.vx = (m.vx - 2 * dot * nx) * 0.72 + (Math.random() - 0.5) * 0.9;
+            m.vy = (m.vy - 2 * dot * ny) * 0.72;
+          }
+        }
+        if (!winner && m.y >= 476) {
+          winner = m;
+          document.getElementById('winnerBanner').textContent = STR[curLang].win + m.label + '!';
+        }
+        ctx.beginPath(); ctx.arc(m.x, Math.min(m.y, 500), m.r, 0, Math.PI * 2);
+        ctx.fillStyle = m.color; ctx.fill();
+        ctx.strokeStyle = '#3E1F09'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.beginPath(); ctx.arc(m.x - 4, Math.min(m.y, 500) - 4, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fill();
+        ctx.fillStyle = '#3E1F09'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(m.label, m.x, Math.min(m.y, 500) - 19);
+      }
+      if (marbles.some(m => m.y < 500)) animId = requestAnimationFrame(step);
+    }
+    const raw = (navigator.language || 'en').toLowerCase();
+    setLang(raw.includes('zh-tw') || raw.includes('zh-hk') || raw.includes('hant') ? 'zh-TW' : raw.startsWith('zh') ? 'zh-CN' : raw.startsWith('ja') ? 'ja' : raw.startsWith('ko') ? 'ko' : 'en');
+  </script>
+</body>
+</html>

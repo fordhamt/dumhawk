@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Critter Derby: Pet Marble Run — 萌宠弹珠 / 萌寵彈珠大亂鬥 | DUMHAWK</title>
+  <meta name="description" content="Race up to 100 cute glossy pet marbles down 6 chaotic 3D obstacle courses! Supports English, 简体中文, 繁體中文, 日本語, 한국어, Español, Português, Deutsch & Français." />
+  <link rel="canonical" href="https://dumhawk.com/critter-derby/" />
+  <meta property="og:title" content="Critter Derby: Pet Marble Run (萌宠弹珠 / 萌寵彈珠)" />
+  <meta property="og:description" content="Chaotic 100-marble 3D obstacle derbies, 38 collectible pet marbles, Sumo Royale, Free Track Studio & live Twitch !play!" />
+  <meta property="og:url" content="https://dumhawk.com/critter-derby/" />
+  <meta property="og:image" content="https://dumhawk.com/critter-derby/icon.png" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"MobileApplication","name":"Critter Derby: Pet Marble Run","alternateName":["萌宠弹珠冲冲冲","萌寵彈珠大亂鬥","ころころアニマルダービー"],"operatingSystem":"Android","applicationCategory":"GameApplication","inLanguage":["en","zh-CN","zh-TW","ja","ko","es","pt-BR","de","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"DUMHAWK","url":"https://dumhawk.com"}}
+  </script>
+  <style>
+:root { --surface:#FAFCFF; --surface-soft:#EEF6FF; --border:#3B82F6; --gold:#FFD84D; --cta:#EA580C; --cta-dark:#9A3412; --ink:#102A52; --muted:#456694; --footer:#102A52; }
+@media (prefers-color-scheme: dark) {
+  :root { --surface:#152546; --surface-soft:#1E3460; --border:#38BDF8; --ink:#F4F8FF; --muted:#9CC2F5; --footer:#CBE2FF; }
+  body { background:linear-gradient(180deg,#091326 0%,#0F1D3A 55%,#16284C 100%) !important; }
+}
+* { box-sizing:border-box; font-family: ui-rounded, 'SF Pro Rounded', 'PingFang SC', 'PingFang TC', 'Hiragino Sans', 'Microsoft YaHei', system-ui, sans-serif; }
+body { margin:0; background:linear-gradient(180deg,#1E6FE8 0%,#58B4FF 52%,#DCEFFE 100%); color:var(--ink); min-height:100vh; }
+.wrap { max-width:860px; margin:0 auto; padding:22px 18px 64px; text-align:center; }
+.topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px; }
+select { background:var(--surface); color:var(--ink); border:2px solid var(--border); border-radius:999px; padding:6px 14px; font-weight:800; cursor:pointer; }
+.card { background:var(--surface); border:2.5px solid var(--border); border-radius:28px; padding:26px 22px; box-shadow:0 16px 36px rgba(16,42,82,0.20); margin-top:20px; text-align:left; }
+h1 { font-size:clamp(2rem,5vw,3.2rem); margin:8px 0; color:#FFFFFF; text-shadow:0 4px 0 #102A52, 0 8px 18px rgba(16,42,82,0.32); -webkit-text-stroke:1.5px #102A52; font-weight:900; }
+.pill { display:inline-block; background:#102A52; color:#FFFFFF; border:2px solid var(--gold); border-radius:999px; padding:6px 16px; font-weight:800; font-size:0.9rem; }
+.btn { display:inline-block; background:linear-gradient(180deg,#FF8C1A,var(--cta)); color:#fff; text-decoration:none; font-weight:900; font-size:1.12rem; padding:14px 28px; border-radius:999px; border:3px solid #FAFCFF; box-shadow:0 5px 0 var(--cta-dark), 0 10px 22px rgba(16,42,82,0.24); cursor:pointer; margin:8px 6px; }
+.btn-sec { background:linear-gradient(180deg,#3B82F6,#1D5BD6); color:#FFFFFF; border-color:#BAE6FD; box-shadow:0 4px 0 #103A96; font-size:1rem; padding:11px 20px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-top:18px; }
+.feat { background:var(--surface-soft); border:1.8px solid var(--border); border-radius:20px; padding:16px; }
+footer { margin-top:36px; font-size:0.9rem; color:var(--footer); font-weight:700; }
+footer a { color:var(--footer); margin:0 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <span class="pill">DUMHAWK GAMES • ANDROID</span>
+      <select id="langSel" aria-label="Language" onchange="applyLang(this.value)">
+        <option value="en">🌐 English</option>
+        <option value="zh-CN">🇨🇳 简体中文</option>
+        <option value="zh-TW">🇹🇼 繁體中文</option>
+        <option value="ja">🇯🇵 日本語</option>
+        <option value="ko">🇰🇷 한국어</option>
+        <option value="es">🇪🇸 Español</option>
+        <option value="pt">🇧🇷 Português</option>
+      </select>
+    </div>
+    <h1 id="tTitle">CRITTER DERBY</h1>
+    <p id="tSub" style="font-size:1.15rem;font-weight:800;max-width:620px;margin:8px auto 18px;"></p>
+    <div>
+      <a id="tPlayBtn" class="btn" href="https://play.google.com/store/apps/details?id=com.critterderby.app">GET IT ON GOOGLE PLAY</a>
+      <a id="tWebBtn" class="btn btn-sec" href="/critter-derby/settle-it/">🎲 TRY WEB SETTLE IT! PICKER</a>
+      <a class="btn btn-sec" style="background:#2B1654;color:#FFD84D;border-color:#FFD84D;" href="/critter-derby/twitch/">🟣 TWITCH STREAMERS &amp; OBS OVERLAY</a>
+    </div>
+    <div class="card">
+      <div class="grid">
+        <div class="feat"><h3 id="f1h"></h3><p id="f1p"></p></div>
+        <div class="feat"><h3 id="f2h"></h3><p id="f2p"></p></div>
+        <div class="feat"><h3 id="f3h"></h3><p id="f3p"></p></div>
+      </div>
+    </div>
+    <footer>
+      © 2026 DUMHAWK · <a href="/critter-derby/twitch/">Twitch Streamer Overlay</a> · <a href="/critter-derby/settle-it/">Settle It!</a> · <a href="/critter-derby/privacy/">Privacy Policy</a> · <a href="https://dumhawk.com">dumhawk.com</a>
+    </footer>
+  </div>
+  <script>
+    const COPY = {
+      'en': {
+        title: 'CRITTER DERBY',
+        sub: 'Pick your favorite cute pet marble and drop into chaotic 100-marble 3D obstacle courses, Sumo Royale & Tilt & Tumble!',
+        play: 'GET IT ON GOOGLE PLAY', web: '🎲 TRY WEB SETTLE IT! PICKER',
+        f1h: '🏁 100-Marble Chaos + Track Studio', f1p: 'Launch off ski-jumps & magma geysers across 6 3D worlds, or build & share free modular tracks (CD-TRK)!',
+        f2h: '👑 38 Pets & 100+ Cosmetics', f2p: 'Collect 38 glossy pet marbles (including Loki & Nala Huskies!) with hats, 24K finishes, and starlight trails — 100% fair play.',
+        f3h: '🟣 Friend Rooms & Twitch !play', f3p: 'Host 4-letter friend rooms, run hands-free Twitch !play stream races with !vote 1/2/3, or settle group choices!'
+      },
+      'zh-CN': {
+        title: '萌宠弹珠冲冲冲',
+        sub: '挑选你最爱的Q萌动物弹珠，跳进百球同场的 3D 机关赛道、相扑大逃杀与重力倾斜模式！',
+        play: '前往 Google Play 下载', web: '🎲 网页版「命运抽签赛」在线玩',
+        f1h: '🏁 百球乱斗 + 免费赛道工坊', f1p: '畅玩 6 大精美 3D 主题世界，更可免费拼装模块化赛道并生成 CD-TRK 分享码！',
+        f2h: '👑 38 只萌宠与潮玩装扮', f2p: '收集 38 只圆润萌宠，自由搭配 24K 纯金材质、星光拖尾、皇冠墨镜与领奖台舞步，零数值纯公平竞技！',
+        f3h: '🟣 好友房间与直播弹幕参赛', f3p: '一键开启 4 字母好友联机房、支持 Twitch !play 弹幕全自动托管竞速，还能抽签定胜负！'
+      },
+      'zh-TW': {
+        title: '萌寵彈珠大亂鬥',
+        sub: '挑選最可愛的圓滾滾萌寵彈珠，衝進百球同場的 3D 機關派對、相撲生存戰與體感傾斜賽道！',
+        play: '前往 Google Play 下載', web: '🎲 網頁版「命運抽籤賽」立即玩',
+        f1h: '🏁 百球競速 + 免費賽道工坊', f1p: '挑戰 6 大精緻 3D 奇幻世界，還能免費打造自訂賽道並透過 CD-TRK 代碼一鍵分享！',
+        f2h: '👑 38 隻萌寵與華麗造型', f2p: '收集 38 隻療癒萌寵，搭配 24K 純金材質、極光拖尾、皇冠墨鏡與頒獎台熱舞，100% 公平競技！',
+        f3h: '🟣 好友開房與直播互動', f3p: '秒開 4 字母好友連線房、支援 Twitch !play 聊天室自動巡航賽，聚餐喝珍奶直接交給彈珠決定！'
+      },
+      'ja': {
+        title: 'ころころアニマルダービー',
+        sub: 'かわいい動物マーブルを選んで、最大100体の3D障害物レースやスモウロワイヤルへ飛び込もう！',
+        play: 'Google Play で手に入れよう', web: '🎲 Web版「おまかせ抽選レース」',
+        f1h: '🏁 100体レース＆無料コース作成', f1p: '6つの3Dワールドに加え、無料トラックスタジオで自作コース（CD-TRK）を共有可能！',
+        f2h: '👑 38種のペット＆コーデ', f2p: '38種の動物マーブルと王冠・24K質感・キラキラ軌跡をコレクション！完全フェアプレイ。',
+        f3h: '🟣 フレンド対戦＆Twitch連動', f3p: '4文字コード対戦、Twitchチャット !play 自動レース、ランチ決め抽選にも大活躍！'
+      },
+      'ko': {
+        title: '말랑 펫 구슬 레이스',
+        sub: '귀여운 동물 구슬을 골라 최대 100마리가 부딪히는 3D 장애물 레이스와 스모 로얄에 도전하세요!',
+        play: 'Google Play 다운로드', web: '🎲 웹 버전 운명 결정 레이스',
+        f1h: '🏁 100마리 대난투 & 무료 트랙 제작', f1p: '6가지 3D 월드와 무료 모듈형 트랙 스튜디오(CD-TRK 공유 코드)를 즐기세요!',
+        f2h: '👑 38종 펫 & 스타일', f2p: '38종 펫과 24K 골드 재질, 오로라 트레일, 왕관 코스튬 수집 — 100% 공정 경쟁!',
+        f3h: '🟣 친구 방 & 트위치 !play', f3p: '4글자 방 코드 대전, 트위치 채팅 !play 자동 레이스, 9:16 하이라이트 공유 지원!'
+      },
+      'es': {
+        title: 'CRITTER DERBY',
+        sub: '¡Elige tu mascota canica favorita y compite contra 100 canicas en pistas 3D y Sumo Royale!',
+        play: 'DISPONIBLE EN GOOGLE PLAY', web: '🎲 PROBAR DECISOR WEB ¡DECÍDELO!',
+        f1h: '🏁 100 Canicas + Editor Gratis', f1p: 'Corre en 6 mundos 3D o crea y comparte pistas gratis con códigos CD-TRK.',
+        f2h: '👑 38 Mascotas & Cosméticos', f2p: '38 mascotas adorables y 64 sombreros, acabados 24K y estelas brillantes.',
+        f3h: '🟣 Salas y Twitch !play', f3p: 'Salas de 4 letras, carreras en vivo por chat de Twitch (!play) y clips 9:16.'
+      },
+      'pt': {
+        title: 'CRITTER DERBY',
+        sub: 'Escolha seu pet bolinha fofo e corra contra 100 bolinhas em pistas 3D e Sumo Royale!',
+        play: 'BAIXAR NO GOOGLE PLAY', web: '🎲 TESTAR SORTEADOR NA WEB',
+        f1h: '🏁 100 Pets + Criador de Pistas', f1p: 'Corra em 6 mundos 3D ou crie pistas grátis com códigos CD-TRK.',
+        f2h: '👑 38 Pets Colecionáveis', f2p: '38 pets fofos e 64 chapéus, ouro 24K, asas e rastros brilhantes.',
+        f3h: '🟣 Salas e Twitch !play', f3p: 'Salas de 4 letras, corridas automáticas na Twitch (!play) e vídeos 9:16!'
+      }
+    };
+    function detectDefault() {
+      const raw = (navigator.language || 'en').toLowerCase();
+      if (raw.includes('zh-tw') || raw.includes('zh-hk') || raw.includes('hant')) return 'zh-TW';
+      if (raw.startsWith('zh')) return 'zh-CN';
+      if (raw.startsWith('ja')) return 'ja';
+      if (raw.startsWith('ko')) return 'ko';
+      if (raw.startsWith('es')) return 'es';
+      if (raw.startsWith('pt')) return 'pt';
+      return 'en';
+    }
+    function applyLang(code) {
+      const c = COPY[code] || COPY['en'];
+      document.documentElement.lang = code;
+      document.getElementById('langSel').value = code;
+      document.getElementById('tTitle').textContent = c.title;
+      document.getElementById('tSub').textContent = c.sub;
+      document.getElementById('tPlayBtn').textContent = c.play;
+      document.getElementById('tWebBtn').textContent = c.web;
+      document.getElementById('f1h').textContent = c.f1h; document.getElementById('f1p').textContent = c.f1p;
+      document.getElementById('f2h').textContent = c.f2h; document.getElementById('f2p').textContent = c.f2p;
+      document.getElementById('f3h').textContent = c.f3h; document.getElementById('f3p').textContent = c.f3p;
+    }
+    applyLang(detectDefault());
+  </script>
+</body>
+</html>

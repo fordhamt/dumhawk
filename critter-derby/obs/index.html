@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Critter Derby — Direct-In-Stream Alpha OBS Overlay</title>
+  <style>
+    :root {
+      --purple: #9146FF;
+      --purple-deep: #1A0F33;
+      --gold: #FFD84D;
+      --emerald: #22C55E;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0) !important;
+      font-family: ui-rounded, 'SF Pro Rounded', 'Inter', system-ui, sans-serif;
+      color: #fff;
+      user-select: none;
+    }
+    #stageRoot {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: flex-end;
+      align-items: stretch;
+      transition: opacity 0.45s ease;
+    }
+    #stageRoot.layout-stage {
+      justify-content: center;
+      align-items: center;
+    }
+    #stageRoot.idle-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .dock-shell {
+      position: relative;
+      width: min(456px, 98vw);
+      height: 96vh;
+      margin: 2vh 12px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, rgba(22, 11, 46, 0.88) 0%, rgba(36, 18, 72, 0.80) 100%);
+      border: 2.5px solid rgba(255, 216, 77, 0.90);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.50);
+      display: flex;
+      flex-direction: column;
+      padding: 11px;
+      box-sizing: border-box;
+      backdrop-filter: blur(6px);
+    }
+    .layout-stage .dock-shell {
+      width: min(920px, 94vw);
+      height: min(92vh, 960px);
+    }
+    .hud-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 16px;
+      background: linear-gradient(90deg, rgba(145, 70, 255, 0.96), rgba(88, 28, 135, 0.96));
+      border: 1.5px solid var(--gold);
+    }
+    .title-main { font-weight: 900; font-size: 14.5px; letter-spacing: 0.4px; }
+    .title-sub { font-weight: 700; font-size: 10.5px; color: #F3E8FF; }
+    .count-pill {
+      background: #140926;
+      color: var(--gold);
+      border: 1.5px solid var(--gold);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-weight: 900;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+    #heatBanner {
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #7C3AED, #C026D3);
+      border: 1.3px solid var(--gold);
+      font-weight: 900;
+      font-size: 10.5px;
+      text-align: center;
+      display: none;
+    }
+    #chaosBanner {
+      margin-top: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #DC2626, #EA580C);
+      border: 1.5px solid #FDE047;
+      font-weight: 900;
+      font-size: 11.5px;
+      text-align: center;
+      display: none;
+    }
+    #predBar {
+      margin-top: 6px;
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    #autoPilotBar {
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.30), rgba(14, 116, 144, 0.38));
+      border: 1.4px solid #34D399;
+      font-weight: 900;
+      font-size: 10.2px;
+      color: #ECFDF5;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    #votePanel {
+      margin-top: 6px;
+      padding: 7px 9px;
+      border-radius: 13px;
+      background: rgba(16, 9, 36, 0.94);
+      border: 1.5px solid #38BDF8;
+      display: none;
+    }
+    .vote-hdr {
+      font-size: 10px;
+      font-weight: 900;
+      color: #7DD3FC;
+      margin-bottom: 4px;
+    }
+    .vote-row {
+      position: relative;
+      margin-top: 3px;
+      padding: 4px 7px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      overflow: hidden;
+      font-size: 9.8px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+    }
+    .vote-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.45), rgba(139, 92, 246, 0.45));
+      pointer-events: none;
+    }
+    .vote-row span { position: relative; z-index: 1; }
+    .pred-pill {
+      background: rgba(16, 9, 34, 0.88);
+      border: 1px solid rgba(192, 132, 252, 0.65);
+      border-radius: 10px;
+      padding: 3px 5px;
+      text-align: center;
+      font-size: 9.2px;
+      font-weight: 800;
+      color: #F3E8FF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pred-pill b { color: var(--gold); display: block; font-size: 9.8px; }
+    #trackCanvas {
+      flex: 1;
+      width: 100%;
+      min-height: 240px;
+      margin-top: 6px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 50% 20%, rgba(255, 248, 234, 0.14), rgba(15, 8, 32, 0.36));
+    }
+    .leader-strip {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .leader-chip {
+      background: rgba(18, 10, 38, 0.92);
+      border: 1.2px solid rgba(255, 216, 77, 0.72);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    #gpStrip {
+      display: none;
+      margin-top: 5px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      background: rgba(20, 9, 40, 0.88);
+      border: 1px solid rgba(255, 216, 77, 0.5);
+      font-size: 9.8px;
+      font-weight: 800;
+      color: #FDE68A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #podiumCard {
+      display: none;
+      margin-top: 6px;
+      padding: 10px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(28, 14, 58, 0.96), rgba(56, 22, 108, 0.96));
+      border: 2px solid var(--gold);
+      text-align: center;
+    }
+    .win-crown { font-size: 18px; font-weight: 900; color: var(--gold); }
+    .claim-pill {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 11px;
+      background: rgba(34, 197, 94, 0.22);
+      border: 1.5px solid #4ADE80;
+    }
+    .footer-cta {
+      margin-top: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #E9D5FF;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="stageRoot">
+    <div class="dock-shell">
+      <div class="hud-header">
+        <div>
+          <div class="title-main" id="hdrTitle">🟣 CRITTER DERBY • TYPE !play</div>
+          <div class="title-sub" id="hdrSub">!play loki • !target @user • !vote 1/2/3 • !mystats</div>
+        </div>
+        <div class="count-pill" id="hdrCount">0 IN GATE</div>
+      </div>
+
+      <div id="autoPilotBar">
+        <span id="apText">🔁 AUTO-PILOT READY</span>
+        <span id="mutatorTag">⚖️ Standard</span>
+      </div>
+      <div id="votePanel">
+        <div class="vote-hdr">🗳️ NEXT TRACK VOTE — Type !vote 1, !vote 2, or !vote 3</div>
+        <div id="voteRows"></div>
+      </div>
+      <div id="heatBanner"></div>
+      <div id="chaosBanner"></div>
+      <div id="predBar"></div>
+      <canvas id="trackCanvas" width="420" height="720"></canvas>
+      <div class="leader-strip" id="leaderStrip"></div>
+      <div id="gpStrip"></div>
+
+      <div id="podiumCard">
+        <div class="win-crown" id="winHeadline">👑 CHAMPION!</div>
+        <div class="claim-pill" id="claimStatusPill">⏳ 45s to type in chat to claim!</div>
+      </div>
+
+      <div class="footer-cta" id="footerBrand">
+        📱 Customize your marble FREE on Google Play • dumhawk.com/critter-derby
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const overlayKey = (params.get('key') || '').trim();
+    const channelParam = (params.get('channel') || '').trim().toLowerCase().replace(/^@/, '');
+    const layoutMode = (params.get('layout') || 'dock').toLowerCase();
+    const autoStandalone = params.get('auto') === '1' || (!overlayKey && !!channelParam);
+    const standaloneAutoPilot = params.get('autopilot') === '1';
+    const demoMode = params.get('demo') === '1';
+    const fbBase = (params.get('db') || 'https://critter-derby-9ac0a-default-rtdb.firebaseio.com').replace(/\/$/, '');
+
+    const rootEl = document.getElementById('stageRoot');
+    if (layoutMode === 'stage') rootEl.classList.add('layout-stage');
+
+    const PET_EMOJI = {
+      loki:'🐺', nala:'🐕', chicken:'🐔', pig:'🐷', browncow:'🐮', goat:'🐐', duck:'🦆', mouse:'🐭',
+      hen:'🐓', holstein:'🐄', sheep:'🐑', mallard:'🦆', horse:'🐴', boba:'🐸', bramble:'🦔', taro:'🐹',
+      yuzu:'🐕', mochi:'🐼', pip:'🦊', marmalade:'🐱', nori:'🐧', sakura:'🐰', cinnamon:'🐨', matcha:'🐻',
+      pebble:'🦦', peachy:'🐶', axolotl:'🦎', narwhal:'🐳', berry:'🦊', cloud:'🐏', sunny:'🦁', dino:'🦖',
+      party_duck:'🦆', unicorn:'🦄', dragon:'🐉', capybara:'🦫', nebula:'🌌', phoenix:'🔥'
+    };
+    const PET_KEYS = Object.keys(PET_EMOJI);
+    const COLORS = ['#9146FF', '#22C55E', '#F59E0B', '#38BDF8', '#EC4899', '#FB923C', '#A78BFA', '#4ADE80'];
+
+    const cv = document.getElementById('trackCanvas');
+    const ctx = cv.getContext('2d');
+
+    let statePhase = 'LOBBY';
+    let entrants = [];
+    let marbles = [];
+    let pegs = [];
+    let spinners = [];
+    let confetti = [];
+    let activeSeed = 0;
+    let winnerName = '';
+    let claimSecs = 45;
+    let claimedLive = false;
+
+    function seededRng(seed) {
+      let s = (seed >>> 0) || 123456789;
+      return () => {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    function resolveTopper(e) {
+      const hat = String(e.hat || '');
+      if (hat.includes('santa')) return '🎅';
+      if (hat.includes('crown') || hat.includes('royal')) return '👑';
+      if (hat.includes('tophat') || hat.includes('wizard')) return '🎩';
+      if (hat.includes('propeller') || hat.includes('cap')) return '🧢';
+      const nm = String(e.badge || e.name || '');
+      if (nm.includes('[SUB]') || nm.includes('[FOUNDER]') || e.isSub) return '👑';
+      if (nm.includes('[VIP]')) return '💎';
+      if (nm.includes('[MOD]')) return '⚔️';
+      return '';
+    }
+
+    function buildCourse(seed) {
+      const rng = seededRng(seed);
+      pegs = [];
+      spinners = [];
+      for (let r = 0; r < 10; r++) {
+        const cols = (r % 2 === 0) ? 6 : 5;
+        const startX = (cv.width - (cols - 1) * 62) / 2;
+        for (let c = 0; c < cols; c++) {
+          pegs.push({
+            x: startX + c * 62 + (rng() - 0.5) * 8,
+            y: 105 + r * 52,
+            r: (r % 4 === 2) ? 11 : 7,
+            bumper: (r % 4 === 2)
+          });
+        }
+      }
+      spinners.push({ x: cv.width * 0.34, y: 278, len: 46, ang: 0, spd: 0.062 });
+      spinners.push({ x: cv.width * 0.66, y: 472, len: 46, ang: 1.2, spd: -0.068 });
+    }
+
+    function spawnConfettiBurst() {
+      confetti = [];
+      for (let i = 0; i < 42; i++) {
+        confetti.push({
+          x: cv.width * 0.5 + (Math.random() - 0.5) * 140,
+          y: cv.height - 60,
+          vx: (Math.random() - 0.5) * 6.5,
+          vy: -3.5 - Math.random() * 5.2,
+          col: COLORS[i % COLORS.length],
+          life: 1.0
+        });
+      }
+    }
+
+    function startLocalSimulation(roster, seed) {
+      activeSeed = seed || Date.now();
+      statePhase = 'RACING';
+      winnerName = '';
+      claimedLive = false;
+      confetti = [];
+      document.getElementById('podiumCard').style.display = 'none';
+      rootEl.classList.remove('idle-hidden');
+      buildCourse(activeSeed);
+      const rng = seededRng(activeSeed ^ 0x9E3779B9);
+      marbles = roster.slice(0, 60).map((e, i) => ({
+        name: e.name || ('Racer' + (i + 1)),
+        species: e.species || PET_KEYS[i % PET_KEYS.length],
+        color: e.color || COLORS[i % COLORS.length],
+        isSub: !!e.isSub || String(e.name || '').includes('[SUB]'),
+        topper: resolveTopper(e),
+        x: 54 + ((i * 37) % (cv.width - 108)) + (rng() - 0.5) * 10,
+        y: 28 + Math.floor(i / 8) * 18,
+        vx: (rng() - 0.5) * 1.8,
+        vy: 0,
+        trail: [],
+        finishedRank: 0
+      }));
+    }
+
+    function renderSquadPredictions(preds) {
+      const bar = document.getElementById('predBar');
+      if (!Array.isArray(preds) || preds.length === 0) {
+        bar.style.display = 'none';
+        return;
+      }
+      bar.style.display = 'grid';
+      bar.innerHTML = preds.slice(0, 4).map(p =>
+        `<div class="pred-pill"><b>${escapeHtml(p.title || 'Squad')}</b>${p.count || 0} racers</div>`
+      ).join('');
+    }
+
+    function renderGrandPrix(gp) {
+      const el = document.getElementById('gpStrip');
+      if (!Array.isArray(gp) || gp.length === 0) {
+        el.style.display = 'none';
+        return;
+      }
+      el.style.display = 'block';
+      el.innerHTML = '🏆 5-RACE CUP: ' + gp.slice(0, 4).map((s, idx) =>
+        `#${idx + 1} ${escapeHtml(s.name)} (${s.points}pt)`
+      ).join(' • ');
+    }
+
+    function renderAutoPilotAndVotes(d) {
+      const apBar = document.getElementById('autoPilotBar');
+      const mutatorLbl = d.mutator && d.mutator !== 'Standard Derby' ? `⚡ ${d.mutator}` : '⚖️ Standard';
+      if (d.autoPilot || (d.mutator && d.mutator !== 'Standard Derby')) {
+        apBar.style.display = 'flex';
+        const secSuffix = d.autoPilotSec > 0 ? ` (${d.autoPilotSec}s)` : '';
+        document.getElementById('apText').textContent = d.autoPilot
+          ? `${d.autoPilotStatus || '🔁 AUTO-PILOT'}${secSuffix}`
+          : '🎮 STREAMER DIRECTOR';
+        document.getElementById('mutatorTag').textContent = mutatorLbl;
+      } else {
+        apBar.style.display = 'none';
+      }
+      const vp = document.getElementById('votePanel');
+      if (Array.isArray(d.mapVotes) && d.mapVotes.length > 0) {
+        vp.style.display = 'block';
+        document.getElementById('voteRows').innerHTML = d.mapVotes.slice(0, 3).map(v => {
+          const pct = Math.max(0, Math.min(100, Number(v.pct || 0)));
+          return `<div class="vote-row"><div class="vote-fill" style="width:${pct}%"></div>` +
+            `<span>!vote ${Number(v.option || 1)} • ${escapeHtml(v.title || 'Track')}</span>` +
+            `<span>${Number(v.votes || 0)} (${pct}%)</span></div>`;
+        }).join('');
+      } else {
+        vp.style.display = 'none';
+      }
+    }
+
+    function stepAndRender() {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+
+      const finishY = cv.height - 32;
+      for (let i = 0; i < 14; i++) {
+        ctx.fillStyle = (i % 2 === 0) ? 'rgba(255,255,255,0.92)' : 'rgba(26,15,51,0.92)';
+        ctx.fillRect(i * (cv.width / 14), finishY, cv.width / 14, 12);
+      }
+
+      if (statePhase === 'LOBBY') {
+        const preview = entrants.slice(0, 24);
+        preview.forEach((e, idx) => {
+          const col = idx % 4;
+          const row = Math.floor(idx / 4);
+          const x = 62 + col * 98;
+          const y = 78 + row * 88 + Math.sin(Date.now() / 280 + idx) * 4;
+          drawMarble(
+            x, y, 20,
+            e.color || COLORS[idx % COLORS.length],
+            e.species, e.name,
+            !!e.isSub || String(e.name || '').includes('[SUB]'),
+            resolveTopper(e),
+            []
+          );
+        });
+      } else {
+        pegs.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.bumper ? '#F59E0B' : '#E9D5FF';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#3B0764';
+          ctx.stroke();
+        });
+
+        spinners.forEach(sp => {
+          sp.ang += sp.spd;
+          const dx = Math.cos(sp.ang) * sp.len;
+          const dy = Math.sin(sp.ang) * sp.len;
+          ctx.strokeStyle = '#FFD84D';
+          ctx.lineWidth = 7;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(sp.x - dx, sp.y - dy);
+          ctx.lineTo(sp.x + dx, sp.y + dy);
+          ctx.stroke();
+        });
+
+        let finishedCount = marbles.filter(m => m.finishedRank > 0).length;
+        marbles.forEach(m => {
+          if (m.finishedRank === 0 && statePhase === 'RACING') {
+            m.trail.push({ x: m.x, y: m.y });
+            if (m.trail.length > 8) m.trail.shift();
+
+            m.vy += 0.16;
+            m.x += m.vx;
+            m.y += m.vy;
+            if (m.x < 22) { m.x = 22; m.vx = Math.abs(m.vx) * 0.8 + 0.4; }
+            if (m.x > cv.width - 22) { m.x = cv.width - 22; m.vx = -Math.abs(m.vx) * 0.8 - 0.4; }
+            pegs.forEach(p => {
+              const dx = m.x - p.x, dy = m.y - p.y;
+              const d = Math.hypot(dx, dy);
+              const minD = 13 + p.r;
+              if (d < minD && d > 0.001) {
+                const nx = dx / d, ny = dy / d;
+                m.x = p.x + nx * minD;
+                m.y = p.y + ny * minD;
+                const boost = p.bumper ? 3.9 : 2.3;
+                m.vx = nx * boost;
+                m.vy = ny * (boost * 0.72);
+              }
+            });
+            if (m.y >= finishY) {
+              finishedCount++;
+              m.finishedRank = finishedCount;
+              if (finishedCount === 1) {
+                winnerName = m.name;
+                statePhase = 'PODIUM';
+                claimSecs = 45;
+                spawnConfettiBurst();
+                showPodium(winnerName);
+              }
+            }
+          }
+          drawMarble(m.x, m.y, 14, m.color, m.species, m.name, m.isSub, m.topper, m.trail);
+        });
+
+        confetti.forEach(c => {
+          if (c.life <= 0) return;
+          c.x += c.vx;
+          c.y += c.vy;
+          c.vy += 0.18;
+          c.life -= 0.016;
+          ctx.globalAlpha = Math.max(0, c.life);
+          ctx.fillStyle = c.col;
+          ctx.fillRect(c.x, c.y, 6, 6);
+          ctx.globalAlpha = 1.0;
+        });
+
+        const sorted = [...marbles].sort((a, b) => {
+          if (a.finishedRank && b.finishedRank) return a.finishedRank - b.finishedRank;
+          if (a.finishedRank) return -1;
+          if (b.finishedRank) return 1;
+          return b.y - a.y;
+        });
+        const strip = document.getElementById('leaderStrip');
+        strip.innerHTML = sorted.slice(0, 4).map((m, i) =>
+          `<span class="leader-chip">#${i + 1} ${PET_EMOJI[m.species] || '🐾'} ${escapeHtml(m.name.slice(0, 12))}</span>`
+        ).join('');
+      }
+      requestAnimationFrame(stepAndRender);
+    }
+
+    function drawMarble(x, y, r, color, species, label, isSub, topper, trail) {
+      // Glowing Wake Trail (24K Gold Comet for Subscribers!)
+      if (Array.isArray(trail) && trail.length > 1) {
+        for (let i = 0; i < trail.length; i++) {
+          const pt = trail[i];
+          const frac = (i + 1) / trail.length;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, r * 0.62 * frac, 0, Math.PI * 2);
+          ctx.fillStyle = isSub
+            ? `rgba(255, 216, 77, ${(0.48 * frac).toFixed(2)})`
+            : `rgba(192, 132, 252, ${(0.28 * frac).toFixed(2)})`;
+          ctx.fill();
+        }
+      }
+
+      // 3D Glossy Radial Shaded Sphere
+      const grad = ctx.createRadialGradient(x - r * 0.32, y - r * 0.34, r * 0.12, x, y, r);
+      grad.addColorStop(0, '#FFFFFF');
+      grad.addColorStop(0.32, isSub ? '#FFE066' : color);
+      grad.addColorStop(1, '#1E1035');
+
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.lineWidth = isSub ? 2.6 : 2.0;
+      ctx.strokeStyle = isSub ? '#FFD84D' : '#FAFCFF';
+      ctx.stroke();
+
+      ctx.font = `${Math.round(r * 1.04)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(PET_EMOJI[species] || '🐾', x, y + 1);
+
+      if (topper) {
+        ctx.font = `${Math.round(r * 0.78)}px sans-serif`;
+        ctx.fillText(topper, x + r * 0.56, y - r * 0.68);
+      }
+
+      ctx.font = '900 10px system-ui, sans-serif';
+      ctx.fillStyle = isSub ? '#FEF08A' : '#FFFFFF';
+      ctx.strokeStyle = 'rgba(15,8,32,0.92)';
+      ctx.lineWidth = 3;
+      const shortLbl = (label || '').slice(0, 13);
+      ctx.strokeText(shortLbl, x, y - r - 6);
+      ctx.fillText(shortLbl, x, y - r - 6);
+    }
+
+    function showPodium(winName) {
+      const card = document.getElementById('podiumCard');
+      card.style.display = 'block';
+      document.getElementById('winHeadline').textContent = `👑 ${winName} WINS!`;
+      updateClaimPill();
+    }
+
+    function updateClaimPill() {
+      const pill = document.getElementById('claimStatusPill');
+      if (claimedLive) {
+        pill.textContent = `✅ ${winnerName} CLAIMED IN CHAT! 🎉`;
+      } else if (claimSecs <= 0) {
+        pill.textContent = `⚠️ AFK — Streamer can type !derby reroll!`;
+      } else {
+        pill.textContent = `⏳ ${claimSecs}s for ${winnerName} to chat to claim!`;
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    setInterval(() => {
+      if (statePhase === 'PODIUM' && !claimedLive && claimSecs > 0) {
+        claimSecs--;
+        updateClaimPill();
+      }
+      if (standaloneAutoPilot && autoStandalone && !overlayKey) {
+        document.getElementById('autoPilotBar').style.display = 'flex';
+        if (statePhase === 'LOBBY') {
+          if (entrants.length < 2) {
+            window.__apSec = 35;
+            document.getElementById('apText').textContent = '🔁 AUTO-PILOT • Waiting for 2+ !play';
+          } else {
+            window.__apSec = (typeof window.__apSec === 'number' ? window.__apSec : 35) - 1;
+            document.getElementById('apText').textContent = `🔁 AUTO-LAUNCH IN ${Math.max(0, window.__apSec)}s`;
+            if (window.__apSec <= 0) {
+              window.__apSec = 10;
+              startLocalSimulation(entrants, Date.now());
+            }
+          }
+        } else if (statePhase === 'PODIUM') {
+          window.__apPodium = (typeof window.__apPodium === 'number' ? window.__apPodium : 10) - 1;
+          document.getElementById('apText').textContent = `🏆 NEXT LOBBY IN ${Math.max(0, window.__apPodium)}s`;
+          if (window.__apPodium <= 0) {
+            window.__apPodium = 10;
+            window.__apSec = 35;
+            entrants = [];
+            statePhase = 'LOBBY';
+            document.getElementById('hdrCount').textContent = '0 IN GATE';
+            document.getElementById('podiumCard').style.display = 'none';
+          }
+        }
+      }
+    }, 1000);
+
+    // Mode A: Live Phone Stream Deck Sync via Firebase Realtime DB
+    if (overlayKey) {
+      setInterval(async () => {
+        try {
+          const r = await fetch(`${fbBase}/twitch_overlays/${encodeURIComponent(overlayKey)}/state.json`);
+          if (!r.ok) return;
+          const d = await r.json();
+          if (!d) return;
+          document.getElementById('hdrCount').textContent = `${d.entrantCount || 0} IN GATE`;
+          if (d.channel) {
+            document.getElementById('hdrTitle').textContent = `🟣 @${d.channel} • TYPE !play`;
+          }
+          const hb = document.getElementById('heatBanner');
+          if (d.qualifierTag) {
+            hb.style.display = 'block';
+            hb.textContent = `🔥 ${d.qualifierTag}`;
+          } else {
+            hb.style.display = 'none';
+          }
+          const cb = document.getElementById('chaosBanner');
+          if (d.chaosHeadline) {
+            cb.style.display = 'block';
+            cb.textContent = d.chaosHeadline;
+          } else {
+            cb.style.display = 'none';
+          }
+          renderSquadPredictions(d.predictions);
+          renderGrandPrix(d.grandPrix);
+          renderAutoPilotAndVotes(d);
+
+          if (d.phase === 'IDLE' && layoutMode === 'stage') {
+            rootEl.classList.add('idle-hidden');
+          } else {
+            rootEl.classList.remove('idle-hidden');
+          }
+          if (d.phase === 'LOBBY') {
+            statePhase = 'LOBBY';
+            entrants = Array.isArray(d.entrants) ? d.entrants : [];
+            document.getElementById('podiumCard').style.display = 'none';
+          } else if (d.phase === 'RACING' && d.raceSeed && d.raceSeed !== activeSeed) {
+            startLocalSimulation(Array.isArray(d.entrants) ? d.entrants : entrants, d.raceSeed);
+          } else if (d.phase === 'PODIUM' && d.winnerName) {
+            winnerName = d.winnerName;
+            claimedLive = d.claimStatus === 'CLAIMED_LIVE';
+            claimSecs = d.claimSecondsLeft ?? claimSecs;
+            if (statePhase !== 'PODIUM') spawnConfettiBurst();
+            statePhase = 'PODIUM';
+            showPodium(winnerName);
+          }
+        } catch (_) {}
+      }, 900);
+    }
+
+    // Mode C: Standalone Direct TLS Twitch IRC (`?channel=name&auto=1`)
+    if (autoStandalone && channelParam) {
+      document.getElementById('hdrTitle').textContent = `🟣 @${channelParam} • TYPE !play`;
+      const ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+      ws.onopen = () => {
+        ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands');
+        ws.send('PASS SCHMOOPIIE');
+        ws.send('NICK justinfan' + Math.floor(10000 + Math.random() * 89999));
+        ws.send('JOIN #' + channelParam);
+      };
+      ws.onmessage = (ev) => {
+        String(ev.data).split('\r\n').forEach(line => {
+          if (line.startsWith('PING')) { ws.send('PONG :tmi.twitch.tv'); return; }
+          if (!line.includes(' PRIVMSG #')) return;
+          const loginMatch = line.match(/:([a-z0-9_]+)!/i);
+          const msgIdx = line.indexOf(' :', line.indexOf('PRIVMSG'));
+          if (!loginMatch || msgIdx < 0) return;
+          const login = loginMatch[1].toLowerCase();
+          const msg = line.slice(msgIdx + 2).trim();
+          const isMod = line.includes('broadcaster/') || line.includes('moderator/');
+          const isSub = line.includes('subscriber/1') || line.includes('founder/');
+          if (statePhase === 'PODIUM' && winnerName.toLowerCase().includes(login)) {
+            claimedLive = true;
+            updateClaimPill();
+          }
+          if (isMod && msg.toLowerCase() === '!derby start' && entrants.length > 0) {
+            startLocalSimulation(entrants, Date.now());
+          } else if (isMod && msg.toLowerCase() === '!derby open') {
+            entrants = [];
+            statePhase = 'LOBBY';
+            document.getElementById('podiumCard').style.display = 'none';
+          } else if (/^!(play|join)(\s|$)/i.test(msg) && statePhase === 'LOBBY') {
+            const arg = (msg.split(/\s+/)[1] || '').toLowerCase();
+            const pet = PET_EMOJI[arg] ? arg : PET_KEYS[entrants.length % PET_KEYS.length];
+            if (!entrants.some(e => e.login === login)) {
+              entrants.push({
+                login,
+                name: (isSub ? '[SUB] ' : '') + login,
+                species: pet,
+                isSub,
+                color: COLORS[entrants.length % COLORS.length]
+              });
+              document.getElementById('hdrCount').textContent = `${entrants.length} IN GATE`;
+            }
+          }
+        });
+      };
+    }
+
+    if (demoMode) {
+      entrants = [
+        { name: '[SUB] MochiSniper', species: 'loki', color: '#9146FF', isSub: true, hat: 'crown_royal' },
+        { name: '[VIP] BobaQueen', species: 'boba', color: '#22C55E', badge: '[VIP]', hat: 'santa_hat' },
+        { name: '[MOD] CaptCluck', species: 'unicorn', color: '#F59E0B', badge: '[MOD]' },
+        { name: '[SUB] PixelNala', species: 'nala', color: '#38BDF8', isSub: true },
+        { name: 'ShibaZoomies', species: 'yuzu', color: '#EC4899', hat: 'propeller_cap' },
+        { name: 'ZenCapy', species: 'capybara', color: '#FB923C' },
+        { name: '[SUB] SolarisFlame', species: 'dragon', color: '#4ADE80', isSub: true },
+        { name: 'PartyQuacker', species: 'party_duck', color: '#FFD84D' },
+        { name: 'TurboAxolotl', species: 'axolotl', color: '#A78BFA' },
+        { name: 'FrostyHorn', species: 'narwhal', color: '#38BDF8' }
+      ];
+      document.getElementById('hdrTitle').textContent = '🟣 @CritterStream • TYPE !play';
+      document.getElementById('hdrCount').textContent = `${entrants.length} IN GATE`;
+      document.getElementById('chaosBanner').style.display = 'block';
+      document.getElementById('chaosBanner').textContent = '🔥 CROWD CONTROL: MOCHISNIPER TRIGGERED TURBO HOP!';
+      renderSquadPredictions([
+        { title: '🐺 Dogs & Cats', count: 3 },
+        { title: '🐸 Pond & Pasture', count: 3 },
+        { title: '🦊 Woodland', count: 2 },
+        { title: '🦄 Mythics', count: 2 }
+      ]);
+      renderGrandPrix([
+        { name: 'MochiSniper', points: 43 },
+        { name: 'BobaQueen', points: 36 },
+        { name: 'CaptCluck', points: 29 }
+      ]);
+      startLocalSimulation(entrants, 20261203);
+    }
+
+    buildCourse(20261203);
+    requestAnimationFrame(stepAndRender);
+  </script>
+</body>
+</html>

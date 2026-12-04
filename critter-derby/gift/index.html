@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Critter Derby — Postcard Sticker Gift! | DUMHAWK</title>
+  <meta name="description" content="A friend sent you a collectible Biome Postcard Sticker in Critter Derby: Pet Marble Run! Tap to claim it in your album." />
+  <link rel="canonical" href="https://dumhawk.com/critter-derby/gift/" />
+  <meta property="og:title" content="💌 You received a Critter Derby Postcard Gift!" />
+  <meta property="og:description" content="Open Critter Derby: Pet Marble Run to add this duplicate postcard sticker straight to your 36-card Biome Album!" />
+  <meta property="og:url" content="https://dumhawk.com/critter-derby/gift/" />
+  <style>
+:root { --surface:#FAFCFF; --surface-soft:#EEF6FF; --border:#3B82F6; --gold:#FFD84D; --cta:#EA580C; --cta-dark:#9A3412; --ink:#102A52; --muted:#456694; --footer:#102A52; }
+@media (prefers-color-scheme: dark) {
+  :root { --surface:#152546; --surface-soft:#1E3460; --border:#38BDF8; --ink:#F4F8FF; --muted:#9CC2F5; --footer:#CBE2FF; }
+  body { background:linear-gradient(180deg,#091326 0%,#0F1D3A 55%,#16284C 100%) !important; }
+}
+* { box-sizing:border-box; font-family: ui-rounded, 'SF Pro Rounded', 'PingFang SC', 'PingFang TC', 'Hiragino Sans', 'Microsoft YaHei', system-ui, sans-serif; }
+body { margin:0; background:linear-gradient(180deg,#1E6FE8 0%,#58B4FF 52%,#DCEFFE 100%); color:var(--ink); min-height:100vh; }
+.wrap { max-width:640px; margin:0 auto; padding:24px 18px 64px; text-align:center; }
+.topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px; }
+select { background:var(--surface); color:var(--ink); border:2px solid var(--border); border-radius:999px; padding:6px 14px; font-weight:800; cursor:pointer; }
+.pill { display:inline-block; background:#102A52; color:#FFFFFF; border:2px solid var(--gold); border-radius:999px; padding:6px 16px; font-weight:800; font-size:0.88rem; text-decoration:none; }
+h1 { font-size:clamp(1.85rem,5vw,2.8rem); margin:10px 0 6px; color:#FFFFFF; text-shadow:0 4px 0 #102A52, 0 8px 18px rgba(16,42,82,0.32); -webkit-text-stroke:1.4px #102A52; font-weight:900; }
+.card { background:var(--surface); border:2.5px solid var(--border); border-radius:28px; padding:26px 22px; box-shadow:0 16px 36px rgba(16,42,82,0.20); margin-top:18px; }
+.postcard { background:var(--surface-soft); border:3px dashed var(--border); border-radius:22px; padding:20px 16px; margin:12px auto 18px; max-width:440px; position:relative; }
+.stamp { display:inline-block; background:#FFD84D; border:2px solid #F59E0B; border-radius:14px; padding:6px 14px; font-weight:900; font-size:0.95rem; color:#3B1F00; margin-bottom:8px; }
+.code-box { background:var(--surface); border:2px solid var(--border); border-radius:14px; padding:10px 14px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-weight:800; font-size:0.95rem; word-break:break-all; color:var(--ink); margin:10px 0 6px; }
+.btn { display:inline-block; background:linear-gradient(180deg,#FF8C1A,var(--cta)); color:#fff; text-decoration:none; font-weight:900; font-size:1.08rem; padding:14px 28px; border-radius:999px; border:3px solid #FAFCFF; box-shadow:0 5px 0 var(--cta-dark), 0 10px 22px rgba(16,42,82,0.24); cursor:pointer; margin:8px 6px; }
+.btn-sec { background:linear-gradient(180deg,#3B82F6,#1D5BD6); color:#FFFFFF; border-color:#BAE6FD; box-shadow:0 4px 0 #103A96; font-size:0.98rem; padding:11px 22px; }
+.hint { font-size:0.92rem; color:var(--muted); font-weight:700; margin-top:12px; line-height:1.45; }
+footer { margin-top:34px; font-size:0.9rem; color:var(--footer); font-weight:700; }
+footer a { color:var(--footer); margin:0 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="pill" href="/critter-derby/">← CRITTER DERBY</a>
+      <select id="langSel" aria-label="Language" onchange="applyLang(this.value)">
+        <option value="en">🌐 English</option>
+        <option value="zh-CN">🇨🇳 简体中文</option>
+        <option value="zh-TW">🇹🇼 繁體中文</option>
+        <option value="ja">🇯🇵 日本語</option>
+        <option value="ko">🇰🇷 한국어</option>
+        <option value="es">🇪🇸 Español</option>
+        <option value="pt">🇧🇷 Português</option>
+      </select>
+    </div>
+
+    <h1 id="tTitle">POSTCARD GIFT!</h1>
+    <p id="tSub" style="font-size:1.08rem;font-weight:800;max-width:540px;margin:6px auto 14px;"></p>
+
+    <div class="card">
+      <div class="postcard">
+        <div id="tStamp" class="stamp">💌 BIOME ALBUM POSTCARD</div>
+        <div id="tCardName" style="font-size:1.28rem;font-weight:900;margin:4px 0;">Special Critter Postcard</div>
+        <div id="codeDisplay" class="code-box">GFT-...</div>
+      </div>
+
+      <div>
+        <a id="claimBtn" class="btn" href="https://play.google.com/store/apps/details?id=com.critterderby.app">OPEN IN CRITTER DERBY</a>
+        <button id="copyBtn" class="btn btn-sec" type="button" onclick="copyGiftCode()">📋 COPY CODE</button>
+      </div>
+      <p id="copyToast" style="font-weight:900;color:#1D7A34;min-height:1.3em;margin:6px 0 0;"></p>
+      <p id="tHint" class="hint"></p>
+    </div>
+
+    <footer>
+      © 2026 DUMHAWK · <a href="/critter-derby/">Critter Derby</a> · <a href="/critter-derby/settle-it/">Settle It!</a> · <a href="/critter-derby/privacy/">Privacy Policy</a>
+    </footer>
+  </div>
+
+  <script>
+    const BIOME_LABELS = {
+      bamboo: '🎋 Bamboo Grove Set',
+      hive: '🍯 Honeycomb Hive Set',
+      canyon: '🌊 Waterfall Canyon Set',
+      glacier: '❄️ Glacier Slide Set',
+      volcano: '🌋 Volcano Gauntlet Set',
+      santa: '🎄 Toy Workshop Set'
+    };
+
+    const COPY = {
+      'en': {
+        title: '💌 POSTCARD GIFT!',
+        sub: 'A friend sent you a collectible Biome Postcard Sticker for your 36-card Critter Derby Album!',
+        stamp: '💌 VERIFIED ALBUM GIFT',
+        claim: 'CLAIM IN CRITTER DERBY',
+        copy: '📋 COPY GIFT CODE',
+        copied: '✅ Copied! Open Daily Quests → Postcards in the app to paste.',
+        empty: 'No gift code found in link — ask your friend to re-share from their Postcards tab!',
+        hint: 'Already have Critter Derby installed? Tap Claim above, or copy the GFT code and paste it inside Daily Quests → Postcards.'
+      },
+      'zh-CN': {
+        title: '💌 好友明信片礼物！',
+        sub: '你的好友送来了一张《萌宠弹珠冲冲冲》主题纪念明信片贴纸！集齐套组即可领取丰厚金橡果大奖。',
+        stamp: '💌 专属集卡明信片',
+        claim: '在游戏内立即领取',
+        copy: '📋 复制礼物兑换码',
+        copied: '✅ 已复制！打开游戏「每日任务 → 明信片」粘贴即可领取。',
+        empty: '链接中未检测到礼物码，请让好友在「明信片」页面重新分享！',
+        hint: '已安装游戏？点击上方按钮直接拉起领取，或复制 GFT 兑换码前往「每日任务 → 明信片」粘贴兑换。'
+      },
+      'zh-TW': {
+        title: '💌 好友明信片禮物！',
+        sub: '你的好友送來了一張《萌寵彈珠大亂鬥》主題紀念明信片貼紙！集滿套組即可領取豐厚金橡果大獎。',
+        stamp: '💌 專屬集卡明信片',
+        claim: '在遊戲內立即領取',
+        copy: '📋 複製禮物兌換碼',
+        copied: '✅ 已複製！打開遊戲「每日任務 → 明信片」貼上即可領取。',
+        empty: '連結中未偵測到禮物碼，請讓好友在「明信片」頁面重新分享！',
+        hint: '已安裝遊戲？點擊上方按鈕直接開啟領取，或複製 GFT 兌換碼前往「每日任務 → 明信片」貼上兌換。'
+      },
+      'ja': {
+        title: '💌 ポストカードギフト！',
+        sub: 'フレンドから『ころころアニマルダービー』のコレクションポストカードが届きました！',
+        stamp: '💌 アルバムギフト',
+        claim: 'アプリで受け取る',
+        copy: '📋 コードをコピー',
+        copied: '✅ コピーしました！アプリ内の「ポストカード」タブに貼り付けてください。',
+        empty: 'ギフトコードが見つかりません。フレンドにもう一度共有してもらってください。',
+        hint: 'アプリをインストール済みの場合は上のボタンをタップするか、GFTコードをコピーして「ポストカード」タブに入力してください。'
+      },
+      'ko': {
+        title: '💌 엽서 스티커 선물!',
+        sub: '친구가 말랑 펫 구슬 레이스 컬렉션 엽서 스티커를 선물했어요!',
+        stamp: '💌 앨범 선물 카드',
+        claim: '게임에서 바로 받기',
+        copy: '📋 선물 코드 복사',
+        copied: '✅ 복사 완료! 게임 내 일일 퀘스트 → 엽서 탭에 붙여넣으세요.',
+        empty: '링크에 선물 코드가 없습니다. 친구에게 다시 공유해달라고 요청하세요!',
+        hint: '게임이 설치되어 있다면 위 버튼을 누르거나 GFT 코드를 복사해 엽서 탭에 입력하세요.'
+      },
+      'es': {
+        title: '💌 ¡REGALO DE POSTAL!',
+        sub: '¡Un amigo te envió una postal coleccionable para tu álbum de Critter Derby!',
+        stamp: '💌 POSTAL DE ÁLBUM',
+        claim: 'RECLAMAR EN LA APP',
+        copy: '📋 COPIAR CÓDIGO',
+        copied: '✅ ¡Copiado! Pégalo en Misiones Diarias → Postales dentro del juego.',
+        empty: 'No se encontró código de regalo en este enlace.',
+        hint: 'Toca Reclamar para abrir Critter Derby o copia el código GFT y pégalo en la pestaña Postales.'
+      },
+      'pt': {
+        title: '💌 PRESENTE DE CARTÃO-POSTAL!',
+        sub: 'Um amigo enviou uma figurinha postal colecionável para o seu álbum do Critter Derby!',
+        stamp: '💌 PRESENTE DO ÁLBUM',
+        claim: 'RESGATAR NO JOGO',
+        copy: '📋 COPIAR CÓDIGO',
+        copied: '✅ Copiado! Cole em Missões Diárias → Postais dentro do jogo.',
+        empty: 'Nenhum código encontrado neste link.',
+        hint: 'Toque em Resgatar para abrir o Critter Derby ou copie o código GFT e cole na aba Postais.'
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const rawCode = (params.get('s') || '').trim().toUpperCase();
+    const validCode = rawCode.startsWith('GFT-') ? rawCode : '';
+
+    function parseStickerLabel(code) {
+      if (!code) return 'Critter Postcard';
+      const parts = code.split('-');
+      if (parts.length < 2) return 'Critter Postcard';
+      const idParts = parts[1].toLowerCase().split('_');
+      const biome = BIOME_LABELS[idParts[0]] || '🌟 Critter Postcard';
+      const idx = idParts[1] ? (' #' + idParts[1]) : '';
+      return biome + idx;
+    }
+
+    function detectDefault() {
+      const raw = (navigator.language || 'en').toLowerCase();
+      if (raw.includes('zh-tw') || raw.includes('zh-hk') || raw.includes('hant')) return 'zh-TW';
+      if (raw.startsWith('zh')) return 'zh-CN';
+      if (raw.startsWith('ja')) return 'ja';
+      if (raw.startsWith('ko')) return 'ko';
+      if (raw.startsWith('es')) return 'es';
+      if (raw.startsWith('pt')) return 'pt';
+      return 'en';
+    }
+
+    let activeLang = detectDefault();
+
+    function applyLang(code) {
+      activeLang = COPY[code] ? code : 'en';
+      const c = COPY[activeLang];
+      document.documentElement.lang = activeLang;
+      document.getElementById('langSel').value = activeLang;
+      document.getElementById('tTitle').textContent = c.title;
+      document.getElementById('tSub').textContent = c.sub;
+      document.getElementById('tStamp').textContent = c.stamp;
+      document.getElementById('claimBtn').textContent = c.claim;
+      document.getElementById('copyBtn').textContent = c.copy;
+      document.getElementById('tHint').textContent = c.hint;
+      document.getElementById('tCardName').textContent = parseStickerLabel(validCode);
+      document.getElementById('codeDisplay').textContent = validCode || c.empty;
+      const playUrl = 'https://play.google.com/store/apps/details?id=com.critterderby.app';
+      if (validCode && /android/i.test(navigator.userAgent || '')) {
+        document.getElementById('claimBtn').href =
+          'intent://dumhawk.com/critter-derby/gift/?s=' + encodeURIComponent(validCode) +
+          '#Intent;scheme=https;package=com.critterderby.app;S.browser_fallback_url=' +
+          encodeURIComponent(playUrl) + ';end';
+      } else {
+        document.getElementById('claimBtn').href = playUrl;
+      }
+    }
+
+    function copyGiftCode() {
+      if (!validCode) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(validCode);
+      }
+      document.getElementById('copyToast').textContent = (COPY[activeLang] || COPY['en']).copied;
+    }
+
+    applyLang(activeLang);
+  </script>
+</body>
+</html>
