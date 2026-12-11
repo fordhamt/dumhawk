@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Critter Derby — Direct-In-Stream Alpha OBS Overlay</title>
+  <title>Critter Derby — 3D WebGL Broadcast OBS Overlay</title>
   <style>
     :root {
       --purple: #9146FF;
-      --purple-deep: #1A0F33;
+      --purple-deep: #0F172A;
       --gold: #FFD84D;
       --emerald: #22C55E;
     }
@@ -41,22 +41,22 @@
     }
     .dock-shell {
       position: relative;
-      width: min(456px, 98vw);
+      width: min(468px, 98vw);
       height: 96vh;
       margin: 2vh 12px;
       border-radius: 26px;
-      background: linear-gradient(180deg, rgba(22, 11, 46, 0.88) 0%, rgba(36, 18, 72, 0.80) 100%);
-      border: 2.5px solid rgba(255, 216, 77, 0.90);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.50);
+      background: linear-gradient(180deg, rgba(13, 23, 48, 0.90) 0%, rgba(24, 16, 56, 0.86) 100%);
+      border: 2.5px solid rgba(255, 216, 77, 0.92);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
       display: flex;
       flex-direction: column;
       padding: 11px;
       box-sizing: border-box;
-      backdrop-filter: blur(6px);
+      backdrop-filter: blur(8px);
     }
     .layout-stage .dock-shell {
-      width: min(920px, 94vw);
-      height: min(92vh, 960px);
+      width: min(960px, 95vw);
+      height: min(93vh, 980px);
     }
     .hud-header {
       display: flex;
@@ -65,13 +65,13 @@
       gap: 8px;
       padding: 8px 12px;
       border-radius: 16px;
-      background: linear-gradient(90deg, rgba(145, 70, 255, 0.96), rgba(88, 28, 135, 0.96));
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.96), rgba(124, 58, 237, 0.96));
       border: 1.5px solid var(--gold);
     }
     .title-main { font-weight: 900; font-size: 14.5px; letter-spacing: 0.4px; }
-    .title-sub { font-weight: 700; font-size: 10.5px; color: #F3E8FF; }
+    .title-sub { font-weight: 700; font-size: 10.5px; color: #E0F2FE; }
     .count-pill {
-      background: #140926;
+      background: #0B132B;
       color: var(--gold);
       border: 1.5px solid var(--gold);
       border-radius: 999px;
@@ -126,7 +126,7 @@
       margin-top: 6px;
       padding: 7px 9px;
       border-radius: 13px;
-      background: rgba(16, 9, 36, 0.94);
+      background: rgba(11, 19, 43, 0.94);
       border: 1.5px solid #38BDF8;
       display: none;
     }
@@ -157,26 +157,54 @@
     }
     .vote-row span { position: relative; z-index: 1; }
     .pred-pill {
-      background: rgba(16, 9, 34, 0.88);
-      border: 1px solid rgba(192, 132, 252, 0.65);
+      background: rgba(11, 19, 43, 0.88);
+      border: 1px solid rgba(125, 211, 252, 0.55);
       border-radius: 10px;
       padding: 3px 5px;
       text-align: center;
       font-size: 9.2px;
       font-weight: 800;
-      color: #F3E8FF;
+      color: #E0F2FE;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .pred-pill b { color: var(--gold); display: block; font-size: 9.8px; }
-    #trackCanvas {
+    #viewportWrap {
+      position: relative;
       flex: 1;
       width: 100%;
-      min-height: 240px;
+      min-height: 260px;
       margin-top: 6px;
       border-radius: 18px;
-      background: radial-gradient(circle at 50% 20%, rgba(255, 248, 234, 0.14), rgba(15, 8, 32, 0.36));
+      overflow: hidden;
+      border: 1.5px solid rgba(125, 211, 252, 0.40);
+      background: linear-gradient(180deg, #0D3B7A 0%, #1E88E5 36%, #7DD3FC 58%, #0F172A 100%);
+    }
+    #glCanvas, #trackCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #trackCanvas {
+      pointer-events: none;
+    }
+    .cam-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 4;
+      background: rgba(9, 20, 44, 0.82);
+      border: 1px solid rgba(255, 216, 77, 0.78);
+      color: #FEF08A;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
     }
     .leader-strip {
       display: flex;
@@ -185,19 +213,39 @@
       margin-top: 6px;
     }
     .leader-chip {
-      background: rgba(18, 10, 38, 0.92);
+      background: rgba(11, 19, 43, 0.92);
       border: 1.2px solid rgba(255, 216, 77, 0.72);
       border-radius: 999px;
       padding: 3px 8px;
       font-size: 10.5px;
       font-weight: 800;
     }
+    #recordStrip, #seasonStrip {
+      display: none;
+      margin-top: 5px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      background: rgba(11, 19, 43, 0.88);
+      border: 1px solid rgba(94, 234, 212, 0.5);
+      font-size: 9.8px;
+      font-weight: 800;
+      color: #99F6E4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #recordStrip.new-record {
+      border-color: #FFD84D;
+      color: #FFD84D;
+      animation: recordPulse 0.9s ease-in-out 4;
+    }
+    @keyframes recordPulse { 50% { transform: scale(1.06); } }
     #gpStrip {
       display: none;
       margin-top: 5px;
       padding: 4px 8px;
       border-radius: 10px;
-      background: rgba(20, 9, 40, 0.88);
+      background: rgba(11, 19, 43, 0.88);
       border: 1px solid rgba(255, 216, 77, 0.5);
       font-size: 9.8px;
       font-weight: 800;
@@ -211,7 +259,7 @@
       margin-top: 6px;
       padding: 10px;
       border-radius: 16px;
-      background: linear-gradient(180deg, rgba(28, 14, 58, 0.96), rgba(56, 22, 108, 0.96));
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(49, 46, 129, 0.96));
       border: 2px solid var(--gold);
       text-align: center;
     }
@@ -226,22 +274,30 @@
       background: rgba(34, 197, 94, 0.22);
       border: 1.5px solid #4ADE80;
     }
+    .draw-note {
+      display: none;
+      margin-top: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #CBD5E1;
+    }
     .footer-cta {
       margin-top: 5px;
       font-size: 10px;
       font-weight: 800;
-      color: #E9D5FF;
+      color: #BAE6FD;
       text-align: center;
     }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
   <div id="stageRoot">
     <div class="dock-shell">
       <div class="hud-header">
         <div>
-          <div class="title-main" id="hdrTitle">🟣 CRITTER DERBY • TYPE !play</div>
-          <div class="title-sub" id="hdrSub">!play capy • !target @user • !vote 1/2/3 • !mystats</div>
+          <div class="title-main" id="hdrTitle">🦫 CRITTER DERBY 3D • TYPE !play</div>
+          <div class="title-sub" id="hdrSub">!play to join • !boost in the race • !vote 1/2/3</div>
         </div>
         <div class="count-pill" id="hdrCount">0 IN GATE</div>
       </div>
@@ -257,57 +313,131 @@
       <div id="heatBanner"></div>
       <div id="chaosBanner"></div>
       <div id="predBar"></div>
-      <canvas id="trackCanvas" width="420" height="720"></canvas>
+
+      <div id="viewportWrap">
+        <canvas id="glCanvas"></canvas>
+        <canvas id="trackCanvas" width="460" height="720"></canvas>
+        <div class="cam-badge" id="camToggleBtn" title="Click to toggle camera">🎥 CHASE 3D</div>
+      </div>
+
       <div class="leader-strip" id="leaderStrip"></div>
       <div id="gpStrip"></div>
+      <div id="recordStrip"></div>
+      <div id="seasonStrip"></div>
 
       <div id="podiumCard">
         <div class="win-crown" id="winHeadline">👑 CHAMPION!</div>
         <div class="claim-pill" id="claimStatusPill">⏳ 45s to type in chat to claim!</div>
+        <div class="draw-note" id="drawNote">Any prizes are run by the streamer, who sets the rules. Critter Derby does not sponsor or award prizes.</div>
       </div>
 
       <div class="footer-cta" id="footerBrand">
-        📱 Customize your marble FREE on Google Play • dumhawk.com/critter-derby
+        📱 Collect 74 Vinyl Marbles FREE on Google Play • dumhawk.com/critter-derby
       </div>
     </div>
   </div>
 
   <script>
     const params = new URLSearchParams(location.search);
-    const overlayKey = (params.get('key') || '').trim();
-    const channelParam = (params.get('channel') || '').trim().toLowerCase().replace(/^@/, '');
+    const rawOverlayKey = (params.get('key') || '').trim();
+    const overlayKey = /^[A-Za-z0-9_-]{4,64}$/.test(rawOverlayKey) ? rawOverlayKey : '';
+    const channelParam = (params.get('channel') || '').trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_]/g, '');
     const layoutMode = (params.get('layout') || 'dock').toLowerCase();
     const autoStandalone = params.get('auto') === '1' || (!overlayKey && !!channelParam);
     const standaloneAutoPilot = params.get('autopilot') === '1';
     const demoMode = params.get('demo') === '1';
-    const fbBase = (params.get('db') || 'https://critter-derby-9ac0a-default-rtdb.firebaseio.com').replace(/\/$/, '');
+    // preset=tiktok: no store footer, no Twitch handle or badges (TikTok LIVE bans store links and other platforms).
+    const tiktokSafe = (params.get('preset') || '').toLowerCase() === 'tiktok';
+    // footer=0 (or promo=0) hides only the Google Play / dumhawk.com footer.
+    const promoFromUrl = params.get('footer') !== '0' && params.get('promo') !== '0' && !tiktokSafe;
+    function shownName(raw) {
+      const n = String(raw || '');
+      return tiktokSafe ? n.replace(/^\s*\[(SUB|VIP|MOD|FOUNDER)\]\s*/i, '') : n;
+    }
+    function setHeaderTitle(channel, joinHint) {
+      document.getElementById('hdrTitle').textContent = (tiktokSafe || !channel)
+        ? '🦫 CRITTER DERBY'
+        : `🦫 @${channel} • ${joinHint}`;
+    }
+    // With a phone overlay key, the phone runs the race and this page only draws it (see applyRaceFrame).
+    const phoneDrivenRace = !!overlayKey;
+    const DEFAULT_DB_ORIGIN = 'https://critter-derby-9ac0a-default-rtdb.firebaseio.com';
+    const ALLOWED_DB_ORIGINS = [DEFAULT_DB_ORIGIN];
+    function resolveAllowedDbOrigin(rawDb) {
+      const candidate = String(rawDb || '').trim();
+      if (!candidate) return DEFAULT_DB_ORIGIN;
+      try {
+        const parsed = new URL(candidate);
+        if (parsed.protocol !== 'https:') return null;
+        if (parsed.username || parsed.password) return null;
+        if ((parsed.pathname !== '/' && parsed.pathname !== '') || parsed.search || parsed.hash) return null;
+        const origin = parsed.origin.replace(/\/$/, '');
+        return ALLOWED_DB_ORIGINS.includes(origin) ? origin : null;
+      } catch (_) {
+        return null;
+      }
+    }
+    const fbBase = resolveAllowedDbOrigin(params.get('db'));
 
     const rootEl = document.getElementById('stageRoot');
     if (layoutMode === 'stage') rootEl.classList.add('layout-stage');
 
     const PET_EMOJI = {
-      capy:'🦫', loki:'🐺', nala:'🐕', chicken:'🐔', pig:'🐷', browncow:'🐮', goat:'🐐', duck:'🦆', mouse:'🐭',
+      capy:'🦫', loki:'🐺', nala:'🐕', midi:'🐕', chicken:'🐔', pig:'🐷', browncow:'🐮', goat:'🐐', duck:'🦆', mouse:'🐭',
       hen:'🐓', holstein:'🐄', sheep:'🐑', mallard:'🦆', horse:'🐴', boba:'🐸', bramble:'🦔', taro:'🐹',
       yuzu:'🐕', mochi:'🐼', pip:'🦊', marmalade:'🐱', nori:'🐧', sakura:'🐰', cinnamon:'🐨', matcha:'🐻',
       pebble:'🦦', peachy:'🐶', axolotl:'🦎', narwhal:'🐳', berry:'🦊', cloud:'🐏', sunny:'🦁', dino:'🦖',
-      party_duck:'🦆', unicorn:'🦄', dragon:'🐉', capybara:'🦫', nebula:'🌌', phoenix:'🔥'
+      party_duck:'🦆', coral_crab:'🦀', acorn_squirrel:'🐿️', kelp_turtle:'🐢', owl:'🦉', octo:'🐙', lynx:'🐆',
+      unicorn:'🦄', dragon:'🐉', capybara:'🦫', nebula:'🌌', phoenix:'🔥', koi:'🐟', stag:'🦌',
+      wolf:'🐺', raccoon:'🦝', sloth:'🦥', monkey:'🐒', bear:'🐻', hippo:'🦛',
+      elephant:'🐘', giraffe:'🦒', dolphin:'🐬', eagle:'🦅', cheetah:'🐆', chameleon:'🦎',
+      tiger:'🐯', shark:'🦈', polar_bear:'🐻‍❄️', whale:'🐋', croc:'🐊', mongo:'🦖',
+      yeti:'❄️', sasquatch:'🦶', griffin:'🦅', kraken:'🦑', pegasus:'🪽', kitsune:'🦊', cerberus:'🔥', donut:'🐱'
     };
     const PET_KEYS = Object.keys(PET_EMOJI);
-    const COLORS = ['#9146FF', '#22C55E', '#F59E0B', '#38BDF8', '#EC4899', '#FB923C', '#A78BFA', '#4ADE80'];
+    const COLORS = ['#38BDF8', '#FFD84D', '#22C55E', '#A855F7', '#EC4899', '#FB923C', '#2DD4BF', '#F43F5E'];
 
+    const wrapEl = document.getElementById('viewportWrap');
+    const glCanvas = document.getElementById('glCanvas');
     const cv = document.getElementById('trackCanvas');
     const ctx = cv.getContext('2d');
+    const camBtn = document.getElementById('camToggleBtn');
+
+    // Physics world: X in [-7.2 .. +7.2], Z_track (progress) in [0 .. 92]
+    const TRACK_HALF_W = 7.0;
+    const TRACK_LEN = 92.0;
+
+    let highCameraMode = false;
+    camBtn.addEventListener('click', () => {
+      highCameraMode = !highCameraMode;
+      camBtn.textContent = highCameraMode ? '🎥 HIGH VIEW' : '🎥 CHASE 3D';
+    });
 
     let statePhase = 'LOBBY';
     let entrants = [];
     let marbles = [];
     let pegs = [];
     let spinners = [];
+    let boostRings = [];
     let confetti = [];
     let activeSeed = 0;
     let winnerName = '';
     let claimSecs = 45;
     let claimedLive = false;
+    let claimedByStreamer = false;
+    let camFocusZ = 14;
+    let camFocusX = 0;
+
+    // Phone race feed: positions arrive about 4 times a second; the page glides between them.
+    let lastFrameSeq = 0;
+    let lastFrameAtMs = 0;
+    let raceStartedAtMs = 0;
+
+    function applyFooterVisibility(stateFlag) {
+      const show = promoFromUrl && stateFlag !== false;
+      document.getElementById('footerBrand').style.display = show ? '' : 'none';
+    }
+    applyFooterVisibility(true);
 
     function seededRng(seed) {
       let s = (seed >>> 0) || 123456789;
@@ -319,45 +449,554 @@
 
     function resolveTopper(e) {
       const hat = String(e.hat || '');
-      if (hat.includes('santa')) return '🎅';
-      if (hat.includes('crown') || hat.includes('royal')) return '👑';
-      if (hat.includes('tophat') || hat.includes('wizard')) return '🎩';
-      if (hat.includes('propeller') || hat.includes('cap')) return '🧢';
+      if (hat.includes('santa')) return 'santa';
+      if (hat.includes('crown') || hat.includes('royal')) return 'crown';
+      if (hat.includes('propeller') || hat.includes('cap')) return 'propeller';
       const nm = String(e.badge || e.name || '');
-      if (nm.includes('[SUB]') || nm.includes('[FOUNDER]') || e.isSub) return '👑';
-      if (nm.includes('[VIP]')) return '💎';
-      if (nm.includes('[MOD]')) return '⚔️';
+      if (nm.includes('[SUB]') || nm.includes('[FOUNDER]') || e.isSub) return 'crown';
+      if (nm.includes('[VIP]')) return 'crystal';
       return '';
     }
 
-    function buildCourse(seed) {
+    function resolveFinishKind(e, idx) {
+      const nm = String(e.badge || e.name || '');
+      if (nm.includes('[VIP]')) return 'chrome';
+      if (nm.includes('[MOD]')) return 'neon';
+      if (e.isSub || nm.includes('[SUB]')) return 'gold';
+      return (idx % 6 === 2) ? 'obsidian' : 'vinyl';
+    }
+
+    // ---------------- THREE.JS 3D WEBGL BROADCAST ENGINE ----------------
+    let webglReady = false;
+    let renderer3d = null;
+    let scene3d = null;
+    let camera3d = null;
+    let courseGroup = null;
+    let marbleGroup = null;
+    let spinnerMeshes = [];
+    let boosterMeshes = [];
+    let pendulumPivot = null;
+    let crownCrest = null;
+    const petSpriteCache = {};
+
+    function makeWoodPlankTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = '#E8B468';
+      g.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 8; i++) {
+        g.fillStyle = (i % 2 === 0) ? 'rgba(255, 224, 158, 0.42)' : 'rgba(196, 128, 52, 0.28)';
+        g.fillRect(i * 32, 0, 30, 256);
+        g.fillStyle = 'rgba(120, 68, 22, 0.35)';
+        g.fillRect(i * 32 + 30, 0, 2, 256);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(2, 14);
+      return tex;
+    }
+
+    function makeCheckerTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 64;
+      const g = c.getContext('2d');
+      for (let x = 0; x < 16; x++) {
+        for (let y = 0; y < 2; y++) {
+          g.fillStyle = ((x + y) % 2 === 0) ? '#FFFFFF' : '#1E293B';
+          g.fillRect(x * 16, y * 32, 16, 32);
+        }
+      }
+      return new THREE.CanvasTexture(c);
+    }
+
+    function getVinylBallTexture(species, hexColor, finishKind) {
+      const key = (species || 'capy') + '_' + (hexColor || '#38BDF8') + '_' + (finishKind || 'vinyl');
+      if (petSpriteCache[key]) return petSpriteCache[key];
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 256;
+      const g = c.getContext('2d');
+
+      // Base high-gloss designer-vinyl / metallic / obsidian spherical coat
+      const baseFill = finishKind === 'gold' ? '#F5B82E'
+        : finishKind === 'chrome' ? '#CBD5E1'
+        : finishKind === 'obsidian' ? '#1E293B'
+        : (hexColor || '#E59A46');
+      g.fillStyle = baseFill;
+      g.fillRect(0, 0, 512, 256);
+
+      // Subtle vertical lacquer gradient for rich 3D weight
+      const vGrad = g.createLinearGradient(0, 0, 0, 256);
+      vGrad.addColorStop(0, 'rgba(255,255,255,0.28)');
+      vGrad.addColorStop(0.55, 'rgba(255,255,255,0.0)');
+      vGrad.addColorStop(1, 'rgba(9,19,38,0.34)');
+      g.fillStyle = vGrad;
+      g.fillRect(0, 0, 512, 256);
+
+      // Front-facing (-Z in Three.js SphereGeometry UV sits at x = 384, +Z sits at x = 128; draw face on front!)
+      // Note: SphereGeometry(r) places u=0.25 at +Z, u=0.75 at -Z; camera looks from -Z toward +Z, so camera sees -Z face (u = 0.75 -> x = 384)!
+      [384, 128].forEach(cx => {
+        // Cheeky designer-vinyl animal face badge (zero baby blush — crisp bold vinyl eyes + smirk!)
+        g.save();
+        g.translate(cx, 128);
+        g.fillStyle = 'rgba(255,255,255,0.16)';
+        g.beginPath();
+        g.arc(0, 4, 58, 0, Math.PI * 2);
+        g.fill();
+
+        g.font = '82px sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(PET_EMOJI[species || 'capy'] || '🦫', 0, 6);
+
+        // Studio specular softbox highlight on upper-left brow
+        g.fillStyle = 'rgba(255,255,255,0.55)';
+        g.beginPath();
+        g.ellipse(-28, -42, 20, 9, -0.45, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+      });
+
+      const tex = new THREE.CanvasTexture(c);
+      petSpriteCache[key] = tex;
+      return tex;
+    }
+
+    function initWebGL3D() {
+      if (!window.THREE) return;
+      try {
+        renderer3d = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: true });
+        renderer3d.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer3d.shadowMap.enabled = true;
+        renderer3d.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer3d.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer3d.toneMappingExposure = 1.12;
+
+        scene3d = new THREE.Scene();
+        scene3d.fog = new THREE.FogExp2(0x4EA8EE, 0.0085);
+
+        camera3d = new THREE.PerspectiveCamera(56, 9 / 16, 0.5, 220);
+
+        const hemi = new THREE.HemisphereLight(0xFFF9EA, 0x38BDF8, 1.05);
+        scene3d.add(hemi);
+
+        const sun = new THREE.DirectionalLight(0xFFF6DC, 1.65);
+        sun.position.set(-18, 34, 28);
+        sun.castShadow = true;
+        sun.shadow.mapSize.width = 2048;
+        sun.shadow.mapSize.height = 2048;
+        sun.shadow.camera.near = 4;
+        sun.shadow.camera.far = 130;
+        sun.shadow.camera.left = -22;
+        sun.shadow.camera.right = 22;
+        sun.shadow.camera.top = 56;
+        sun.shadow.camera.bottom = -56;
+        sun.shadow.bias = -0.0008;
+        scene3d.add(sun);
+
+        const rimLight = new THREE.DirectionalLight(0x38BDF8, 0.72);
+        rimLight.position.set(20, 14, -20);
+        scene3d.add(rimLight);
+
+        courseGroup = new THREE.Group();
+        marbleGroup = new THREE.Group();
+        scene3d.add(courseGroup);
+        scene3d.add(marbleGroup);
+
+        // Static Sky-Bridge Viaduct Deck & Grand Archways
+        const plankMat = new THREE.MeshStandardMaterial({
+          map: makeWoodPlankTexture(),
+          roughness: 0.34,
+          metalness: 0.06
+        });
+        const deckGeo = new THREE.BoxGeometry(TRACK_HALF_W * 2.04, 1.4, TRACK_LEN + 10);
+        const deckMesh = new THREE.Mesh(deckGeo, plankMat);
+        deckMesh.position.set(0, -0.7, TRACK_LEN * 0.5 - 1);
+        deckMesh.receiveShadow = true;
+        scene3d.add(deckMesh);
+
+        // Sculpted Brushed-Gold Guardrails
+        const brassMat = new THREE.MeshStandardMaterial({
+          color: 0xFFD54F,
+          roughness: 0.22,
+          metalness: 0.78
+        });
+        const railGeo = new THREE.CylinderGeometry(0.32, 0.36, TRACK_LEN + 10, 16);
+        railGeo.rotateX(Math.PI / 2);
+        [-TRACK_HALF_W - 0.28, TRACK_HALF_W + 0.28].forEach(rx => {
+          const rMesh = new THREE.Mesh(railGeo, brassMat);
+          rMesh.position.set(rx, 0.42, TRACK_LEN * 0.5 - 1);
+          rMesh.castShadow = true;
+          rMesh.receiveShadow = true;
+          scene3d.add(rMesh);
+        });
+
+        // Finish Checker Ribbon & Grand Championship Archway at z = TRACK_LEN - 4
+        const finishZ = TRACK_LEN - 4;
+        const checkerMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(TRACK_HALF_W * 2.0, 2.2),
+          new THREE.MeshStandardMaterial({ map: makeCheckerTexture(), roughness: 0.4 })
+        );
+        checkerMesh.rotation.x = -Math.PI / 2;
+        checkerMesh.position.set(0, 0.03, finishZ);
+        checkerMesh.receiveShadow = true;
+        scene3d.add(checkerMesh);
+
+        buildGrandArch3D(0, 1.5, 0xDC2626, brassMat, false);
+        buildGrandArch3D(0, finishZ, 0x7C3AED, brassMat, true);
+
+        // Flanking 3D Pine Trees & Warm Woodland Lantern Posts along Sky-Chasm!
+        const pineMat = new THREE.MeshStandardMaterial({ color: 0x16A34A, roughness: 0.45 });
+        const lanternPostMat = new THREE.MeshStandardMaterial({ color: 0x5C3A21, roughness: 0.65 });
+        const lanternGlowMat = new THREE.MeshStandardMaterial({
+          color: 0xFFD84D,
+          emissive: 0xF59E0B,
+          emissiveIntensity: 0.85,
+          roughness: 0.2
+        });
+        for (let z = 6; z <= TRACK_LEN - 4; z += 11) {
+          [-TRACK_HALF_W - 3.2, TRACK_HALF_W + 3.2].forEach((tx, sideIdx) => {
+            if (((z / 11) | 0) % 2 === sideIdx) {
+              const tree = new THREE.Group();
+              for (let t = 0; t < 3; t++) {
+                const cone = new THREE.Mesh(new THREE.ConeGeometry(1.45 - t * 0.32, 2.2, 12), pineMat);
+                cone.position.y = 0.6 + t * 1.25;
+                cone.castShadow = true;
+                tree.add(cone);
+              }
+              tree.position.set(tx, -1.6, z);
+              scene3d.add(tree);
+            } else {
+              const lanternGrp = new THREE.Group();
+              const post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 3.2, 10), lanternPostMat);
+              post.position.y = 0.2;
+              const orb = new THREE.Mesh(new THREE.SphereGeometry(0.46, 14, 12), lanternGlowMat);
+              orb.position.y = 2.05;
+              const cap = new THREE.Mesh(new THREE.ConeGeometry(0.68, 0.45, 10), brassMat);
+              cap.position.y = 2.52;
+              lanternGrp.add(post, orb, cap);
+              lanternGrp.position.set(tx, -1.2, z);
+              scene3d.add(lanternGrp);
+            }
+          });
+        }
+
+        // Overhead Swinging 3D Woodland Barrel-Log Pendulum Gantry at mid-course!
+        const midZ = TRACK_LEN * 0.52;
+        [-TRACK_HALF_W - 0.3, TRACK_HALF_W + 0.3].forEach(px => {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 6.2, 12), lanternPostMat);
+          post.position.set(px, 3.1, midZ);
+          post.castShadow = true;
+          scene3d.add(post);
+        });
+        const crossbar = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, TRACK_HALF_W * 2.15, 12), brassMat);
+        crossbar.rotation.z = Math.PI / 2;
+        crossbar.position.set(0, 6.1, midZ);
+        scene3d.add(crossbar);
+
+        pendulumPivot = new THREE.Group();
+        pendulumPivot.position.set(0, 6.1, midZ);
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 3.6, 10), brassMat);
+        shaft.position.y = -1.8;
+        const blade = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.55, 0.55, 2.6, 14),
+          lanternPostMat
+        );
+        blade.rotation.z = Math.PI / 2;
+        blade.position.y = -3.5;
+        blade.rotation.z = Math.PI * 1.08;
+        pendulumPivot.add(shaft);
+        pendulumPivot.add(blade);
+        scene3d.add(pendulumPivot);
+
+        resizeCanvases();
+        window.addEventListener('resize', resizeCanvases);
+        webglReady = true;
+      } catch (_) {
+        webglReady = false;
+      }
+    }
+
+    function buildGrandArch3D(cx, cz, mainHex, brassMat, withCrown) {
+      const archMat = new THREE.MeshStandardMaterial({ color: mainHex, roughness: 0.32, metalness: 0.18 });
+      const span = TRACK_HALF_W * 1.92;
+      [-span * 0.5, span * 0.5].forEach(px => {
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.56, 5.4, 16), archMat);
+        col.position.set(cx + px, 2.7, cz);
+        col.castShadow = true;
+        scene3d.add(col);
+      });
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(span + 2.4, 0.72, 0.9), archMat);
+      beam.position.set(cx, 5.2, cz);
+      beam.castShadow = true;
+      scene3d.add(beam);
+      const topBeam = new THREE.Mesh(new THREE.BoxGeometry(span + 3.4, 0.52, 1.15), brassMat);
+      topBeam.position.set(cx, 5.82, cz);
+      scene3d.add(topBeam);
+      if (withCrown) {
+        crownCrest = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0), brassMat);
+        crownCrest.position.set(cx, 6.9, cz);
+        scene3d.add(crownCrest);
+      }
+    }
+
+    function resizeCanvases() {
+      const r = wrapEl.getBoundingClientRect();
+      const w = Math.max(240, Math.floor(r.width));
+      const h = Math.max(240, Math.floor(r.height));
+      cv.width = w;
+      cv.height = h;
+      if (renderer3d && camera3d) {
+        renderer3d.setSize(w, h, false);
+        camera3d.aspect = w / h;
+        camera3d.updateProjectionMatrix();
+      }
+    }
+
+    function rebuildCourse3DMeshes() {
+      if (!webglReady || !courseGroup) return;
+      while (courseGroup.children.length) courseGroup.remove(courseGroup.children[0]);
+      spinnerMeshes = [];
+      boosterMeshes = [];
+
+      const pegMat = new THREE.MeshStandardMaterial({ color: 0xF8FAFC, roughness: 0.25, metalness: 0.1 });
+      const bumperBaseMat = new THREE.MeshStandardMaterial({ color: 0xFFD54F, roughness: 0.22, metalness: 0.78 });
+      const bumperCapMat = new THREE.MeshStandardMaterial({ color: 0xF43F5E, roughness: 0.22, metalness: 0.12 });
+
+      pegs.forEach(p => {
+        if (p.bumper) {
+          const grp = new THREE.Group();
+          const base = new THREE.Mesh(new THREE.CylinderGeometry(p.r * 0.95, p.r * 1.05, 0.35, 18), bumperBaseMat);
+          base.position.y = 0.18;
+          const cap = new THREE.Mesh(new THREE.SphereGeometry(p.r, 20, 14), bumperCapMat);
+          cap.scale.set(1, 0.58, 1);
+          cap.position.y = 0.45;
+          cap.castShadow = true;
+          grp.add(base);
+          grp.add(cap);
+          grp.position.set(p.x, 0, p.z);
+          courseGroup.add(grp);
+          p.mesh = grp;
+        } else {
+          const pm = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, 0.92, 16), pegMat);
+          pm.position.set(p.x, 0.46, p.z);
+          pm.castShadow = true;
+          courseGroup.add(pm);
+        }
+      });
+
+      const spinMat = new THREE.MeshStandardMaterial({ color: 0x38BDF8, roughness: 0.24, metalness: 0.35 });
+      spinners.forEach(sp => {
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(sp.len * 2, 0.55, 0.34), spinMat);
+        blade.position.set(sp.x, 0.42, sp.z);
+        blade.castShadow = true;
+        courseGroup.add(blade);
+        spinnerMeshes.push({ sp, mesh: blade });
+      });
+
+      const ringMat = new THREE.MeshStandardMaterial({
+        color: 0x00E5FF,
+        emissive: 0x00B8D4,
+        emissiveIntensity: 0.85,
+        roughness: 0.15
+      });
+      boostRings.forEach(br => {
+        const torus = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.14, 12, 28), ringMat);
+        torus.position.set(br.x, 1.35, br.z);
+        courseGroup.add(torus);
+        boosterMeshes.push(torus);
+      });
+    }
+
+    let sharedBallGeo = null;
+
+    function releaseRig(m) {
+      if (!m.rig || !marbleGroup) return;
+      marbleGroup.remove(m.rig.root);
+      marbleGroup.remove(m.rig.trailLine);
+      m.rig.trailLine.geometry.dispose();
+      m.rig.root.traverse(o => { if (o.material) o.material.dispose(); });
+      m.rig = null;
+    }
+
+    function buildCrowdMesh(count) {
+      if (!webglReady || !marbleGroup || count <= 0) return null;
+      crowdMatrix = crowdMatrix || new THREE.Matrix4();
+      crowdHidden = crowdHidden || new THREE.Matrix4().makeScale(0, 0, 0);
+      const geo = new THREE.SphereGeometry(0.56, 10, 8);
+      const mat = new THREE.MeshStandardMaterial({ roughness: 0.3, metalness: 0.1 });
+      const mesh = new THREE.InstancedMesh(geo, mat, count);
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      const col = new THREE.Color();
+      for (let i = 0; i < count; i++) {
+        col.set(marbles[i] ? marbles[i].color : '#38BDF8');
+        mesh.setColorAt(i, col);
+        mesh.setMatrixAt(i, crowdHidden);
+      }
+      mesh.instanceColor.needsUpdate = true;
+      mesh.frustumCulled = false;
+      marbleGroup.add(mesh);
+      return mesh;
+    }
+
+    // Leaders get the full rig; everyone else is drawn by the crowd mesh.
+    function assignRigs(sorted) {
+      if (!crowdMesh) return;
+      let rigged = 0;
+      for (let r = 0; r < sorted.length; r++) {
+        const m = sorted[r];
+        if (m.rig && r < RIG_KEEP_RANK) { rigged++; continue; }
+        if (m.rig) releaseRig(m);
+      }
+      // At most a few new rigs per frame, so a reshuffle near the cut never costs a frame hitch.
+      let built = 0;
+      for (let r = 0; r < sorted.length && rigged < FULL_RIG_LIMIT && built < 4; r++) {
+        const m = sorted[r];
+        if (m.rig) continue;
+        built++;
+        m.rig = create3DMarbleRig(m, m.idx);
+        m.trail = [];
+        rigged++;
+      }
+    }
+
+    function updateCrowdMesh() {
+      if (!crowdMesh) return;
+      for (let i = 0; i < marbles.length; i++) {
+        const m = marbles[i];
+        if (m.rig) {
+          crowdMesh.setMatrixAt(i, crowdHidden);
+        } else {
+          crowdMatrix.makeTranslation(m.x, m.y - 0.06, m.z);
+          crowdMesh.setMatrixAt(i, crowdMatrix);
+        }
+      }
+      crowdMesh.instanceMatrix.needsUpdate = true;
+    }
+
+    function create3DMarbleRig(m, idx) {
+      if (!webglReady || !marbleGroup) return null;
+      const root = new THREE.Group();
+
+      // Solid, heavy 3D Spherical Designer-Vinyl Ball-Critter (standardized unit sphere for universal snap-on drip!)
+      const hexCol = new THREE.Color(m.color || '#38BDF8');
+      const vinylTex = getVinylBallTexture(m.species, m.color, m.finishKind);
+      const isMetal = (m.finishKind === 'gold' || m.finishKind === 'chrome');
+      const isNeon = (m.finishKind === 'neon');
+      const ballGeo = sharedBallGeo || (sharedBallGeo = new THREE.SphereGeometry(0.64, 28, 22));
+      const ballMat = new THREE.MeshPhysicalMaterial({
+        map: vinylTex,
+        roughness: isMetal ? 0.14 : 0.16,
+        metalness: isMetal ? 0.78 : 0.08,
+        emissive: isNeon ? 0x06B6D4 : 0x000000,
+        emissiveIntensity: isNeon ? 0.28 : 0.0,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.06
+      });
+      const shellMesh = new THREE.Mesh(ballGeo, ballMat);
+      shellMesh.castShadow = true;
+      shellMesh.receiveShadow = true;
+      root.add(shellMesh);
+
+      // Universal Flush Snap-On Cosmetics anchored directly to the 0.64r spherical silhouette!
+      if (m.topper === 'crown' || m.topper === 'crystal') {
+        const crownMat = new THREE.MeshStandardMaterial({
+          color: m.topper === 'crystal' ? 0x38BDF8 : 0xFFD54F,
+          metalness: 0.86,
+          roughness: 0.16
+        });
+        const crownRing = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.30, 0.24, 6), crownMat);
+        crownRing.position.y = 0.66;
+        crownRing.castShadow = true;
+        root.add(crownRing);
+      } else if (m.topper === 'santa') {
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(0.34, 0.52, 16),
+          new THREE.MeshStandardMaterial({ color: 0xEF4444, roughness: 0.32 })
+        );
+        cone.position.y = 0.76;
+        cone.castShadow = true;
+        root.add(cone);
+      }
+      if (m.isSub || idx % 4 === 1) {
+        // Flush Alpine Trail Visor / Dark Shades snapped onto the sphere's eye band!
+        const visorMat = new THREE.MeshStandardMaterial({
+          color: isNeon ? 0x00E5FF : 0x0F172A,
+          emissive: isNeon ? 0x00B8D4 : 0x000000,
+          emissiveIntensity: isNeon ? 0.65 : 0.0,
+          metalness: 0.65,
+          roughness: 0.12
+        });
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.18, 0.24), visorMat);
+        visor.position.set(0, 0.10, -0.54);
+        root.add(visor);
+      }
+
+      // 3D Ribbon Wake Line
+      const trailCol = m.isSub ? 0xFFD84D : hexCol.getHex();
+      const lineGeo = new THREE.BufferGeometry();
+      const linePositions = new Float32Array(14 * 3);
+      lineGeo.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
+      const lineMat = new THREE.LineBasicMaterial({ color: trailCol, transparent: true, opacity: 0.78 });
+      const trailLine = new THREE.Line(lineGeo, lineMat);
+      marbleGroup.add(trailLine);
+
+      marbleGroup.add(root);
+      return { root, shellMesh, trailLine, linePositions };
+    }
+
+    function clearMarbleMeshes() {
+      if (!marbleGroup) return;
+      marbles.forEach(m => { if (m.rig) releaseRig(m); });
+      if (crowdMesh) {
+        crowdMesh.geometry.dispose();
+        crowdMesh.material.dispose();
+        crowdMesh = null;
+      }
+      while (marbleGroup.children.length) marbleGroup.remove(marbleGroup.children[0]);
+    }
+
+    function buildCourse(seed, decorOnly) {
       const rng = seededRng(seed);
       pegs = [];
       spinners = [];
-      for (let r = 0; r < 10; r++) {
-        const cols = (r % 2 === 0) ? 6 : 5;
-        const startX = (cv.width - (cols - 1) * 62) / 2;
+      boostRings = [];
+      if (decorOnly) {
+        // The phone's course is not this one, so draw no pegs or spinners for marbles to pass through.
+        boostRings.push({ x: 0.0, z: 18.0 }, { x: -2.8, z: 56.0 }, { x: 2.8, z: 56.0 });
+        rebuildCourse3DMeshes();
+        return;
+      }
+      for (let r = 0; r < 11; r++) {
+        const cols = (r % 2 === 0) ? 5 : 4;
+        const spacing = 2.65;
+        const startX = -((cols - 1) * spacing) / 2;
         for (let c = 0; c < cols; c++) {
+          const isBumper = (r % 3 === 1 && (c === 1 || c === cols - 2));
           pegs.push({
-            x: startX + c * 62 + (rng() - 0.5) * 8,
-            y: 105 + r * 52,
-            r: (r % 4 === 2) ? 11 : 7,
-            bumper: (r % 4 === 2)
+            x: startX + c * spacing + (rng() - 0.5) * 0.45,
+            z: 10 + r * 6.6,
+            r: isBumper ? 0.72 : 0.34,
+            bumper: isBumper,
+            pulse: 0
           });
         }
       }
-      spinners.push({ x: cv.width * 0.34, y: 278, len: 46, ang: 0, spd: 0.062 });
-      spinners.push({ x: cv.width * 0.66, y: 472, len: 46, ang: 1.2, spd: -0.068 });
+      spinners.push({ x: -2.4, z: 26.5, len: 2.1, ang: 0, spd: 0.065 });
+      spinners.push({ x: 2.4, z: 46.5, len: 2.1, ang: 1.1, spd: -0.072 });
+      spinners.push({ x: 0.0, z: 68.0, len: 2.35, ang: 0.5, spd: 0.078 });
+      boostRings.push({ x: 0.0, z: 18.0 }, { x: -2.8, z: 56.0 }, { x: 2.8, z: 56.0 });
+      rebuildCourse3DMeshes();
     }
 
     function spawnConfettiBurst() {
       confetti = [];
       for (let i = 0; i < 42; i++) {
         confetti.push({
-          x: cv.width * 0.5 + (Math.random() - 0.5) * 140,
-          y: cv.height - 60,
+          x: cv.width * 0.5 + (Math.random() - 0.5) * 160,
+          y: cv.height * 0.72,
           vx: (Math.random() - 0.5) * 6.5,
-          vy: -3.5 - Math.random() * 5.2,
+          vy: -3.8 - Math.random() * 5.2,
           col: COLORS[i % COLORS.length],
           life: 1.0
         });
@@ -369,24 +1008,197 @@
       statePhase = 'RACING';
       winnerName = '';
       claimedLive = false;
+      claimedByStreamer = false;
       confetti = [];
       document.getElementById('podiumCard').style.display = 'none';
       rootEl.classList.remove('idle-hidden');
       buildCourse(activeSeed);
+      clearMarbleMeshes();
+
       const rng = seededRng(activeSeed ^ 0x9E3779B9);
-      marbles = roster.slice(0, 60).map((e, i) => ({
-        name: e.name || ('Racer' + (i + 1)),
-        species: e.species || PET_KEYS[i % PET_KEYS.length],
-        color: e.color || COLORS[i % COLORS.length],
-        isSub: !!e.isSub || String(e.name || '').includes('[SUB]'),
-        topper: resolveTopper(e),
-        x: 54 + ((i * 37) % (cv.width - 108)) + (rng() - 0.5) * 10,
-        y: 28 + Math.floor(i / 8) * 18,
-        vx: (rng() - 0.5) * 1.8,
-        vy: 0,
-        trail: [],
-        finishedRank: 0
-      }));
+      marbles = roster.slice(0, 60).map((e, i) => {
+        const m = {
+          name: e.name || ('Racer' + (i + 1)),
+          species: e.species || PET_KEYS[i % PET_KEYS.length],
+          color: e.color || COLORS[i % COLORS.length],
+          isSub: !!e.isSub || String(e.name || '').includes('[SUB]'),
+          topper: resolveTopper(e),
+          finishKind: resolveFinishKind(e, i),
+          x: -5.2 + ((i % 7) * 1.72) + (rng() - 0.5) * 0.35,
+          z: 2.2 + Math.floor(i / 7) * 1.35,
+          y: 0.64,
+          vx: (rng() - 0.5) * 0.09,
+          vz: 0.08 + rng() * 0.04,
+          vy: 0,
+          trail: [],
+          finishedRank: 0,
+          rig: null
+        };
+        m.rig = create3DMarbleRig(m, i);
+        return m;
+      });
+    }
+
+    const LIVE_START_Z = 2.2;
+    // Big viewer races: every racer is one instance of a single low-poly mesh (one draw call), and only the
+    // leading FULL_RIG_LIMIT racers wear the full 3D rig with cosmetics, nameplate and trail.
+    const MAX_LIVE_RACERS = 1000;
+    const FULL_RIG_LIMIT = 30;
+    const RIG_KEEP_RANK = 36; // hysteresis so racers near the cut don't swap rigs every frame
+    let crowdMesh = null;
+    let crowdMatrix = null;
+    let crowdHidden = null;
+    let lastStepAtMs = 0;
+    const LIVE_FINISH_Z = TRACK_LEN - 4.0;
+    const LIVE_HALF_W = TRACK_HALF_W - 0.65;
+
+    function startPhoneRace(roster, seed) {
+      activeSeed = seed;
+      statePhase = 'RACING';
+      winnerName = '';
+      claimedLive = false;
+      claimedByStreamer = false;
+      confetti = [];
+      lastFrameSeq = 0;
+      lastFrameAtMs = 0;
+      raceStartedAtMs = performance.now();
+      document.getElementById('podiumCard').style.display = 'none';
+      rootEl.classList.remove('idle-hidden');
+      buildCourse(seed, true);
+      clearMarbleMeshes();
+      lastStepAtMs = 0;
+      const field = roster.slice(0, MAX_LIVE_RACERS);
+      const perRow = field.length > 140 ? 9 : 7;
+      marbles = field.map((e, i) => {
+        const x = -5.2 + ((i % perRow) * (10.4 / (perRow - 1)));
+        const z = LIVE_START_Z + Math.floor(i / perRow) * 0.34;
+        const m = {
+          // House bots fill small fields; mark them so they never pass for real viewers.
+          name: (e.isBot ? '🤖 ' : '') + (e.name || ('Racer' + (i + 1))),
+          species: e.species || PET_KEYS[i % PET_KEYS.length],
+          color: e.color || COLORS[i % COLORS.length],
+          isSub: !!e.isSub || String(e.name || '').includes('[SUB]'),
+          topper: resolveTopper(e),
+          finishKind: resolveFinishKind(e, i),
+          x, z, y: 0.64,
+          vx: 0, vz: 0, vy: 0,
+          tx: x, tz: z, velX: 0, velZ: 0,
+          liveRank: i + 1,
+          finished: false,
+          holed: false,
+          live: true,
+          trail: [],
+          finishedRank: 0,
+          rig: null
+        };
+        m.idx = i;
+        m.rig = i < FULL_RIG_LIMIT ? create3DMarbleRig(m, i) : null;
+        return m;
+      });
+      crowdMesh = marbles.length > FULL_RIG_LIMIT ? buildCrowdMesh(marbles.length) : null;
+    }
+
+    // frame.p: "progress,lateral,rank,flags;..." in roster order (StreamRaceFeed.kt in the app).
+    // frame.l: "index,progress,lateral,rank,flags;..." for the leaders only, sent between full frames on big fields.
+    function applyRaceFrame(frame) {
+      if (!phoneDrivenRace || !frame) return;
+      const full = typeof frame.p === 'string';
+      const leaders = typeof frame.l === 'string';
+      if (!full && !leaders) return;
+      if (Number(frame.seed) !== Number(activeSeed)) return;
+      const seq = Number(frame.seq) || 0;
+      if (seq && seq <= lastFrameSeq) return;
+      lastFrameSeq = seq;
+      const now = performance.now();
+      lastFrameAtMs = now;
+      if (full) {
+        const rows = frame.p.split(';');
+        for (let i = 0; i < rows.length && i < marbles.length; i++) {
+          if (rows[i] === '-' || !rows[i]) continue;
+          applyRaceRow(marbles[i], rows[i].split(','), 0, i, now);
+        }
+      } else {
+        const rows = frame.l.split(';');
+        for (let k = 0; k < rows.length; k++) {
+          const parts = rows[k].split(',');
+          const idx = Number(parts[0]);
+          if (!Number.isInteger(idx) || idx < 0 || idx >= marbles.length) continue;
+          applyRaceRow(marbles[idx], parts, 1, idx, now);
+        }
+      }
+    }
+
+    function applyRaceRow(m, parts, o, i, now) {
+      const prog = Math.max(0, Math.min(1000, Number(parts[o]) || 0)) / 1000;
+      const lat = Math.max(-100, Math.min(100, Number(parts[o + 1]) || 0)) / 100;
+      const rank = Number(parts[o + 2]) || (i + 1);
+      const flags = Number(parts[o + 3]) || 0;
+      // Each racer keeps its own clock: on big fields most racers update once a second, the leaders 4 times.
+      const dtSec = m.lastAt ? Math.max(0.05, (now - m.lastAt) / 1000) : 0.25;
+      m.lastAt = now;
+      const nz = LIVE_START_Z + prog * (LIVE_FINISH_Z - LIVE_START_Z);
+      const nx = lat * LIVE_HALF_W;
+      m.velZ = (nz - m.tz) / dtSec;
+      m.velX = (nx - m.tx) / dtSec;
+      m.tz = nz;
+      m.tx = nx;
+      m.liveRank = rank;
+      m.finished = (flags & 1) === 1;
+      m.holed = (flags & 2) === 2;
+      if (m.finished && !m.finishedRank) m.finishedRank = rank;
+    }
+
+    function stepPhoneDrivenMarbles() {
+      const nowMs = performance.now();
+
+      // Same glide at 30, 60 or 144 fps: the 0.22 / 0.15 blends were tuned per 60 Hz frame.
+      const frames60 = lastStepAtMs ? Math.min(4, (nowMs - lastStepAtMs) / (1000 / 60)) : 1;
+      lastStepAtMs = nowMs;
+      const kXZ = 1 - Math.pow(1 - 0.22, frames60);
+      const kY = 1 - Math.pow(1 - 0.15, frames60);
+      marbles.forEach(m => {
+        if (m.rig) {
+          m.trail.unshift({ x: m.x, y: m.y, z: m.z });
+          if (m.trail.length > 14) m.trail.pop();
+        }
+        const coast = (m.finished || !m.lastAt) ? 0 : Math.min(1.2, (nowMs - m.lastAt) / 1000);
+        const goalZ = Math.min(LIVE_FINISH_Z + 1.5, m.tz + m.velZ * coast);
+        const goalX = Math.max(-LIVE_HALF_W, Math.min(LIVE_HALF_W, m.tx + m.velX * coast));
+        const prevX = m.x;
+        m.z += (goalZ - m.z) * kXZ;
+        m.x += (goalX - m.x) * kXZ;
+        m.vx = (m.x - prevX) / Math.max(1, frames60);
+        const goalY = m.holed ? -1.6 : 0.64;
+        m.y += (goalY - m.y) * kY;
+      });
+    }
+
+    function syncLobby3DPreview() {
+      clearMarbleMeshes();
+      const preview = entrants.slice(0, 24);
+      marbles = preview.map((e, idx) => {
+        const col = idx % 4;
+        const row = Math.floor(idx / 4);
+        const m = {
+          name: e.name || ('Racer' + (idx + 1)),
+          species: e.species || PET_KEYS[idx % PET_KEYS.length],
+          color: e.color || COLORS[idx % COLORS.length],
+          isSub: !!e.isSub || String(e.name || '').includes('[SUB]'),
+          topper: resolveTopper(e),
+          finishKind: resolveFinishKind(e, idx),
+          x: -4.2 + col * 2.8,
+          z: 5.0 + row * 2.6,
+          y: 0.68,
+          vx: 0,
+          vz: 0,
+          vy: 0,
+          trail: [],
+          finishedRank: 0,
+          rig: null
+        };
+        m.rig = create3DMarbleRig(m, idx);
+        return m;
+      });
     }
 
     function renderSquadPredictions(preds) {
@@ -396,9 +1208,47 @@
         return;
       }
       bar.style.display = 'grid';
-      bar.innerHTML = preds.slice(0, 4).map(p =>
-        `<div class="pred-pill"><b>${escapeHtml(p.title || 'Squad')}</b>${p.count || 0} racers</div>`
-      ).join('');
+      const nodes = preds.slice(0, 4).map(p => {
+        const pill = document.createElement('div');
+        pill.className = 'pred-pill';
+        const titleEl = document.createElement('b');
+        titleEl.textContent = String(p?.title || 'Squad');
+        const count = Number.isFinite(Number(p?.count)) ? Number(p.count) : 0;
+        pill.appendChild(titleEl);
+        pill.appendChild(document.createTextNode(`${count} racers`));
+        return pill;
+      });
+      bar.replaceChildren(...nodes);
+    }
+
+    function formatRaceTime(ms) {
+      const total = Math.max(0, Number(ms) || 0) / 1000;
+      const m = Math.floor(total / 60);
+      const sec = (total - m * 60).toFixed(2).padStart(5, '0');
+      return m > 0 ? `${m}:${sec}` : `${sec}s`;
+    }
+
+    // Track record and global season come from the server via the phone; this page never computes them.
+    function renderRecordAndSeason(d) {
+      const rec = document.getElementById('recordStrip');
+      const r = d.trackRecord;
+      if (r && r.login && Number(r.timeMs) > 0) {
+        rec.style.display = 'block';
+        rec.classList.toggle('new-record', d.newTrackRecord === true);
+        const lead = d.newTrackRecord === true ? '🚨 NEW TRACK RECORD' : '⏱️ TRACK RECORD';
+        rec.textContent = `${lead}: ${String(r.login)} ${formatRaceTime(r.timeMs)}`;
+      } else {
+        rec.style.display = 'none';
+      }
+      const season = document.getElementById('seasonStrip');
+      const top = Array.isArray(d.globalTop) ? d.globalTop.slice(0, 3) : [];
+      if (top.length > 0) {
+        season.style.display = 'block';
+        season.textContent = '🌍 GLOBAL SEASON: ' + top.map((t, i) =>
+          `#${i + 1} ${String(t?.login || '?')} ${Number(t?.points) || 0}pt`).join(' • ');
+      } else {
+        season.style.display = 'none';
+      }
     }
 
     function renderGrandPrix(gp) {
@@ -408,9 +1258,12 @@
         return;
       }
       el.style.display = 'block';
-      el.innerHTML = '🏆 5-RACE CUP: ' + gp.slice(0, 4).map((s, idx) =>
-        `#${idx + 1} ${escapeHtml(s.name)} (${s.points}pt)`
-      ).join(' • ');
+      const summary = gp.slice(0, 4).map((s, idx) => {
+        const name = String(s?.name || 'Squad');
+        const pts = Number.isFinite(Number(s?.points)) ? Number(s.points) : 0;
+        return `#${idx + 1} ${name} (${pts}pt)`;
+      }).join(' • ');
+      el.textContent = `🏆 GRAND PRIX CUP: ${summary}`;
     }
 
     function renderAutoPilotAndVotes(d) {
@@ -427,93 +1280,112 @@
         apBar.style.display = 'none';
       }
       const vp = document.getElementById('votePanel');
+      const voteRowsEl = document.getElementById('voteRows');
       if (Array.isArray(d.mapVotes) && d.mapVotes.length > 0) {
         vp.style.display = 'block';
-        document.getElementById('voteRows').innerHTML = d.mapVotes.slice(0, 3).map(v => {
-          const pct = Math.max(0, Math.min(100, Number(v.pct || 0)));
-          return `<div class="vote-row"><div class="vote-fill" style="width:${pct}%"></div>` +
-            `<span>!vote ${Number(v.option || 1)} • ${escapeHtml(v.title || 'Track')}</span>` +
-            `<span>${Number(v.votes || 0)} (${pct}%)</span></div>`;
-        }).join('');
+        const rows = d.mapVotes.slice(0, 3).map(v => {
+          const rawPct = Number(v?.pct || 0);
+          const pct = Number.isFinite(rawPct) ? Math.max(0, Math.min(100, rawPct)) : 0;
+          const opt = Number.isFinite(Number(v?.option)) ? Number(v.option) : 1;
+          const votes = Number.isFinite(Number(v?.votes)) ? Number(v.votes) : 0;
+
+          const row = document.createElement('div');
+          row.className = 'vote-row';
+
+          const fill = document.createElement('div');
+          fill.className = 'vote-fill';
+          fill.style.width = `${pct}%`;
+
+          const labelSpan = document.createElement('span');
+          labelSpan.textContent = `!vote ${opt} • ${String(v?.title || 'Track')}`;
+
+          const countSpan = document.createElement('span');
+          countSpan.textContent = `${votes} (${pct}%)`;
+
+          row.appendChild(fill);
+          row.appendChild(labelSpan);
+          row.appendChild(countSpan);
+          return row;
+        });
+        voteRowsEl.replaceChildren(...rows);
       } else {
         vp.style.display = 'none';
       }
     }
 
+    let lastLobbyCount = -1;
+
     function stepAndRender() {
+      const nowSec = performance.now() * 0.001;
       ctx.clearRect(0, 0, cv.width, cv.height);
 
-      const finishY = cv.height - 32;
-      for (let i = 0; i < 14; i++) {
-        ctx.fillStyle = (i % 2 === 0) ? 'rgba(255,255,255,0.92)' : 'rgba(26,15,51,0.92)';
-        ctx.fillRect(i * (cv.width / 14), finishY, cv.width / 14, 12);
-      }
-
       if (statePhase === 'LOBBY') {
-        const preview = entrants.slice(0, 24);
-        preview.forEach((e, idx) => {
-          const col = idx % 4;
-          const row = Math.floor(idx / 4);
-          const x = 62 + col * 98;
-          const y = 78 + row * 88 + Math.sin(Date.now() / 280 + idx) * 4;
-          drawMarble(
-            x, y, 20,
-            e.color || COLORS[idx % COLORS.length],
-            e.species, e.name,
-            !!e.isSub || String(e.name || '').includes('[SUB]'),
-            resolveTopper(e),
-            []
-          );
+        if (entrants.length !== lastLobbyCount) {
+          lastLobbyCount = entrants.length;
+          syncLobby3DPreview();
+        }
+        camFocusZ += (7.0 - camFocusZ) * 0.08;
+        camFocusX += (0.0 - camFocusX) * 0.08;
+        marbles.forEach((m, i) => {
+          m.y = 0.68 + Math.sin(nowSec * 3.2 + i) * 0.14;
         });
       } else {
-        pegs.forEach(p => {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = p.bumper ? '#F59E0B' : '#E9D5FF';
-          ctx.fill();
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = '#3B0764';
-          ctx.stroke();
-        });
+        lastLobbyCount = -1;
+        const finishZ = TRACK_LEN - 4.0;
 
-        spinners.forEach(sp => {
-          sp.ang += sp.spd;
-          const dx = Math.cos(sp.ang) * sp.len;
-          const dy = Math.sin(sp.ang) * sp.len;
-          ctx.strokeStyle = '#FFD84D';
-          ctx.lineWidth = 7;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(sp.x - dx, sp.y - dy);
-          ctx.lineTo(sp.x + dx, sp.y + dy);
-          ctx.stroke();
-        });
+        spinners.forEach(sp => { sp.ang += sp.spd; });
+
+        if (marbles.length && marbles[0].live) stepPhoneDrivenMarbles();
 
         let finishedCount = marbles.filter(m => m.finishedRank > 0).length;
         marbles.forEach(m => {
-          if (m.finishedRank === 0 && statePhase === 'RACING') {
-            m.trail.push({ x: m.x, y: m.y });
-            if (m.trail.length > 8) m.trail.shift();
+          if (!m.live && m.finishedRank === 0 && statePhase === 'RACING') {
+            m.trail.unshift({ x: m.x, y: m.y, z: m.z });
+            if (m.trail.length > 14) m.trail.pop();
 
-            m.vy += 0.16;
+            m.vz = Math.min(0.46, m.vz + 0.0082);
+            m.vx *= 0.992;
+            m.vy -= 0.018;
             m.x += m.vx;
-            m.y += m.vy;
-            if (m.x < 22) { m.x = 22; m.vx = Math.abs(m.vx) * 0.8 + 0.4; }
-            if (m.x > cv.width - 22) { m.x = cv.width - 22; m.vx = -Math.abs(m.vx) * 0.8 - 0.4; }
+            m.z += m.vz;
+            m.y = Math.max(0.64, m.y + m.vy);
+            if (m.y <= 0.64) m.vy = 0;
+
+            if (m.x < -TRACK_HALF_W + 0.65) {
+              m.x = -TRACK_HALF_W + 0.65;
+              m.vx = Math.abs(m.vx) * 0.82 + 0.05;
+            }
+            if (m.x > TRACK_HALF_W - 0.65) {
+              m.x = TRACK_HALF_W - 0.65;
+              m.vx = -Math.abs(m.vx) * 0.82 - 0.05;
+            }
+
             pegs.forEach(p => {
-              const dx = m.x - p.x, dy = m.y - p.y;
-              const d = Math.hypot(dx, dy);
-              const minD = 13 + p.r;
+              const dx = m.x - p.x, dz = m.z - p.z;
+              const d = Math.hypot(dx, dz);
+              const minD = 0.62 + p.r;
               if (d < minD && d > 0.001) {
-                const nx = dx / d, ny = dy / d;
+                const nx = dx / d, nz = dz / d;
                 m.x = p.x + nx * minD;
-                m.y = p.y + ny * minD;
-                const boost = p.bumper ? 3.9 : 2.3;
+                m.z = p.z + nz * minD;
+                const boost = p.bumper ? 0.30 : 0.17;
                 m.vx = nx * boost;
-                m.vy = ny * (boost * 0.72);
+                m.vz = Math.max(0.08, nz * boost + 0.14);
+                if (p.bumper) {
+                  p.pulse = 1.0;
+                  m.vy = 0.16;
+                }
               }
             });
-            if (m.y >= finishY) {
+
+            boostRings.forEach(br => {
+              if (Math.abs(m.x - br.x) < 1.25 && Math.abs(m.z - br.z) < 0.75) {
+                m.vz = Math.min(0.58, m.vz + 0.14);
+                m.vy = 0.14;
+              }
+            });
+
+            if (m.z >= finishZ) {
               finishedCount++;
               m.finishedRank = finishedCount;
               if (finishedCount === 1) {
@@ -525,103 +1397,155 @@
               }
             }
           }
-          drawMarble(m.x, m.y, 14, m.color, m.species, m.name, m.isSub, m.topper, m.trail);
-        });
-
-        confetti.forEach(c => {
-          if (c.life <= 0) return;
-          c.x += c.vx;
-          c.y += c.vy;
-          c.vy += 0.18;
-          c.life -= 0.016;
-          ctx.globalAlpha = Math.max(0, c.life);
-          ctx.fillStyle = c.col;
-          ctx.fillRect(c.x, c.y, 6, 6);
-          ctx.globalAlpha = 1.0;
         });
 
         const sorted = [...marbles].sort((a, b) => {
+          if (a.live && b.live) return a.liveRank - b.liveRank;
           if (a.finishedRank && b.finishedRank) return a.finishedRank - b.finishedRank;
           if (a.finishedRank) return -1;
           if (b.finishedRank) return 1;
-          return b.y - a.y;
+          return b.z - a.z;
         });
-        const strip = document.getElementById('leaderStrip');
-        strip.innerHTML = sorted.slice(0, 4).map((m, i) =>
-          `<span class="leader-chip">#${i + 1} ${PET_EMOJI[m.species] || '🐾'} ${escapeHtml(m.name.slice(0, 12))}</span>`
-        ).join('');
-      }
-      requestAnimationFrame(stepAndRender);
-    }
 
-    function drawMarble(x, y, r, color, species, label, isSub, topper, trail) {
-      // Glowing Wake Trail (24K Gold Comet for Subscribers!)
-      if (Array.isArray(trail) && trail.length > 1) {
-        for (let i = 0; i < trail.length; i++) {
-          const pt = trail[i];
-          const frac = (i + 1) / trail.length;
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, r * 0.62 * frac, 0, Math.PI * 2);
-          ctx.fillStyle = isSub
-            ? `rgba(255, 216, 77, ${(0.48 * frac).toFixed(2)})`
-            : `rgba(192, 132, 252, ${(0.28 * frac).toFixed(2)})`;
-          ctx.fill();
+        if (crowdMesh) {
+          assignRigs(sorted);
+          updateCrowdMesh();
         }
+
+        const activeLeader = sorted.find(m => m.finishedRank === 0) || sorted[0];
+        if (activeLeader) {
+          camFocusZ += (activeLeader.z - camFocusZ) * 0.085;
+          camFocusX += (activeLeader.x * 0.35 - camFocusX) * 0.085;
+        }
+
+        const strip = document.getElementById('leaderStrip');
+        const waitingForFeed = phoneDrivenRace && statePhase === 'RACING' && !lastFrameAtMs &&
+          raceStartedAtMs && performance.now() - raceStartedAtMs > 4000;
+        const chips = waitingForFeed ? [Object.assign(document.createElement('span'), {
+          className: 'leader-chip',
+          textContent: '⏳ Waiting for the race feed from the phone…'
+        })] : sorted.slice(0, 4).map((m, i) => {
+          const chip = document.createElement('span');
+          chip.className = 'leader-chip';
+          const emoji = PET_EMOJI[m.species] || '🦫';
+          const shortName = shownName(m.name).slice(0, 12);
+          chip.textContent = `#${i + 1} ${emoji} ${shortName}`;
+          return chip;
+        });
+        strip.replaceChildren(...chips);
       }
 
-      // 3D Glossy Radial Shaded Sphere
-      const grad = ctx.createRadialGradient(x - r * 0.32, y - r * 0.34, r * 0.12, x, y, r);
-      grad.addColorStop(0, '#FFFFFF');
-      grad.addColorStop(0.32, isSub ? '#FFE066' : color);
-      grad.addColorStop(1, '#1E1035');
+      if (webglReady && renderer3d && camera3d) {
+        // Animate 3D Set-Pieces
+        spinnerMeshes.forEach(({ sp, mesh }) => { mesh.rotation.y = -sp.ang; });
+        boosterMeshes.forEach((bm, idx) => { bm.rotation.z = nowSec * 2.4 + idx; });
+        pegs.forEach(p => {
+          if (p.mesh && p.pulse > 0.01) {
+            p.pulse *= 0.88;
+            const s = 1 + p.pulse * 0.22;
+            p.mesh.scale.set(s, 1 + p.pulse * 0.15, s);
+          }
+        });
+        if (pendulumPivot) pendulumPivot.rotation.z = Math.sin(nowSec * 2.3) * 0.62;
+        if (crownCrest) crownCrest.rotation.y = nowSec * 1.4;
 
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = grad;
-      ctx.fill();
-      ctx.lineWidth = isSub ? 2.6 : 2.0;
-      ctx.strokeStyle = isSub ? '#FFD84D' : '#FAFCFF';
-      ctx.stroke();
+        // Update 3D Marbles & Ribbon Trails
+        marbles.forEach(m => {
+          if (!m.rig) return;
+          m.rig.root.position.set(m.x, m.y, m.z);
+          // Expressive banking + forward roll bob while keeping universal snap-on cosmetics locked to the vinyl sphere!
+          m.rig.root.rotation.z = Math.max(-0.35, Math.min(0.35, -m.vx * 1.45));
+          m.rig.root.rotation.x = Math.sin(m.z * 2.1) * 0.16;
 
-      ctx.font = `${Math.round(r * 1.04)}px sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(PET_EMOJI[species] || '🐾', x, y + 1);
+          const arr = m.rig.linePositions;
+          for (let i = 0; i < 14; i++) {
+            const pt = m.trail[i] || { x: m.x, y: m.y, z: m.z };
+            arr[i * 3] = pt.x;
+            arr[i * 3 + 1] = Math.max(0.24, pt.y - 0.18);
+            arr[i * 3 + 2] = pt.z;
+          }
+          m.rig.trailLine.geometry.attributes.position.needsUpdate = true;
+        });
 
-      if (topper) {
-        ctx.font = `${Math.round(r * 0.78)}px sans-serif`;
-        ctx.fillText(topper, x + r * 0.56, y - r * 0.68);
+        // ~38° Dramatic 3D Broadcast Chase Camera (looking downstream +Z toward the finish arch!)
+        if (highCameraMode) {
+          camera3d.position.set(camFocusX * 0.6, 21.5, camFocusZ - 12.5);
+          camera3d.lookAt(camFocusX * 0.3, 0.0, camFocusZ + 3.5);
+        } else {
+          camera3d.position.set(camFocusX * 0.75, 8.8, camFocusZ - 12.2);
+          camera3d.lookAt(camFocusX * 0.35, 0.8, camFocusZ + 9.5);
+        }
+
+        renderer3d.render(scene3d, camera3d);
+
+        // Crisp 2D Projected Broadcast Nameplates above 3D Marbles
+        const projVec = new THREE.Vector3();
+        ctx.font = '900 10.5px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        marbles.forEach(m => {
+          if (!m.rig || Math.abs(m.z - camFocusZ) > 26) return;
+          projVec.set(m.x, m.y + 1.18, m.z);
+          projVec.project(camera3d);
+          if (projVec.z > 1) return;
+          const sx = (projVec.x * 0.5 + 0.5) * cv.width;
+          const sy = (-projVec.y * 0.5 + 0.5) * cv.height;
+          const shortLbl = shownName(m.name).slice(0, 14);
+          ctx.lineWidth = 3.2;
+          ctx.strokeStyle = 'rgba(9, 16, 36, 0.94)';
+          ctx.fillStyle = m.isSub ? '#FEF08A' : '#FFFFFF';
+          ctx.strokeText(shortLbl, sx, sy);
+          ctx.fillText(shortLbl, sx, sy);
+        });
+      } else {
+        // Clean 2D Canvas fallback if WebGL is unavailable
+        marbles.forEach((m, mi) => {
+          const sx = ((m.x + TRACK_HALF_W) / (TRACK_HALF_W * 2)) * (cv.width - 48) + 24;
+          const sy = (m.z / TRACK_LEN) * (cv.height - 56) + 28;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 14, 0, Math.PI * 2);
+          ctx.fillStyle = m.color;
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.font = '900 10px system-ui';
+          ctx.textAlign = 'center';
+          if (mi < FULL_RIG_LIMIT) ctx.fillText(shownName(m.name).slice(0, 12), sx, sy - 18);
+        });
       }
 
-      ctx.font = '900 10px system-ui, sans-serif';
-      ctx.fillStyle = isSub ? '#FEF08A' : '#FFFFFF';
-      ctx.strokeStyle = 'rgba(15,8,32,0.92)';
-      ctx.lineWidth = 3;
-      const shortLbl = (label || '').slice(0, 13);
-      ctx.strokeText(shortLbl, x, y - r - 6);
-      ctx.fillText(shortLbl, x, y - r - 6);
+      confetti.forEach(c => {
+        if (c.life <= 0) return;
+        c.x += c.vx;
+        c.y += c.vy;
+        c.vy += 0.18;
+        c.life -= 0.016;
+        ctx.globalAlpha = Math.max(0, c.life);
+        ctx.fillStyle = c.col;
+        ctx.fillRect(c.x, c.y, 6, 6);
+        ctx.globalAlpha = 1.0;
+      });
+
+      requestAnimationFrame(stepAndRender);
     }
 
     function showPodium(winName) {
       const card = document.getElementById('podiumCard');
       card.style.display = 'block';
-      document.getElementById('winHeadline').textContent = `👑 ${winName} WINS!`;
+      const botMarble = marbles.find(m => m.name === '🤖 ' + winName);
+      document.getElementById('winHeadline').textContent = `👑 ${shownName(botMarble ? botMarble.name : winName)} WINS!`;
       updateClaimPill();
     }
 
     function updateClaimPill() {
       const pill = document.getElementById('claimStatusPill');
       if (claimedLive) {
-        pill.textContent = `✅ ${winnerName} CLAIMED IN CHAT! 🎉`;
+        pill.textContent = claimedByStreamer
+          ? `✅ ${shownName(winnerName)} confirmed by the streamer`
+          : `✅ ${shownName(winnerName)} CLAIMED IN CHAT! 🎉`;
       } else if (claimSecs <= 0) {
         pill.textContent = `⚠️ AFK — Streamer can type !derby reroll!`;
       } else {
-        pill.textContent = `⏳ ${claimSecs}s for ${winnerName} to chat to claim!`;
+        pill.textContent = `⏳ ${claimSecs}s for ${shownName(winnerName)} to chat to claim!`;
       }
-    }
-
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
 
     setInterval(() => {
@@ -659,16 +1583,13 @@
     }, 1000);
 
     // Mode A: Live Phone Stream Deck Sync via Firebase Realtime DB
-    if (overlayKey) {
-      setInterval(async () => {
-        try {
-          const r = await fetch(`${fbBase}/twitch_overlays/${encodeURIComponent(overlayKey)}/state.json`);
-          if (!r.ok) return;
-          const d = await r.json();
+    function handleState(d) {
           if (!d) return;
+          applyFooterVisibility(d.promoFooter);
+          document.getElementById('drawNote').style.display = d.drawMode ? 'block' : 'none';
           document.getElementById('hdrCount').textContent = `${d.entrantCount || 0} IN GATE`;
           if (d.channel) {
-            document.getElementById('hdrTitle').textContent = `🟣 @${d.channel} • TYPE !play`;
+            setHeaderTitle(d.channel, 'TYPE !play');
           }
           const hb = document.getElementById('heatBanner');
           if (d.qualifierTag) {
@@ -686,6 +1607,7 @@
           }
           renderSquadPredictions(d.predictions);
           renderGrandPrix(d.grandPrix);
+          renderRecordAndSeason(d);
           renderAutoPilotAndVotes(d);
 
           if (d.phase === 'IDLE' && layoutMode === 'stage') {
@@ -698,100 +1620,173 @@
             entrants = Array.isArray(d.entrants) ? d.entrants : [];
             document.getElementById('podiumCard').style.display = 'none';
           } else if (d.phase === 'RACING' && d.raceSeed && d.raceSeed !== activeSeed) {
-            startLocalSimulation(Array.isArray(d.entrants) ? d.entrants : entrants, d.raceSeed);
+            startPhoneRace(Array.isArray(d.entrants) ? d.entrants : entrants, d.raceSeed);
           } else if (d.phase === 'PODIUM' && d.winnerName) {
+            // The winner always comes from the phone, never from this page.
             winnerName = d.winnerName;
             claimedLive = d.claimStatus === 'CLAIMED_LIVE';
+            claimedByStreamer = claimedLive && d.claimedByStreamer === true;
             claimSecs = d.claimSecondsLeft ?? claimSecs;
             if (statePhase !== 'PODIUM') spawnConfettiBurst();
             statePhase = 'PODIUM';
             showPodium(winnerName);
           }
+          if (d.frame) applyRaceFrame(d.frame);
+    }
+
+    if (overlayKey && fbBase) {
+      const stateUrl = `${fbBase}/twitch_overlays/${encodeURIComponent(overlayKey)}/state.json`;
+      let streamState = {};
+      let pollTimer = null;
+      const startPolling = () => {
+        if (pollTimer) return;
+        pollTimer = setInterval(async () => {
+          try {
+            const r = await fetch(stateUrl);
+            if (r.ok) handleState(await r.json());
+          } catch (_) {}
+        }, 900);
+      };
+      const setAtPath = (path, data, merge) => {
+        const keys = String(path || '/').split('/').filter(Boolean);
+        if (!keys.length) {
+          streamState = merge ? Object.assign({}, streamState, data) : (data || {});
+          return;
+        }
+        let node = streamState;
+        for (let i = 0; i < keys.length - 1; i++) {
+          if (!node[keys[i]] || typeof node[keys[i]] !== 'object') node[keys[i]] = {};
+          node = node[keys[i]];
+        }
+        const last = keys[keys.length - 1];
+        if (data === null) delete node[last];
+        else if (merge && node[last] && typeof node[last] === 'object') Object.assign(node[last], data);
+        else node[last] = data;
+      };
+      const onStreamEvent = (merge) => (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (!msg) return;
+          setAtPath(msg.path, msg.data, merge);
+          const path = String(msg.path || '/');
+          const frameOnly = path.startsWith('/frame') || (path === '/' && merge && msg.data &&
+            Object.keys(msg.data).every(k => k === 'frame' || k === 'updatedAtMs'));
+          if (frameOnly) applyRaceFrame(streamState.frame);
+          else handleState(streamState);
         } catch (_) {}
-      }, 900);
+      };
+      if (typeof EventSource === 'function') {
+        // Firebase REST streaming pushes each change, so race frames arrive without polling the whole state.
+        const es = new EventSource(stateUrl);
+        es.addEventListener('put', onStreamEvent(false));
+        es.addEventListener('patch', onStreamEvent(true));
+        es.addEventListener('cancel', () => { es.close(); startPolling(); });
+        es.addEventListener('auth_revoked', () => { es.close(); startPolling(); });
+      } else {
+        startPolling();
+      }
     }
 
     // Mode C: Standalone Direct TLS Twitch IRC (`?channel=name&auto=1`)
     if (autoStandalone && channelParam) {
-      document.getElementById('hdrTitle').textContent = `🟣 @${channelParam} • TYPE !play`;
-      const ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
-      ws.onopen = () => {
-        ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands');
-        ws.send('PASS SCHMOOPIIE');
-        ws.send('NICK justinfan' + Math.floor(10000 + Math.random() * 89999));
-        ws.send('JOIN #' + channelParam);
-      };
-      ws.onmessage = (ev) => {
-        String(ev.data).split('\r\n').forEach(line => {
-          if (line.startsWith('PING')) { ws.send('PONG :tmi.twitch.tv'); return; }
-          if (!line.includes(' PRIVMSG #')) return;
-          const loginMatch = line.match(/:([a-z0-9_]+)!/i);
-          const msgIdx = line.indexOf(' :', line.indexOf('PRIVMSG'));
-          if (!loginMatch || msgIdx < 0) return;
-          const login = loginMatch[1].toLowerCase();
-          const msg = line.slice(msgIdx + 2).trim();
-          const isMod = line.includes('broadcaster/') || line.includes('moderator/');
-          const isSub = line.includes('subscriber/1') || line.includes('founder/');
-          if (statePhase === 'PODIUM' && winnerName.toLowerCase().includes(login)) {
-            claimedLive = true;
-            updateClaimPill();
-          }
-          if (isMod && msg.toLowerCase() === '!derby start' && entrants.length > 0) {
-            startLocalSimulation(entrants, Date.now());
-          } else if (isMod && msg.toLowerCase() === '!derby open') {
-            entrants = [];
-            statePhase = 'LOBBY';
-            document.getElementById('podiumCard').style.display = 'none';
-          } else if (/^!(play|join)(\s|$)/i.test(msg) && statePhase === 'LOBBY') {
-            const arg = (msg.split(/\s+/)[1] || '').toLowerCase();
-            const pet = PET_EMOJI[arg] ? arg : PET_KEYS[entrants.length % PET_KEYS.length];
-            if (!entrants.some(e => e.login === login)) {
-              entrants.push({
-                login,
-                name: (isSub ? '[SUB] ' : '') + login,
-                species: pet,
-                isSub,
-                color: COLORS[entrants.length % COLORS.length]
-              });
-              document.getElementById('hdrCount').textContent = `${entrants.length} IN GATE`;
+      setHeaderTitle(channelParam, 'TYPE !play');
+      // Reconnects after any drop (1 s, then 2, 4, 8, at most 15 s while it keeps failing).
+      let ircFailures = 0;
+      const connectIrc = () => {
+        const ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+        ws.onclose = () => {
+          const waitMs = Math.min(15000, 1000 * Math.pow(2, Math.min(4, ircFailures)));
+          ircFailures++;
+          setTimeout(connectIrc, waitMs);
+        };
+        ws.onopen = () => {
+          ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands');
+          ws.send('PASS SCHMOOPIIE');
+          ws.send('NICK justinfan' + Math.floor(10000 + Math.random() * 89999));
+          ws.send('JOIN #' + channelParam);
+        };
+        ws.onmessage = (ev) => {
+          String(ev.data).split('\r\n').forEach(line => {
+            if (line.startsWith('PING')) { ws.send('PONG :tmi.twitch.tv'); return; }
+            if (!line.includes(' PRIVMSG #')) return;
+            const loginMatch = line.match(/:([a-z0-9_]+)!/i);
+            const msgIdx = line.indexOf(' :', line.indexOf('PRIVMSG'));
+            if (!loginMatch || msgIdx < 0) return;
+            const login = loginMatch[1].toLowerCase();
+            const msg = line.slice(msgIdx + 2).trim();
+            const isMod = line.includes('broadcaster/') || line.includes('moderator/');
+            const isSub = line.includes('subscriber/1') || line.includes('founder/');
+            if (statePhase === 'PODIUM' && winnerName.toLowerCase().includes(login)) {
+              claimedLive = true;
+              updateClaimPill();
             }
-          }
-        });
+            if (isMod && msg.toLowerCase() === '!derby start' && entrants.length > 0) {
+              startLocalSimulation(entrants, Date.now());
+            } else if (isMod && msg.toLowerCase() === '!derby open') {
+              entrants = [];
+              statePhase = 'LOBBY';
+              document.getElementById('podiumCard').style.display = 'none';
+            } else if (/^!(play|join)(\s|$)/i.test(msg) && statePhase === 'LOBBY') {
+              const arg = (msg.split(/\s+/)[1] || '').toLowerCase();
+              const pet = PET_EMOJI[arg] ? arg : PET_KEYS[entrants.length % PET_KEYS.length];
+              if (!entrants.some(e => e.login === login)) {
+                entrants.push({
+                  login,
+                  name: (isSub ? '[SUB] ' : '') + login,
+                  species: pet,
+                  isSub,
+                  color: COLORS[entrants.length % COLORS.length]
+                });
+                document.getElementById('hdrCount').textContent = `${entrants.length} IN GATE`;
+              }
+            }
+          });
+        };
+        const markHealthy = ws.onmessage;
+        ws.onmessage = (ev) => {
+          ircFailures = 0;
+          if (/(^|\r\n)(@\S+ )?:tmi\.twitch\.tv RECONNECT(\r\n|$)/.test(String(ev.data))) { ws.close(); return; }
+          markHealthy(ev);
+        };
       };
+      connectIrc();
     }
+
+    initWebGL3D();
 
     if (demoMode) {
       entrants = [
-        { name: '[SUB] MochiSniper', species: 'loki', color: '#9146FF', isSub: true, hat: 'crown_royal' },
+        { name: '[SUB] CapyKing', species: 'capy', color: '#FFD84D', isSub: true, hat: 'crown_royal' },
         { name: '[VIP] BobaQueen', species: 'boba', color: '#22C55E', badge: '[VIP]', hat: 'santa_hat' },
-        { name: '[MOD] CaptCluck', species: 'unicorn', color: '#F59E0B', badge: '[MOD]' },
-        { name: '[SUB] PixelNala', species: 'nala', color: '#38BDF8', isSub: true },
-        { name: 'ShibaZoomies', species: 'yuzu', color: '#EC4899', hat: 'propeller_cap' },
-        { name: 'ZenCapy', species: 'capybara', color: '#FB923C' },
+        { name: '[MOD] CaptCluck', species: 'unicorn', color: '#38BDF8', badge: '[MOD]' },
+        { name: '[SUB] MarmaladePurr', species: 'marmalade', color: '#FB923C', isSub: true },
+        { name: 'PeachyZoomies', species: 'peachy', color: '#EC4899', hat: 'propeller_cap' },
+        { name: 'LokiHowl', species: 'loki', color: '#A855F7' },
         { name: '[SUB] SolarisFlame', species: 'dragon', color: '#4ADE80', isSub: true },
         { name: 'PartyQuacker', species: 'party_duck', color: '#FFD84D' },
-        { name: 'TurboAxolotl', species: 'axolotl', color: '#A78BFA' },
+        { name: 'TurboAxolotl', species: 'axolotl', color: '#2DD4BF' },
         { name: 'FrostyHorn', species: 'narwhal', color: '#38BDF8' }
       ];
-      document.getElementById('hdrTitle').textContent = '🟣 @CritterStream • TYPE !play';
+      setHeaderTitle('CritterStream', 'TYPE !play capy');
       document.getElementById('hdrCount').textContent = `${entrants.length} IN GATE`;
       document.getElementById('chaosBanner').style.display = 'block';
-      document.getElementById('chaosBanner').textContent = '🔥 CROWD CONTROL: MOCHISNIPER TRIGGERED TURBO HOP!';
+      document.getElementById('chaosBanner').textContent = '🔥 CROWD CONTROL: CAPYKING TRIGGERED 3D TURBO HOP!';
       renderSquadPredictions([
-        { title: '🐺 Dogs & Cats', count: 3 },
-        { title: '🐸 Pond & Pasture', count: 3 },
+        { title: '🦫 Capy & Pals', count: 4 },
+        { title: '🐸 Pond & Pasture', count: 2 },
         { title: '🦊 Woodland', count: 2 },
         { title: '🦄 Mythics', count: 2 }
       ]);
       renderGrandPrix([
-        { name: 'MochiSniper', points: 43 },
+        { name: 'CapyKing', points: 45 },
         { name: 'BobaQueen', points: 36 },
         { name: 'CaptCluck', points: 29 }
       ]);
-      startLocalSimulation(entrants, 20261203);
+      startLocalSimulation(entrants, 20261204);
+    } else {
+      buildCourse(20261204);
     }
 
-    buildCourse(20261203);
     requestAnimationFrame(stepAndRender);
   </script>
 </body>
