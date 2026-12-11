@@ -14,10 +14,8 @@
 body { margin:0; background:linear-gradient(180deg,#1E6FE8 0%,#58B4FF 52%,#DCEFFE 100%); color:var(--ink); min-height:100vh; }
 .wrap { max-width:860px; margin:0 auto; padding:28px 18px 64px; text-align:center; }
 .card { background:var(--surface); border:2.5px solid var(--border); border-radius:28px; padding:26px 22px; box-shadow:0 16px 36px rgba(16,42,82,0.20); margin-top:20px; text-align:left; }
-.hero { text-align:center; }
 h1 { font-size:clamp(2rem,5vw,3.2rem); margin:8px 0; color:#FFFFFF; text-shadow:0 4px 0 #102A52, 0 8px 18px rgba(16,42,82,0.32); paint-order:stroke fill; -webkit-text-stroke:1.5px #102A52; font-weight:900; }
 .pill { display:inline-block; background:#102A52; color:#FFFFFF; border:2px solid var(--gold); border-radius:999px; padding:6px 16px; font-weight:800; font-size:0.9rem; letter-spacing:0.04em; }
-.btn { display:inline-block; background:linear-gradient(180deg,#FF8C1A,var(--cta)); color:#fff; text-decoration:none; font-weight:900; font-size:1.15rem; padding:14px 28px; border-radius:999px; border:3px solid #FAFCFF; box-shadow:0 5px 0 var(--cta-dark), 0 10px 22px rgba(16,42,82,0.24); cursor:pointer; margin:8px 6px; }
 footer { margin-top:36px; font-size:0.9rem; color:var(--footer); font-weight:700; }
 footer a { color:var(--footer); margin:0 8px; }
 h2 { color:var(--ink); margin-top:22px; } p, li { line-height:1.55; }
@@ -29,25 +27,35 @@ h2 { color:var(--ink); margin-top:22px; } p, li { line-height:1.55; }
     <h1>PRIVACY POLICY</h1>
     <div class="card">
       <p><strong>Effective Date:</strong> December 2026 · <strong>Application:</strong> Critter Derby: Pet Marble Run (<code>com.critterderby.app</code>) · <strong>Developer:</strong> DUMHAWK</p>
-      <h2>1. Overview</h2>
-      <p>Critter Derby is a casual 3D pet-marble obstacle racing game. We do not require account registration with your real name, email address, or phone number, and we never sell personal data.</p>
-      <h2>2. Information Processed</h2>
+      <h2>1. Overview &amp; Local Storage</h2>
+      <p>Critter Derby is a casual 3D pet-marble obstacle racing game. We do not require account registration with your real name, email address, or phone number, and we never sell personal data. Unlocked critters, cosmetics, currencies, and settings are stored locally in Tink AES-256-GCM encrypted Android DataStore storage. <strong>No cloud auto backup:</strong> Android Auto Backup is explicitly disabled (<code>android:allowBackup="false"</code>).</p>
+      <h2>2. Third-Party Processors &amp; SDKs Used</h2>
       <ul>
-        <li><strong>Local Gameplay Progression:</strong> Unlocked critters, cosmetics, currencies, and settings are saved locally on your device (with optional encrypted Android Auto Backup).</li>
-        <li><strong>Multiplayer Rooms, Referrals &amp; Leaderboards (Firebase Realtime Database &amp; Google Play Games Services):</strong> When you host/join a 4-letter Friend Room, redeem an invite code, or post a weekly/daily score, your chosen display nickname, equipped critter ID, pseudonymous installation ID, and race score are transmitted over HTTPS (`TLS`) to Google Firebase and/or Google Play Games Services.</li>
-        <li><strong>In-App Purchases (Google Play Billing):</strong> All payments are processed directly by Google Play. DUMHAWK never receives or stores your credit card or billing details.</li>
-        <li><strong>Advertising &amp; Consent (Google AdMob &amp; UMP SDK):</strong> Free-to-play ad placements are served by Google Mobile Ads (`AdMob`). In regions requiring consent (EEA/UK/US state privacy laws), Google's User Messaging Platform (`UMP`) presents consent and opt-out controls before personalized ads are requested.</li>
+        <li><strong>Google Firebase (Realtime Database, Authentication, Crashlytics &amp; App Check):</strong> Pseudonymous authentication UID, your display handle, Friend Room sync, weekly/daily leaderboards, referral codes, feedback notes, crash diagnostics, and App Check attestation over HTTPS (<code>TLS</code>). Tracks you share to the community track feed, with your handle, can be seen and raced by other players.</li>
+        <li><strong>Google Firebase Analytics &amp; Remote Config:</strong> Gameplay and screen events, an app instance ID and the Firebase installation ID, to understand how the game is played and to switch features on or off remotely. Analytics starts only after age confirmation and consent, and is off in child-directed mode.</li>
+        <li><strong>Google Mobile Ads (AdMob) &amp; Mediation Partners (AppLovin, Meta Audience Network, Unity Ads):</strong> Serves free-to-play rewarded and interstitial ads for eligible users. Child-directed sessions force non-personalized G-rated ad tagging and disable personalized mediation tracking.</li>
+        <li><strong>Google User Messaging Platform (UMP):</strong> Presents GDPR/UK/US state privacy consent notices and permanent <strong>Privacy Choices</strong> revocation controls.</li>
+        <li><strong>Google Play Billing:</strong> Processes all in-app purchases and subscriptions directly through Google Play.</li>
+        <li><strong>Google Play Games Services:</strong> Optional sign-in and leaderboard sync for eligible non-minor players.</li>
+        <li><strong>Google Play Install Referrer:</strong> Checks first-install campaign, friend invite, room, custom track, and ghost challenge links once on initial launch (disabled prior to age confirmation and for child-directed users).</li>
+        <li><strong>Google Play Integrity:</strong> Verifies genuine app and device integrity tokens before cloud handle reservation, billing verification, or account deletion.</li>
+        <li><strong>AWS Comprehend &amp; AWS DynamoDB:</strong> Moderates user-chosen display handles for toxicity/PII safety and stores unique handle reservations and verified purchase ledger entitlements.</li>
+        <li><strong>Twitch, YouTube Live &amp; Kick (Stream play):</strong> Optional streamer sign-in and live chat reading, so viewers can join races with <code>!play</code>. Viewers&#8217; chat names and messages are read to seat their marbles. For signed-in Twitch viewers, their Twitch ID, name and race results are kept on our Twitch backend for season and track records. Disabled for child-directed users.</li>
       </ul>
-      <h2>3. Your Choices, Consent Reset &amp; Data Deletion</h2>
+      <h2>3. Advertising Identifiers</h2>
+      <p>The app declares the <code>com.google.android.gms.permission.AD_ID</code> permission. With your consent, Google Mobile Ads and our mediation partners (AppLovin, Meta Audience Network, Unity Ads) read the Android <strong>advertising ID</strong>, the <strong>App Set ID</strong>, approximate location derived from your IP address, and ad interaction events, to show, limit and measure ads and to prevent ad fraud. Firebase Analytics may also read the advertising ID when you have consented. These companies receive this data as independent processors under their own privacy policies. You can reset or delete your advertising ID in Android <strong>Settings → Privacy → Ads</strong>, and change your ad consent in the app at any time. In child-directed mode and without consent, ads are non-personalized and the advertising ID is not used for personalization.</p>
+      <h2>4. Children's Privacy &amp; Neutral Age-Gate</h2>
+      <p>On first launch, a neutral birth-year screen checks the applicable regional digital consent age before initializing analytics, ad SDKs, install attribution, or social features. Users below the regional consent threshold are placed in child-directed mode with analytics disabled, personalized ads disabled, and Twitch/social/paid Gacha features restricted.</p>
+      <h2>5. Your Rights, Reset Local Save &amp; Delete Account</h2>
       <ul>
-        <li>You may review or withdraw ad/analytics consent anytime inside <strong>Critter Derby → Shop / Settings → Privacy &amp; Ad Consent</strong>.</li>
-        <li>You may reset local save data inside app settings or by clearing app storage in Android Settings. Friend Room records expire automatically.</li>
-        <li>For any privacy inquiry or cloud leaderboard deletion request, contact DUMHAWK via <a href="https://dumhawk.com">dumhawk.com</a>.</li>
+        <li>Review or withdraw ad and analytics consent anytime inside <strong>Critter Derby → Shop / Settings → Privacy &amp; Ad Consent</strong> (and via the <strong>Privacy Choices</strong> button where required).</li>
+        <li>Tap <strong>Reset Local Save</strong> inside app Settings to immediately erase all on-device Tink encrypted save stores and reset onboarding.</li>
+        <li>Tap <strong>Delete Account</strong> inside app Settings or visit <a href="/critter-derby/delete-account/">https://dumhawk.com/critter-derby/delete-account/</a> to permanently delete your Firebase Auth UID, Realtime Database nodes, DynamoDB handle reservation, billing account record, and stream (Twitch, YouTube, Kick) tokens.</li>
+        <li>Without the app, enter the deletion code shown in app Settings on that page and the account is deleted straight away. Guest accounts unused for 12 months are deleted automatically.</li>
+        <li>Privacy &amp; deletion inquiries: email <a href="mailto:privacy@dumhawk.com">privacy@dumhawk.com</a>.</li>
       </ul>
-      <h2>4. Children's Privacy &amp; Fair Play</h2>
-      <p>Critter Derby features zero real-money wagering, zero cash-out mechanics, and strictly cosmetic progression. Ad requests honor applicable regional age and consent signals.</p>
     </div>
-    <footer><a href="/critter-derby/">← Back to Critter Derby</a></footer>
+    <footer><a href="/critter-derby/">← Back to Critter Derby</a> · <a href="/critter-derby/delete-account/">Delete Account</a> · <a href="/critter-derby/terms/">Terms of Service</a></footer>
   </div>
 </body>
 </html>

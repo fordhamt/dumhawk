@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Delete Account &amp; Cloud Data — Critter Derby | DUMHAWK</title>
+  <style>
+:root { --surface:#FAFCFF; --border:#3B82F6; --gold:#FFD84D; --cta:#EA580C; --cta-dark:#9A3412; --ink:#102A52; --footer:#102A52; }
+@media (prefers-color-scheme: dark) {
+  :root { --surface:#152546; --border:#38BDF8; --ink:#F4F8FF; --footer:#CBE2FF; }
+  body { background:linear-gradient(180deg,#091326 0%,#0F1D3A 55%,#16284C 100%) !important; }
+}
+* { box-sizing:border-box; font-family: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, sans-serif; }
+body { margin:0; background:linear-gradient(180deg,#1E6FE8 0%,#58B4FF 52%,#DCEFFE 100%); color:var(--ink); min-height:100vh; }
+.wrap { max-width:860px; margin:0 auto; padding:28px 18px 64px; text-align:center; }
+.card { background:var(--surface); border:2.5px solid var(--border); border-radius:28px; padding:26px 22px; box-shadow:0 16px 36px rgba(16,42,82,0.20); margin-top:20px; text-align:left; }
+h1 { font-size:clamp(2rem,5vw,3.1rem); margin:8px 0; color:#FFFFFF; text-shadow:0 4px 0 #102A52, 0 8px 18px rgba(16,42,82,0.32); paint-order:stroke fill; -webkit-text-stroke:1.5px #102A52; font-weight:900; }
+.pill { display:inline-block; background:#102A52; color:#FFFFFF; border:2px solid var(--gold); border-radius:999px; padding:6px 16px; font-weight:800; font-size:0.9rem; letter-spacing:0.04em; }
+.btn { display:inline-block; background:linear-gradient(180deg,#FF8C1A,var(--cta)); color:#fff; text-decoration:none; font-weight:900; font-size:1.05rem; padding:12px 24px; border-radius:999px; border:3px solid #FAFCFF; box-shadow:0 5px 0 var(--cta-dark), 0 10px 22px rgba(16,42,82,0.24); cursor:pointer; margin:8px 6px 0 0; }
+footer { margin-top:36px; font-size:0.9rem; color:var(--footer); font-weight:700; }
+footer a { color:var(--footer); margin:0 8px; }
+h2 { color:var(--ink); margin-top:22px; } p, li { line-height:1.55; }
+.form { display:flex; flex-direction:column; gap:6px; margin:10px 0 4px; }
+.form label { font-weight:800; margin-top:8px; }
+.check { display:flex; gap:10px; align-items:flex-start; font-weight:700 !important; }
+.form .check input { margin-top:3px; width:20px; height:20px; padding:0; flex:none; }
+.form input[type=text] { font-family:ui-monospace, Menlo, monospace; letter-spacing:0.08em; }
+.form input, .form textarea { font-size:1rem; padding:11px 14px; border-radius:14px; border:2px solid var(--border); background:#FFFFFF; color:#102A52; }
+.form button { align-self:flex-start; margin-top:14px; }
+.form button[disabled] { opacity:0.6; cursor:wait; }
+.hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+.status { font-weight:800; min-height:1.4em; }
+.status.ok { color:#15803D; } .status.err { color:#B91C1C; }
+@media (prefers-color-scheme: dark) { .status.ok { color:#4ADE80; } .status.err { color:#FCA5A5; } }
+.small { font-size:0.92rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="pill">DUMHAWK DATA RIGHTS</span>
+    <h1>DELETE ACCOUNT</h1>
+    <div class="card">
+      <p><strong>Application:</strong> Critter Derby: Pet Marble Run (<code>com.critterderby.app</code>) · <strong>Developer:</strong> DUMHAWK</p>
+      <h2>Option 1 — Delete in the app</h2>
+      <p>If Critter Derby is still installed:</p>
+      <ol>
+        <li>Open <strong>Critter Derby → Shop → Settings → Account &amp; Save Data</strong>.</li>
+        <li>Tap <strong>Delete Account &amp; Cloud Data</strong> and confirm. You need to be online. The app sends a signed <code>DELETE /v1/account</code> request, the server removes your cloud data, and the app then clears this device.</li>
+        <li>To clear only this device and keep your cloud profile, tap <strong>Reset Local Save</strong> instead.</li>
+      </ol>
+      <h2>Option 2 — Delete with your deletion code, without the app</h2>
+      <p>Accounts are not tied to an email or a name, so a code is how we know the account is yours. Find it in <strong>Settings → Account &amp; Save Data → Deletion code</strong> and keep a copy (a screenshot works) in case you uninstall or lose the phone. Enter it below and your account and cloud data are deleted <strong>straight away</strong>.</p>
+      <form id="deleteForm" class="form" novalidate>
+        <label for="code">Your 12-character deletion code</label>
+        <input id="code" name="code" type="text" required maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKMN" />
+        <label class="check"><input id="confirm" name="confirm" type="checkbox" /> I understand this permanently deletes my Critter Derby account and progress, and cannot be undone.</label>
+        <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
+        <button class="btn" id="submitBtn" type="submit">DELETE MY ACCOUNT</button>
+        <p id="formStatus" class="status" role="status" aria-live="polite"></p>
+      </form>
+      <h2>No code and no app?</h2>
+      <p>Guest accounts that are not used for <strong>12 months</strong> are deleted automatically, with the same full deletion described below. Reinstalling the game on a new phone starts a new account; it does not bring back the old one.</p>
+      <h2>Data Deleted vs. Temporarily Retained</h2>
+      <ul>
+        <li><strong>Deleted permanently (straight away in the app or with your code, or after 12 months without use):</strong> Firebase Authentication user record (<code>uid</code>), Firebase Realtime Database nodes (<code>profiles</code>, <code>friends</code>, <code>leaderboards</code>, <code>referrals</code>, <code>twitch_profiles</code>, <code>feedback_inbox</code>), any published community track authorship metadata, AWS DynamoDB reserved handle (<code>CritterDerbyHandles</code>), DynamoDB billing account state (<code>CritterBillingAccounts</code>), your deletion code, and any associated Twitch OAuth token.</li>
+        <li><strong>Retained solely where required by law:</strong> Non-personally-identifying Google Play purchase order references needed for statutory tax, accounting, chargeback, and fraud prevention compliance are retained up to applicable legal retention limits with player profile and handle links removed.</li>
+      </ul>
+      <p class="small">Questions about your data? Write to <a href="mailto:privacy@dumhawk.com?subject=Critter%20Derby%20Privacy">privacy@dumhawk.com</a>.</p>
+    </div>
+    <footer><a href="/critter-derby/">← Back to Critter Derby</a> · <a href="/critter-derby/privacy/">Privacy Policy</a> · <a href="/critter-derby/terms/">Terms of Service</a></footer>
+  </div>
+  <script>
+  // The account-deletion stack's WebDeletionRequestEndpoint output.
+  const DELETION_REQUEST_ENDPOINT = 'https://ijp336krpal6n5wcndi5n4uumu0oiwpv.lambda-url.us-east-1.on.aws/v1/account/deletion-request';
+  const ALPHABET = 'ABCDEFGHJKMNPQRSTVWXYZ23456789';
+  const form = document.getElementById('deleteForm');
+  const statusEl = document.getElementById('formStatus');
+  const btn = document.getElementById('submitBtn');
+  function setStatus(text, ok) { statusEl.textContent = text; statusEl.className = 'status ' + (ok ? 'ok' : 'err'); }
+  function bare(raw) { return raw.toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  form.code.addEventListener('input', () => {
+    const b = bare(form.code.value).slice(0, 12);
+    const shown = b.replace(/(.{4})(?=.)/g, '$1-');
+    if (shown !== form.code.value) form.code.value = shown;
+  });
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const code = bare(form.code.value);
+    if (code.length !== 12 || [...code].some((c) => !ALPHABET.includes(c))) {
+      setStatus('Enter the 12-character deletion code from the app.', false); form.code.focus(); return;
+    }
+    if (!form.confirm.checked) { setStatus('Tick the box to confirm you want the account deleted.', false); return; }
+    if (!DELETION_REQUEST_ENDPOINT) { setStatus('Deletion is not switched on yet. Please try again later.', false); return; }
+    btn.disabled = true;
+    setStatus('Deleting…', true);
+    try {
+      const res = await fetch(DELETION_REQUEST_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, website: form.website.value }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.deleted) {
+        form.reset();
+        setStatus('Done. Your Critter Derby account and cloud data are deleted. You can uninstall the app.', true);
+      } else if (res.status === 429) {
+        setStatus('Too many tries right now. Wait a minute and try again.', false);
+      } else {
+        setStatus(data.error || 'Something went wrong. Please try again in a minute.', false);
+      }
+    } catch (e) {
+      setStatus('Could not reach the server. Check your connection and try again.', false);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  </script>
+</body>
+</html>
