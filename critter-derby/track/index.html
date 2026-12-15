@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Custom Track Share — Critter Derby</title>
+  <meta name="description" content="Open this CD-TRK share code inside Critter Derby's Free Track Studio or race it with friends!" />
+  <link rel="canonical" href="https://dumhawk.com/critter-derby/track/" />
+  <link rel="icon" type="image/png" href="/critter-derby/icon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Race This Custom Track in Critter Derby!" />
+  <meta property="og:description" content="Open this CD-TRK share code inside Critter Derby's Free Track Studio or race it with friends!" />
+  <meta property="og:url" content="https://dumhawk.com/critter-derby/track/" />
+  <meta property="og:image" content="https://dumhawk.com/critter-derby/assets/og-card-1200x630.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Race This Custom Track in Critter Derby!" />
+  <meta name="twitter:description" content="Open this CD-TRK share code inside Critter Derby's Free Track Studio or race it with friends!" />
+  <meta name="twitter:image" content="https://dumhawk.com/critter-derby/assets/og-card-1200x630.png" />
+  <style>
+:root { --surface:#15294F; --border:#4C87E8; --gold:#FFD84D; --cta:#EA580C; --cta-dark:#9A3412; --ink:#F4F8FF; --muted:#B6D0F5; --footer:#C4DAFF; }
+* { box-sizing:border-box; font-family: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, sans-serif; }
+body { margin:0; background:linear-gradient(180deg, rgba(9,19,38,0.82), rgba(16,36,72,0.92)), url('../assets/courses/ocean.jpg') center/cover fixed no-repeat; color:var(--ink); min-height:100vh; }
+.wrap { max-width:860px; margin:0 auto; padding:28px 18px 64px; text-align:center; }
+.card { background:rgba(21,41,79,0.94); border:2.5px solid var(--border); border-radius:28px; padding:26px 22px; box-shadow:0 20px 44px rgba(4,12,30,0.55); margin-top:20px; text-align:left; }
+.hero { text-align:center; }
+.badge-row { display:flex; justify-content:center; align-items:center; gap:14px; margin:6px 0 10px; }
+.badge-row img { width:72px; height:72px; object-fit:contain; filter:drop-shadow(0 8px 12px rgba(4,12,30,0.55)); }
+h1 { font-size:clamp(2rem,5vw,3.2rem); margin:8px 0; color:#FFFFFF; text-shadow:0 4px 0 #102A52, 0 8px 18px rgba(4,12,30,0.52); paint-order:stroke fill; -webkit-text-stroke:1.5px #102A52; font-weight:900; }
+.pill { display:inline-block; background:#0A1633; color:#FFD84D; border:2px solid var(--gold); border-radius:999px; padding:6px 16px; font-weight:900; font-size:0.86rem; letter-spacing:0.05em; }
+.codeBox { display:inline-block; max-width:100%; overflow-wrap:anywhere; word-break:break-word; background:#0A1633; color:#FFD84D; border:2.5px solid var(--gold); border-radius:16px; padding:12px 22px; font-size:clamp(1.1rem,3.4vw,1.9rem); font-weight:900; letter-spacing:0.06em; margin:10px 0 14px; }
+.btn { display:inline-block; background:linear-gradient(180deg,#FF8C1A,var(--cta)); color:#fff; text-decoration:none; font-weight:900; font-size:1.04rem; padding:14px 24px; border-radius:999px; border:3px solid #FAFCFF; box-shadow:0 5px 0 var(--cta-dark), 0 10px 22px rgba(4,12,30,0.40); cursor:pointer; margin:8px 6px; }
+.btn-copy { background:linear-gradient(180deg,#3B82F6,#1D5BD6); box-shadow:0 5px 0 #103A96, 0 10px 22px rgba(4,12,30,0.40); }
+p { color:var(--muted); font-weight:700; }
+footer { margin-top:36px; font-size:0.9rem; color:var(--footer); font-weight:700; }
+footer a { color:var(--footer); margin:0 8px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="pill">🛠️ FREE TRACK STUDIO • SHAREABLE MAP</span>
+    <h1 id="trackTitle">CUSTOM DERBY TRACK</h1>
+    <div class="card hero">
+      <div class="badge-row">
+        <img src="../assets/critters/acorn_squirrel.webp" alt="Acorn Squirrel" />
+        <img src="../assets/critters/capy.webp" alt="Capy" />
+      </div>
+      <p style="font-size:1.05rem;font-weight:800;color:#FFFFFF;margin-bottom:4px;">Track Share Code:</p>
+      <div id="codeBox" class="codeBox">CD-TRK-XXXX-XXXX</div>
+      <p>Already have <strong>Critter Derby</strong> installed? Tap below to launch or paste this <strong>CD-TRK-</strong> code inside <strong>Track Studio</strong> or a <strong>Friend Room</strong>!</p>
+      <div>
+        <a id="openAppLink" class="btn btn-copy" href="intent://dumhawk.com/critter-derby/track/#Intent;scheme=https;package=com.critterderby.app;end">OPEN IN CRITTER DERBY APP</a>
+        <button id="copyBtn" class="btn btn-copy" type="button">COPY TRACK CODE</button>
+        <a id="playLink" class="btn" href="https://play.google.com/store/apps/details?id=com.critterderby.app">OPEN / INSTALL ON GOOGLE PLAY</a>
+        <a id="webPlayFallback" class="btn" style="background:#0A1633;color:#FFD84D;border-color:#FFD84D;box-shadow:0 5px 0 #050C1C;" href="/critter-derby/play/">TRY FREE 3D BROWSER RACE</a>
+      </div>
+      <p id="copyNote" style="font-size:0.9rem;font-weight:800;color:#FFD84D;min-height:1.2em;margin-top:8px;"></p>
+    </div>
+    <footer>
+      © 2026 DUMHAWK · <a href="/critter-derby/">Critter Derby</a> · <a href="/critter-derby/privacy/">Privacy Policy</a> · <a href="/critter-derby/terms/">Terms of Service</a>
+    </footer>
+  </div>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const rawSeg = location.pathname.replace(/\/+$/, '').split('/').pop() || '';
+    const seg = decodeURIComponent(rawSeg);
+    const segUpper = seg.toUpperCase();
+    const pathTrack = (segUpper.startsWith('CD-TRK-') || segUpper.startsWith('CDTRK')) ? seg : '';
+    const rawCode = params.get('code') || params.get('c') || params.get('track') || pathTrack || 'CD-TRK-XXXX-XXXX';
+    const code = rawCode.trim().toUpperCase();
+    const hasRealTrack = code !== 'CD-TRK-XXXX-XXXX' && (code.startsWith('CD-TRK-') || code.startsWith('CDTRK'));
+    const rawTitle = (params.get('n') || params.get('name') || params.get('title') || '').trim().slice(0, 36);
+    if (rawTitle) {
+      document.getElementById('trackTitle').textContent = rawTitle;
+      document.title = rawTitle + ' — Critter Derby Track';
+    }
+    document.getElementById('codeBox').textContent = code;
+    const ref = new URLSearchParams();
+    ref.set('utm_source', 'custom_track');
+    if (hasRealTrack) {
+      ref.set('track', code);
+      if (rawTitle) {
+        ref.set('n', rawTitle);
+      }
+    }
+    const playUrl = 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' + encodeURIComponent(ref.toString());
+    document.getElementById('playLink').href = playUrl;
+    const appLink = document.getElementById('openAppLink');
+    if (appLink) {
+      const q = new URLSearchParams();
+      if (hasRealTrack) {
+        q.set('track', code);
+        if (rawTitle) q.set('n', rawTitle);
+      }
+      const qStr = q.toString();
+      appLink.href = 'intent://dumhawk.com/critter-derby/track/' + (qStr ? ('?' + qStr) : '') + '#Intent;scheme=https;package=com.critterderby.app;S.browser_fallback_url=' + encodeURIComponent(playUrl) + ';end';
+      const ua = navigator.userAgent || '';
+      if (ua && !/Android/i.test(ua) && appLink.style) {
+        appLink.style.display = 'none';
+      }
+    }
+    const webPlay = document.getElementById('webPlayFallback');
+    if (webPlay) {
+      webPlay.href = hasRealTrack ? ('/critter-derby/play/?' + ref.toString()) : '/critter-derby/play/';
+    }
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code);
+        document.getElementById('copyNote').textContent = 'Copied ' + code + '!';
+      } catch (_) {
+        document.getElementById('copyNote').textContent = 'Code: ' + code;
+      }
+    });
+  </script>
+</body>
+</html>

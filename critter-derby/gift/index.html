@@ -4,11 +4,20 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Critter Derby — Postcard Sticker Gift! | DUMHAWK</title>
-  <meta name="description" content="A friend sent you a collectible Biome Postcard Sticker in Critter Derby: Pet Marble Run! Tap to claim it in your album." />
+  <meta name="description" content="A friend sent you a collectible Biome Postcard Sticker in Critter Derby: Pet Marble Run! Tap to claim it in your 54-card album." />
   <link rel="canonical" href="https://dumhawk.com/critter-derby/gift/" />
+  <link rel="icon" type="image/png" href="/critter-derby/icon.png" />
+  <meta property="og:type" content="website" />
   <meta property="og:title" content="💌 You received a Critter Derby Postcard Gift!" />
-  <meta property="og:description" content="Open Critter Derby: Pet Marble Run to add this duplicate postcard sticker straight to your 36-card Biome Album!" />
+  <meta property="og:description" content="Open Critter Derby: Pet Marble Run to add this duplicate postcard sticker straight to your 54-card Biome Album!" />
   <meta property="og:url" content="https://dumhawk.com/critter-derby/gift/" />
+  <meta property="og:image" content="https://dumhawk.com/critter-derby/assets/og-card-1200x630.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="💌 You received a Critter Derby Postcard Gift!" />
+  <meta name="twitter:description" content="Claim this collectible Biome Postcard Sticker in Critter Derby's 54-card Album!" />
+  <meta name="twitter:image" content="https://dumhawk.com/critter-derby/assets/og-card-1200x630.png" />
   <style>
 :root { --surface:#FAFCFF; --surface-soft:#EEF6FF; --border:#3B82F6; --gold:#FFD84D; --cta:#EA580C; --cta-dark:#9A3412; --ink:#102A52; --muted:#456694; --footer:#102A52; }
 @media (prefers-color-scheme: dark) {
@@ -45,6 +54,9 @@ footer a { color:var(--footer); margin:0 8px; }
         <option value="ko">🇰🇷 한국어</option>
         <option value="es">🇪🇸 Español</option>
         <option value="pt">🇧🇷 Português</option>
+        <option value="de">🇩🇪 Deutsch</option>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="nl">🇳🇱 Nederlands</option>
       </select>
     </div>
 
@@ -61,30 +73,36 @@ footer a { color:var(--footer); margin:0 8px; }
       <div>
         <a id="claimBtn" class="btn" href="https://play.google.com/store/apps/details?id=com.critterderby.app">OPEN IN CRITTER DERBY</a>
         <button id="copyBtn" class="btn btn-sec" type="button" onclick="copyGiftCode()">📋 COPY CODE</button>
+        <a id="webPlayFallback" class="btn" style="background:#0A1633;color:#FFD84D;border-color:#FFD84D;box-shadow:0 4px 0 #050C1C;font-size:0.98rem;padding:11px 22px;" href="/critter-derby/play/">TRY FREE 3D BROWSER RACE</a>
       </div>
       <p id="copyToast" style="font-weight:900;color:#1D7A34;min-height:1.3em;margin:6px 0 0;"></p>
       <p id="tHint" class="hint"></p>
     </div>
 
     <footer>
-      © 2026 DUMHAWK · <a href="/critter-derby/">Critter Derby</a> · <a href="/critter-derby/settle-it/">Settle It!</a> · <a href="/critter-derby/privacy/">Privacy Policy</a>
+      © 2026 DUMHAWK · <a href="/critter-derby/">Critter Derby</a> · <a href="/critter-derby/settle-it/">Settle It!</a> · <a href="/critter-derby/privacy/">Privacy Policy</a> · <a href="/critter-derby/terms/">Terms of Service</a>
     </footer>
   </div>
 
   <script>
     const BIOME_LABELS = {
+      maple: '🍁 Sunlit Maple Set',
       bamboo: '🎋 Bamboo Grove Set',
       hive: '🍯 Honeycomb Hive Set',
       canyon: '🌊 Waterfall Canyon Set',
       glacier: '❄️ Glacier Slide Set',
       volcano: '🌋 Volcano Gauntlet Set',
-      santa: '🎄 Toy Workshop Set'
+      workshop: '🎄 Holiday Workshop Set',
+      santa: '🎄 Candy-Cane Workshop Set',
+      ocean: '🐚 Ocean Reef Set',
+      forest: '🌲 Forest Canopy Set',
+      pier: '🎡 Helter-Skelter Pier Set'
     };
 
     const COPY = {
       'en': {
         title: '💌 POSTCARD GIFT!',
-        sub: 'A friend sent you a collectible Biome Postcard Sticker for your 36-card Critter Derby Album!',
+        sub: 'A friend sent you a collectible Biome Postcard Sticker for your 54-card Critter Derby Album!',
         stamp: '💌 VERIFIED ALBUM GIFT',
         claim: 'CLAIM IN CRITTER DERBY',
         copy: '📋 COPY GIFT CODE',
@@ -151,12 +169,42 @@ footer a { color:var(--footer); margin:0 8px; }
         copied: '✅ Copiado! Cole em Missões Diárias → Postais dentro do jogo.',
         empty: 'Nenhum código encontrado neste link.',
         hint: 'Toque em Resgatar para abrir o Critter Derby ou copie o código GFT e cole na aba Postais.'
+      },
+      'de': {
+        title: '💌 POSTKARTEN-GESCHENK!',
+        sub: 'Ein Freund hat dir einen sammelbaren Biom-Postkarten-Sticker für dein 54-Karten-Album geschickt!',
+        stamp: '💌 VERIFIZIERTES ALBUM-GESCHENK',
+        claim: 'IN CRITTER DERBY EINLÖSEN',
+        copy: '📋 CODE KOPIEREN',
+        copied: '✅ Kopiert! Öffne Tägliche Quests → Postkarten in der App zum Einfügen.',
+        empty: 'Kein Geschenkcode im Link gefunden — bitte deinen Freund, ihn erneut zu teilen!',
+        hint: 'Critter Derby schon installiert? Tippe oben auf Einlösen oder kopiere den GFT-Code für dein Postkarten-Album.'
+      },
+      'fr': {
+        title: '💌 CADEAU CARTE POSTALE !',
+        sub: 'Un ami t’a envoyé un autocollant de biome pour ton album de 54 cartes Critter Derby !',
+        stamp: '💌 CADEAU D’ALBUM VÉRIFIÉ',
+        claim: 'RÉCLAMER DANS CRITTER DERBY',
+        copy: '📋 COPIER LE CODE',
+        copied: '✅ Copié ! Ouvre Quêtes du jour → Cartes postales dans le jeu pour coller.',
+        empty: 'Aucun code cadeau trouvé dans ce lien.',
+        hint: 'Critter Derby est déjà installé ? Appuie sur Réclamer ou copie le code GFT dans l’onglet Cartes postales.'
+      },
+      'nl': {
+        title: '💌 ANSICHTKAART-CADEAU!',
+        sub: 'Een vriend stuurde je een verzamelbare bioom-ansichtkaart voor je Critter Derby-album van 54 kaarten!',
+        stamp: '💌 GEVERIFIEERD ALBUMCADEAU',
+        claim: 'CLAIM IN CRITTER DERBY',
+        copy: '📋 KOPIEER CODE',
+        copied: '✅ Gekopieerd! Open Dagelijkse Missies → Ansichtkaarten in de app om te plakken.',
+        empty: 'Geen cadeaucode gevonden in deze link.',
+        hint: 'Heb je Critter Derby al? Tik op Claim of kopieer de GFT-code naar het tabblad Ansichtkaarten.'
       }
     };
 
-    const params = new URLSearchParams(window.location.search);
-    const rawCode = (params.get('s') || '').trim().toUpperCase();
-    const validCode = rawCode.startsWith('GFT-') ? rawCode : '';
+    const params = new URLSearchParams(location.search);
+    const rawCode = (params.get('s') || params.get('gift') || '').trim();
+    const validCode = /^GFT-/i.test(rawCode) ? rawCode : '';
 
     function parseStickerLabel(code) {
       if (!code) return 'Critter Postcard';
@@ -176,6 +224,9 @@ footer a { color:var(--footer); margin:0 8px; }
       if (raw.startsWith('ko')) return 'ko';
       if (raw.startsWith('es')) return 'es';
       if (raw.startsWith('pt')) return 'pt';
+      if (raw.startsWith('de')) return 'de';
+      if (raw.startsWith('fr')) return 'fr';
+      if (raw.startsWith('nl')) return 'nl';
       return 'en';
     }
 
@@ -184,8 +235,9 @@ footer a { color:var(--footer); margin:0 8px; }
     function applyLang(code) {
       activeLang = COPY[code] ? code : 'en';
       const c = COPY[activeLang];
-      document.documentElement.lang = activeLang;
-      document.getElementById('langSel').value = activeLang;
+      if (document.documentElement) document.documentElement.lang = activeLang;
+      const sel = document.getElementById('langSel');
+      if (sel) sel.value = activeLang;
       document.getElementById('tTitle').textContent = c.title;
       document.getElementById('tSub').textContent = c.sub;
       document.getElementById('tStamp').textContent = c.stamp;
@@ -194,14 +246,24 @@ footer a { color:var(--footer); margin:0 8px; }
       document.getElementById('tHint').textContent = c.hint;
       document.getElementById('tCardName').textContent = parseStickerLabel(validCode);
       document.getElementById('codeDisplay').textContent = validCode || c.empty;
-      const playUrl = 'https://play.google.com/store/apps/details?id=com.critterderby.app';
-      if (validCode && /android/i.test(navigator.userAgent || '')) {
+      const playUrl = validCode
+        ? ('https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' +
+          encodeURIComponent('utm_source=sticker_gift&gift=' + validCode))
+        : 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=utm_source%3Dsticker_gift';
+      const ua = navigator.userAgent || '';
+      if (validCode && (!ua || /android/i.test(ua))) {
         document.getElementById('claimBtn').href =
           'intent://dumhawk.com/critter-derby/gift/?s=' + encodeURIComponent(validCode) +
           '#Intent;scheme=https;package=com.critterderby.app;S.browser_fallback_url=' +
           encodeURIComponent(playUrl) + ';end';
       } else {
         document.getElementById('claimBtn').href = playUrl;
+      }
+      const webPlay = document.getElementById('webPlayFallback');
+      if (webPlay) {
+        webPlay.href = validCode
+          ? ('/critter-derby/play/?gift=' + encodeURIComponent(validCode))
+          : '/critter-derby/play/';
       }
     }
 

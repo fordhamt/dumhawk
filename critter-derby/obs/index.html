@@ -3,13 +3,18 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https://critter-derby-9ac0a-default-rtdb.firebaseio.com wss://irc-ws.chat.twitch.tv; img-src 'self' data: blob:;" />
   <title>Critter Derby — 3D WebGL Broadcast OBS Overlay</title>
   <style>
     :root {
-      --purple: #9146FF;
-      --purple-deep: #0F172A;
+      --navy-deep: #0E1A33;
+      --navy-mid: #162B54;
+      --sapphire: #1E3F7A;
       --gold: #FFD84D;
+      --orange-top: #FF8C1A;
+      --orange-bot: #EA580C;
       --emerald: #22C55E;
+      --cyan: #38BDF8;
     }
     html, body {
       margin: 0;
@@ -41,16 +46,16 @@
     }
     .dock-shell {
       position: relative;
-      width: min(468px, 98vw);
-      height: 96vh;
-      margin: 2vh 12px;
+      width: min(452px, calc(100vw - 8px));
+      height: calc(100vh - 8px);
+      margin: 4px auto;
       border-radius: 26px;
-      background: linear-gradient(180deg, rgba(13, 23, 48, 0.90) 0%, rgba(24, 16, 56, 0.86) 100%);
-      border: 2.5px solid rgba(255, 216, 77, 0.92);
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+      background: linear-gradient(180deg, rgba(14, 26, 51, 0.94) 0%, rgba(19, 40, 80, 0.92) 100%);
+      border: 2.5px solid rgba(255, 216, 77, 0.94);
+      box-shadow: 0 18px 44px rgba(5, 12, 28, 0.62);
       display: flex;
       flex-direction: column;
-      padding: 11px;
+      padding: 10px;
       box-sizing: border-box;
       backdrop-filter: blur(8px);
     }
@@ -64,28 +69,45 @@
       align-items: center;
       gap: 8px;
       padding: 8px 12px;
-      border-radius: 16px;
-      background: linear-gradient(90deg, rgba(37, 99, 235, 0.96), rgba(124, 58, 237, 0.96));
-      border: 1.5px solid var(--gold);
+      border-radius: 18px;
+      background: linear-gradient(180deg, #1E3F7A 0%, #10254D 100%);
+      border: 2px solid var(--gold);
+      box-shadow: 0 4px 14px rgba(6, 14, 32, 0.42);
     }
-    .title-main { font-weight: 900; font-size: 14.5px; letter-spacing: 0.4px; }
-    .title-sub { font-weight: 700; font-size: 10.5px; color: #E0F2FE; }
+    .hdr-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .hdr-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #38BDF8, #0E1A33);
+      border: 2px solid var(--gold);
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .title-main { font-weight: 900; font-size: 13.5px; letter-spacing: 0.35px; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .title-sub { font-weight: 700; font-size: 10px; color: #BAE6FD; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .count-pill {
-      background: #0B132B;
+      background: #0B152C;
       color: var(--gold);
       border: 1.5px solid var(--gold);
       border-radius: 999px;
       padding: 4px 10px;
       font-weight: 900;
-      font-size: 11.5px;
+      font-size: 11px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
     #heatBanner {
       margin-top: 6px;
       padding: 4px 10px;
       border-radius: 999px;
-      background: linear-gradient(90deg, #7C3AED, #C026D3);
-      border: 1.3px solid var(--gold);
+      background: linear-gradient(90deg, #1D4ED8, #0284C7);
+      border: 1.5px solid var(--gold);
       font-weight: 900;
       font-size: 10.5px;
       text-align: center;
@@ -95,12 +117,13 @@
       margin-top: 6px;
       padding: 5px 12px;
       border-radius: 999px;
-      background: linear-gradient(90deg, #DC2626, #EA580C);
-      border: 1.5px solid #FDE047;
+      background: linear-gradient(90deg, var(--orange-top), var(--orange-bot));
+      border: 1.5px solid var(--gold);
       font-weight: 900;
-      font-size: 11.5px;
+      font-size: 11px;
       text-align: center;
       display: none;
+      box-shadow: 0 3px 10px rgba(234, 88, 12, 0.38);
     }
     #predBar {
       margin-top: 6px;
@@ -112,7 +135,7 @@
       margin-top: 6px;
       padding: 4px 10px;
       border-radius: 999px;
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.30), rgba(14, 116, 144, 0.38));
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.28), rgba(14, 116, 144, 0.38));
       border: 1.4px solid #34D399;
       font-weight: 900;
       font-size: 10.2px;
@@ -126,7 +149,7 @@
       margin-top: 6px;
       padding: 7px 9px;
       border-radius: 13px;
-      background: rgba(11, 19, 43, 0.94);
+      background: rgba(14, 26, 51, 0.94);
       border: 1.5px solid #38BDF8;
       display: none;
     }
@@ -141,7 +164,7 @@
       margin-top: 3px;
       padding: 4px 7px;
       border-radius: 8px;
-      background: rgba(30, 41, 59, 0.72);
+      background: rgba(22, 43, 84, 0.78);
       border: 1px solid rgba(125, 211, 252, 0.45);
       overflow: hidden;
       font-size: 9.8px;
@@ -152,34 +175,34 @@
     .vote-fill {
       position: absolute;
       inset: 0 auto 0 0;
-      background: linear-gradient(90deg, rgba(14, 165, 233, 0.45), rgba(139, 92, 246, 0.45));
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.48), rgba(59, 130, 246, 0.48));
       pointer-events: none;
     }
     .vote-row span { position: relative; z-index: 1; }
     .pred-pill {
-      background: rgba(11, 19, 43, 0.88);
-      border: 1px solid rgba(125, 211, 252, 0.55);
+      background: rgba(14, 26, 51, 0.90);
+      border: 1.2px solid rgba(96, 165, 250, 0.55);
       border-radius: 10px;
       padding: 3px 5px;
       text-align: center;
-      font-size: 9.2px;
+      font-size: 9px;
       font-weight: 800;
       color: #E0F2FE;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .pred-pill b { color: var(--gold); display: block; font-size: 9.8px; }
+    .pred-pill b { color: var(--gold); display: block; font-size: 9.6px; }
     #viewportWrap {
       position: relative;
       flex: 1;
       width: 100%;
-      min-height: 260px;
+      min-height: 280px;
       margin-top: 6px;
       border-radius: 18px;
       overflow: hidden;
-      border: 1.5px solid rgba(125, 211, 252, 0.40);
-      background: linear-gradient(180deg, #0D3B7A 0%, #1E88E5 36%, #7DD3FC 58%, #0F172A 100%);
+      border: 2px solid rgba(255, 216, 77, 0.55);
+      background: linear-gradient(180deg, #3B9AF2 0%, #86CBFF 38%, #FCE3C8 72%, #F4BC92 100%);
     }
     #glCanvas, #trackCanvas {
       position: absolute;
@@ -191,20 +214,169 @@
     #trackCanvas {
       pointer-events: none;
     }
-    .cam-badge {
+    /* In-app Android Race HUD elements layered cleanly inside viewport */
+    .hud-top-pill {
       position: absolute;
-      top: 8px;
-      right: 8px;
+      top: 9px;
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 4;
-      background: rgba(9, 20, 44, 0.82);
-      border: 1px solid rgba(255, 216, 77, 0.78);
-      color: #FEF08A;
+      background: linear-gradient(180deg, rgba(24, 48, 96, 0.92), rgba(14, 26, 51, 0.94));
+      border: 1.8px solid rgba(96, 165, 250, 0.85);
       border-radius: 999px;
-      padding: 3px 9px;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(9, 18, 38, 0.35);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .hud-top-pill span { color: #BAE6FD; font-weight: 800; margin-left: 5px; }
+    .hud-sub-pill {
+      position: absolute;
+      top: 35px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      background: rgba(14, 26, 51, 0.88);
+      border: 1.4px solid rgba(255, 216, 77, 0.82);
+      border-radius: 999px;
+      padding: 3px 11px;
       font-size: 9.5px;
       font-weight: 900;
-      letter-spacing: 0.5px;
+      color: #FEF9C3;
+      white-space: nowrap;
+      pointer-events: auto;
       cursor: pointer;
+      box-shadow: 0 3px 10px rgba(6, 14, 32, 0.42);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .hud-sub-pill:hover {
+      transform: translateX(-50%) scale(1.04);
+      border-color: #38BDF8;
+    }
+    .hud-rank-card {
+      position: absolute;
+      top: 56px;
+      left: 8px;
+      z-index: 4;
+      width: 138px;
+      padding: 6px 7px;
+      border-radius: 14px;
+      background: rgba(18, 28, 48, 0.54);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(6px);
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .hud-rank-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 4px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #F8FAFC;
+    }
+    .hud-rank-row.lead {
+      background: rgba(255, 216, 77, 0.22);
+      border: 1px solid rgba(255, 216, 77, 0.65);
+      color: #FEF08A;
+    }
+    .hud-rank-row img {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .hud-rank-num {
+      width: 14px;
+      text-align: center;
+      font-weight: 900;
+      color: #93C5FD;
+    }
+    .hud-rank-row.lead .hud-rank-num { color: #4ADE80; }
+    .hud-rank-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .hud-callout {
+      position: absolute;
+      top: 56px;
+      right: 8px;
+      z-index: 4;
+      background: rgba(14, 26, 51, 0.90);
+      border: 1.6px solid var(--gold);
+      color: var(--gold);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.35px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      max-width: 175px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hud-progress-rail {
+      position: absolute;
+      right: 8px;
+      top: 52%;
+      transform: translateY(-50%);
+      z-index: 4;
+      width: 22px;
+      height: 156px;
+      border-radius: 999px;
+      background: rgba(14, 26, 51, 0.72);
+      border: 1.5px solid rgba(255, 216, 77, 0.72);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 5px;
+      pointer-events: none;
+    }
+    .hud-progress-dot {
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      background: #10254D;
+      object-fit: contain;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+    .hud-progress-flag {
+      font-size: 10px;
+      line-height: 1;
+    }
+    .cam-badge {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      z-index: 4;
+      background: linear-gradient(180deg, #1E3F7A, #10254D);
+      border: 1.6px solid rgba(96, 165, 250, 0.85);
+      color: #FFFFFF;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(8, 16, 36, 0.42);
     }
     .leader-strip {
       display: flex;
@@ -213,19 +385,28 @@
       margin-top: 6px;
     }
     .leader-chip {
-      background: rgba(11, 19, 43, 0.92);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(14, 26, 51, 0.92);
       border: 1.2px solid rgba(255, 216, 77, 0.72);
       border-radius: 999px;
-      padding: 3px 8px;
-      font-size: 10.5px;
+      padding: 2px 8px 2px 4px;
+      font-size: 10px;
       font-weight: 800;
+    }
+    .leader-chip img {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      object-fit: contain;
     }
     #recordStrip, #seasonStrip {
       display: none;
       margin-top: 5px;
       padding: 4px 8px;
       border-radius: 10px;
-      background: rgba(11, 19, 43, 0.88);
+      background: rgba(14, 26, 51, 0.90);
       border: 1px solid rgba(94, 234, 212, 0.5);
       font-size: 9.8px;
       font-weight: 800;
@@ -245,8 +426,8 @@
       margin-top: 5px;
       padding: 4px 8px;
       border-radius: 10px;
-      background: rgba(11, 19, 43, 0.88);
-      border: 1px solid rgba(255, 216, 77, 0.5);
+      background: rgba(14, 26, 51, 0.90);
+      border: 1px solid rgba(255, 216, 77, 0.55);
       font-size: 9.8px;
       font-weight: 800;
       color: #FDE68A;
@@ -259,11 +440,37 @@
       margin-top: 6px;
       padding: 10px;
       border-radius: 16px;
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(49, 46, 129, 0.96));
+      background: linear-gradient(180deg, rgba(14, 26, 51, 0.86), rgba(11, 22, 46, 0.94)), url('../assets/bg_podium_stage.jpg') center/cover no-repeat;
       border: 2px solid var(--gold);
       text-align: center;
+      box-shadow: 0 8px 24px rgba(5, 12, 28, 0.58);
     }
-    .win-crown { font-size: 18px; font-weight: 900; color: var(--gold); }
+    .podium-top3 {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .podium-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px 3px 4px;
+      border-radius: 999px;
+      background: rgba(14, 26, 51, 0.88);
+      border: 1.4px solid rgba(255, 216, 77, 0.72);
+      font-size: 9.8px;
+      font-weight: 900;
+      color: #FEF9C3;
+    }
+    .podium-badge img {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      object-fit: contain;
+    }
+    .win-crown { font-size: 17px; font-weight: 900; color: var(--gold); }
     .claim-pill {
       display: inline-block;
       margin-top: 5px;
@@ -289,15 +496,18 @@
       text-align: center;
     }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous"></script>
 </head>
 <body>
   <div id="stageRoot">
     <div class="dock-shell">
       <div class="hud-header">
-        <div>
-          <div class="title-main" id="hdrTitle">🦫 CRITTER DERBY 3D • TYPE !play</div>
-          <div class="title-sub" id="hdrSub">!play to join • !boost in the race • !vote 1/2/3</div>
+        <div class="hdr-brand">
+          <img class="hdr-avatar" src="../assets/critters/capy.webp" alt="Capy" />
+          <div style="min-width:0;">
+            <div class="title-main" id="hdrTitle">CRITTER DERBY 3D • TYPE !play</div>
+            <div class="title-sub" id="hdrSub">!play to join • !boost in race • !vote 1/2/3</div>
+          </div>
         </div>
         <div class="count-pill" id="hdrCount">0 IN GATE</div>
       </div>
@@ -317,7 +527,15 @@
       <div id="viewportWrap">
         <canvas id="glCanvas"></canvas>
         <canvas id="trackCanvas" width="460" height="720"></canvas>
-        <div class="cam-badge" id="camToggleBtn" title="Click to toggle camera">🎥 CHASE 3D</div>
+        <div class="hud-top-pill" id="hudRacePill">🏆 🏁 RACING <span id="hudClock">0.0s</span></div>
+        <div class="hud-sub-pill" id="hudCoursePill" title="Click to switch 3D Biome (Ocean Reef / Glacier Slide / Pier / Sunlit Maple)">🌊 OCEAN REEF • ☀️ Clear Skies ▾</div>
+        <div class="hud-rank-card" id="hudRankCard"></div>
+        <div class="hud-callout" id="hudCalloutPill">GO! GO! GO!</div>
+        <div class="hud-progress-rail" id="hudProgressRail">
+          <img class="hud-progress-dot" id="hudProgressDot" src="../assets/critters/capy.webp" alt="Leader" />
+          <span class="hud-progress-flag">🏁</span>
+        </div>
+        <div class="cam-badge" id="camToggleBtn" title="Click to toggle camera">🎥 Chase 3D</div>
       </div>
 
       <div class="leader-strip" id="leaderStrip"></div>
@@ -327,12 +545,13 @@
 
       <div id="podiumCard">
         <div class="win-crown" id="winHeadline">👑 CHAMPION!</div>
-        <div class="claim-pill" id="claimStatusPill">⏳ 45s to type in chat to claim!</div>
+        <div class="podium-top3" id="podiumTop3"></div>
+        <div class="claim-pill" id="claimStatusPill">⏳ 25s to type in chat to claim!</div>
         <div class="draw-note" id="drawNote">Any prizes are run by the streamer, who sets the rules. Critter Derby does not sponsor or award prizes.</div>
       </div>
 
       <div class="footer-cta" id="footerBrand">
-        📱 Collect 74 Vinyl Marbles FREE on Google Play • dumhawk.com/critter-derby
+        📱 Collect Vinyl Marbles FREE on Google Play • dumhawk.com/critter-derby
       </div>
     </div>
   </div>
@@ -346,6 +565,7 @@
     const autoStandalone = params.get('auto') === '1' || (!overlayKey && !!channelParam);
     const standaloneAutoPilot = params.get('autopilot') === '1';
     const demoMode = params.get('demo') === '1';
+    const showcaseMode = demoMode || (!overlayKey && !channelParam);
     // preset=tiktok: no store footer, no Twitch handle or badges (TikTok LIVE bans store links and other platforms).
     const tiktokSafe = (params.get('preset') || '').toLowerCase() === 'tiktok';
     // footer=0 (or promo=0) hides only the Google Play / dumhawk.com footer.
@@ -354,10 +574,21 @@
       const n = String(raw || '');
       return tiktokSafe ? n.replace(/^\s*\[(SUB|VIP|MOD|FOUNDER)\]\s*/i, '') : n;
     }
+    function formatRoleAndName(raw, maxLen) {
+      const n = shownName(raw).trim();
+      const roleMatch = n.match(/^\[(SUB|VIP|MOD|FOUNDER)\]\s*/i);
+      const roleIcon = roleMatch
+        ? ({ SUB: '★ ', VIP: '💎 ', MOD: '🛡️ ', FOUNDER: '👑 ' }[roleMatch[1].toUpperCase()] || '')
+        : '';
+      const clean = n.replace(/^\[[^\]]+\]\s*/, '');
+      const limit = maxLen || 12;
+      const clipped = clean.length > limit ? clean.slice(0, limit) + '…' : clean;
+      return roleIcon + clipped;
+    }
     function setHeaderTitle(channel, joinHint) {
       document.getElementById('hdrTitle').textContent = (tiktokSafe || !channel)
-        ? '🦫 CRITTER DERBY'
-        : `🦫 @${channel} • ${joinHint}`;
+        ? 'CRITTER DERBY 3D'
+        : `@${channel} • ${joinHint}`;
     }
     // With a phone overlay key, the phone runs the race and this page only draws it (see applyRaceFrame).
     const phoneDrivenRace = !!overlayKey;
@@ -395,7 +626,25 @@
       yeti:'❄️', sasquatch:'🦶', griffin:'🦅', kraken:'🦑', pegasus:'🪽', kitsune:'🦊', cerberus:'🔥', donut:'🐱'
     };
     const PET_KEYS = Object.keys(PET_EMOJI);
-    const COLORS = ['#38BDF8', '#FFD84D', '#22C55E', '#A855F7', '#EC4899', '#FB923C', '#2DD4BF', '#F43F5E'];
+    // Royal Sapphire / Gold / Daylight palette — zero banned purple!
+    const COLORS = ['#38BDF8', '#FFD84D', '#22C55E', '#FB923C', '#EC4899', '#2DD4BF', '#F43F5E', '#60A5FA'];
+
+    function critterImgUrl(species) {
+      const clean = String(species || 'capy').toLowerCase().replace(/[^a-z0-9_]/g, '');
+      return `../assets/critters/${PET_EMOJI[clean] ? clean : 'capy'}.webp`;
+    }
+
+    const imgPromiseCache = Object.create(null);
+    function loadAssetImage(url) {
+      if (imgPromiseCache[url]) return imgPromiseCache[url];
+      imgPromiseCache[url] = new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+      return imgPromiseCache[url];
+    }
 
     const wrapEl = document.getElementById('viewportWrap');
     const glCanvas = document.getElementById('glCanvas');
@@ -403,14 +652,19 @@
     const ctx = cv.getContext('2d');
     const camBtn = document.getElementById('camToggleBtn');
 
-    // Physics world: X in [-7.2 .. +7.2], Z_track (progress) in [0 .. 92]
-    const TRACK_HALF_W = 7.0;
-    const TRACK_LEN = 92.0;
+    // Physics world: X in [-7.4 .. +7.4], Z_track (progress) in [0 .. 196] (matching Android 191m courses)
+    const TRACK_HALF_W = 7.4;
+    const TRACK_LEN = 196.0;
+    const MARBLE_R = 0.42;
+    const START_GATE_Z = 7.2;
+    const FIXED_DT = 1 / 60;
 
     let highCameraMode = false;
+    let overheadBlend = 0;
+    let currentCamFov = 58;
     camBtn.addEventListener('click', () => {
       highCameraMode = !highCameraMode;
-      camBtn.textContent = highCameraMode ? '🎥 HIGH VIEW' : '🎥 CHASE 3D';
+      camBtn.textContent = highCameraMode ? '🎥 High View' : '🎥 Chase 3D';
     });
 
     let statePhase = 'LOBBY';
@@ -418,6 +672,9 @@
     let marbles = [];
     let pegs = [];
     let spinners = [];
+    let hammers = [];
+    let vortices = [];
+    let boostPads = [];
     let boostRings = [];
     let confetti = [];
     let activeSeed = 0;
@@ -425,8 +682,24 @@
     let claimSecs = 45;
     let claimedLive = false;
     let claimedByStreamer = false;
-    let camFocusZ = 14;
+    let camFocusZ = 6.5;
     let camFocusX = 0;
+    let lastLeaderName = '';
+    let showcaseRestartTimer = null;
+    let lastSimMs = 0;
+    let simAccum = 0;
+    let simTimeSec = 0;
+    let lastRaceDurationSec = 0;
+    let hazardHits = { bumpers: 0, pegs: 0, spinners: 0, hammers: 0, vortices: 0, boosts: 0 };
+    if (typeof window !== 'undefined') {
+      window.__derbyTelemetry = {
+        get simTime() { return simTimeSec; },
+        get lastRaceDurationSec() { return lastRaceDurationSec; },
+        get hazardHits() { return Object.assign({}, hazardHits); },
+        get trackLen() { return TRACK_LEN; },
+        get phase() { return statePhase; }
+      };
+    }
 
     // Phone race feed: positions arrive about 4 times a second; the page glides between them.
     let lastFrameSeq = 0;
@@ -449,21 +722,80 @@
 
     function resolveTopper(e) {
       const hat = String(e.hat || '');
-      if (hat.includes('santa')) return 'santa';
-      if (hat.includes('crown') || hat.includes('royal')) return 'crown';
-      if (hat.includes('propeller') || hat.includes('cap')) return 'propeller';
+      if (hat.includes('santa')) return 'hat_santa';
+      if (hat.includes('crystal')) return 'hat_crystal_crown';
+      if (hat.includes('crown') || hat.includes('royal')) return 'hat_royal_crown';
+      if (hat.includes('propeller')) return 'hat_propeller';
+      if (hat.includes('snapback') || hat.includes('cap')) return 'hat_snapback';
+      if (hat.includes('beanie')) return 'hat_beanie';
       const nm = String(e.badge || e.name || '');
-      if (nm.includes('[SUB]') || nm.includes('[FOUNDER]') || e.isSub) return 'crown';
-      if (nm.includes('[VIP]')) return 'crystal';
+      if (nm.includes('[SUB]') || nm.includes('[FOUNDER]') || e.isSub) return 'hat_royal_crown';
+      if (nm.includes('[VIP]') || nm.includes('[MOD]')) return 'hat_crystal_crown';
+      return '';
+    }
+
+    function resolveShades(e, idx) {
+      const eye = String(e.eyewear || e.shades || '');
+      if (eye.includes('star')) return 'eye_star_shades';
+      if (eye.includes('heart')) return 'eye_heart_shades';
+      if (eye.includes('coral')) return 'eye_coral_shades';
+      if (eye.includes('round') || eye.includes('gold')) return 'eye_star_shades';
+      const nm = String(e.badge || e.name || '');
+      if (nm.includes('[VIP]') || nm.includes('[MOD]')) return 'eye_star_shades';
+      if (e.isSub && idx % 2 === 0) return 'eye_star_shades';
+      if (idx % 5 === 3) return 'eye_heart_shades';
+      return '';
+    }
+
+    function resolveWings(e, idx) {
+      const fl = String(e.flair || '');
+      if (fl.includes('wing')) return 'flair_pearl_wings';
+      const nm = String(e.badge || e.name || '');
+      if (nm.includes('[VIP]') || nm.includes('[FOUNDER]') || (e.isSub && idx === 0)) return 'flair_pearl_wings';
       return '';
     }
 
     function resolveFinishKind(e, idx) {
+      const fin = String(e.finish || '');
+      if (fin.includes('gold')) return 'gold';
+      if (fin.includes('chrome') || fin.includes('diamond') || fin.includes('pearl')) return 'chrome';
+      if (fin.includes('neon') || fin.includes('aurora')) return 'neon';
       const nm = String(e.badge || e.name || '');
       if (nm.includes('[VIP]')) return 'chrome';
       if (nm.includes('[MOD]')) return 'neon';
-      if (e.isSub || nm.includes('[SUB]')) return 'gold';
-      return (idx % 6 === 2) ? 'obsidian' : 'vinyl';
+      if (e.isSub || nm.includes('[SUB]') || nm.includes('[FOUNDER]')) return 'gold';
+      return 'vinyl';
+    }
+
+    // ---------------- MULTI-STAGE CURVED ELEVATED 3D SKY-COASTER SPLINE (196m) ----------------
+    function defaultSplineFrame(z) {
+      const s = Math.max(-8, Math.min(TRACK_LEN + 28, z));
+      const cx = Math.sin(s * 0.044) * 8.6 + Math.sin(s * 0.019) * 4.2;
+      const cy = 36.0 - s * 0.175 + Math.cos(s * 0.075) * 0.42;
+      const dxdz = 0.044 * 8.6 * Math.cos(s * 0.044) + 0.019 * 4.2 * Math.cos(s * 0.019);
+      const tLen = Math.hypot(dxdz, 1.0) || 1;
+      const tx = dxdz / tLen;
+      const tz = 1.0 / tLen;
+      const rx = tz;
+      const rz = -tx;
+      const bank = Math.cos(s * 0.044) * 0.16;
+      return { cx, cy, cz: s, tx, tz, rx, rz, bank };
+    }
+
+    function defaultSplineWorld(z, latX, extraY) {
+      const f = defaultSplineFrame(z);
+      const yLift = typeof extraY === 'number' ? extraY : 0;
+      return {
+        x: f.cx + f.rx * latX,
+        y: f.cy + Math.sin(f.bank) * latX + yLift,
+        z: f.cz + f.rz * latX,
+        f
+      };
+    }
+
+    function worldForTrackPos(x, y, z) {
+      if (activeCourseLayout) return { x, y, z };
+      return defaultSplineWorld(z, x, y);
     }
 
     // ---------------- THREE.JS 3D WEBGL BROADCAST ENGINE ----------------
@@ -471,29 +803,133 @@
     let renderer3d = null;
     let scene3d = null;
     let camera3d = null;
+    let defaultTrackGroup = null;
+    let customLayoutGroup = null;
     let courseGroup = null;
     let marbleGroup = null;
     let spinnerMeshes = [];
+    let hammerMeshes = [];
+    let whirlpoolMeshes = [];
+    let boostPadMeshes = [];
     let boosterMeshes = [];
-    let pendulumPivot = null;
+    let startGateBar = null;
+    let startGateOpenFrac = 0;
     let crownCrest = null;
+    let activeCourseLayout = null;
+    let activeCourseLayoutKey = '';
+    let activeBiomeId = 'OCEAN_REEF';
+    let whirlpoolMesh = null;
+    let animatedBiomeProps = [];
+    let weatherParticles = null;
+    let weatherVelY = 0;
+    let hemiLight3d = null;
+    let sunLight3d = null;
+    const SHOWCASE_BIOMES = [
+      'OCEAN_REEF', 'GLACIER_SLIDE', 'CARNIVAL_PIER', 'SUNLIT_MAPLE',
+      'HONEYCOMB_HIVE', 'WATERFALL_CANYON', 'VOLCANO_GAUNTLET', 'CHRISTMAS_WORKSHOP', 'FOREST_CANOPY'
+    ];
+    let showcaseBiomeIndex = 0;
+    const biomeParamRaw = (params.get('biome') || '').trim().toUpperCase().replace(/-/g, '_');
+    if (SHOWCASE_BIOMES.includes(biomeParamRaw)) {
+      activeBiomeId = biomeParamRaw;
+      showcaseBiomeIndex = SHOWCASE_BIOMES.indexOf(biomeParamRaw);
+    }
     const petSpriteCache = {};
+    const PET_CACHE_LIMIT = 128;
+    const BIOME_DECK_COLORS = {
+      OCEAN_REEF: {
+        deck: 0x2DD4BF, fog: 0x0EA5E9, fogDensity: 0.0046, rail: 0xF5A54B, stilt: 0x0E7490,
+        arch: 0xF97316, hemiTop: 0xE0F2FE, hemiBot: 0x0369A1, sunCol: 0xFFF9E6,
+        sky: 'linear-gradient(180deg, #0284C7 0%, #38BDF8 38%, #5EEAD4 76%, #0D9488 100%)',
+        label: '🌊 OCEAN REEF', weather: '🫧 Reef Caustics'
+      },
+      GLACIER_SLIDE: {
+        deck: 0xBAE6FD, fog: 0x0E3A75, fogDensity: 0.0044, rail: 0xE0F2FE, stilt: 0x93C5FD,
+        arch: 0x0284C7, hemiTop: 0xE0F2FE, hemiBot: 0x1E3A8A, sunCol: 0xE0F7FF,
+        sky: 'linear-gradient(180deg, #07193B 0%, #0E3B7B 36%, #1D6FB8 68%, #93C5FD 100%)',
+        label: '❄️ GLACIER SLIDE', weather: '❄️ Aurora Snowfall'
+      },
+      CARNIVAL_PIER: {
+        deck: 0xF2B263, fog: 0x0D1E42, fogDensity: 0.0048, rail: 0xDC2626, stilt: 0x92400E,
+        arch: 0xDC2626, hemiTop: 0xFEF3C7, hemiBot: 0x0F1E3F, sunCol: 0xFFE4B5,
+        sky: 'linear-gradient(180deg, #071229 0%, #10254D 48%, #1E3F7A 82%, #0F2747 100%)',
+        label: '🎡 HELTER-SKELTER PIER', weather: '✨ Harbor Night'
+      },
+      SUNLIT_MAPLE: {
+        deck: 0xF3BE72, fog: 0xF7D3B2, fogDensity: 0.0040, rail: 0xDDA148, stilt: 0xD29B5C,
+        arch: 0xD93829, hemiTop: 0xFFF9EE, hemiBot: 0xF6B98E, sunCol: 0xFFF6DC,
+        sky: 'linear-gradient(180deg, #3B9AF2 0%, #86CBFF 38%, #FCE3C8 72%, #F4BC92 100%)',
+        label: '🍁 SUNLIT MAPLE', weather: '☀️ Clear Skies'
+      },
+      HONEYCOMB_HIVE: { deck: 0xF5B82E, fog: 0xFDE68A, fogDensity: 0.0042, rail: 0xD97706, stilt: 0xB45309, arch: 0xD97706, hemiTop: 0xFEF9C3, hemiBot: 0xF59E0B, sunCol: 0xFFFBEB, sky: 'linear-gradient(180deg, #2563EB 0%, #7DD3FC 42%, #FEF08A 82%, #F59E0B 100%)', label: '🍯 HONEYCOMB HIVE', weather: '🍯 Golden Honey' },
+      WATERFALL_CANYON: { deck: 0xE29855, fog: 0xBAE6FD, fogDensity: 0.0042, rail: 0xF59E0B, stilt: 0xB45309, arch: 0x0284C7, hemiTop: 0xE0F2FE, hemiBot: 0x7DD3FC, sunCol: 0xFFFBEB, sky: 'linear-gradient(180deg, #1E7AD9 0%, #7DD3FC 48%, #E0F2FE 100%)', label: '💦 WATERFALL CANYON', weather: '💦 Mist Spray' },
+      VOLCANO_GAUNTLET: { deck: 0x475569, fog: 0x7C2D12, fogDensity: 0.0048, rail: 0xF97316, stilt: 0x475569, arch: 0xEA580C, hemiTop: 0xFED7AA, hemiBot: 0x7C2D12, sunCol: 0xFDBA74, sky: 'linear-gradient(180deg, #1C1917 0%, #7C2D12 52%, #EA580C 100%)', label: '🌋 VOLCANO GAUNTLET', weather: '🔥 Ember Ash' },
+      CHRISTMAS_WORKSHOP: { deck: 0xE2A45E, fog: 0x1E3A8A, fogDensity: 0.0045, rail: 0xDC2626, stilt: 0x991B1B, arch: 0xDC2626, hemiTop: 0xDBEAFE, hemiBot: 0x1E3A8A, sunCol: 0xFEF3C7, sky: 'linear-gradient(180deg, #0B1F4D 0%, #1E40AF 50%, #93C5FD 100%)', label: '🎄 SANTA\'S WORKSHOP', weather: '❄️ Candy Snow' },
+      FOREST_CANOPY: { deck: 0xD4A15A, fog: 0x86EFAC, fogDensity: 0.0042, rail: 0xD97706, stilt: 0x166534, arch: 0x15803D, hemiTop: 0xDCFCE7, hemiBot: 0x166534, sunCol: 0xFEF9C3, sky: 'linear-gradient(180deg, #15803D 0%, #4ADE80 50%, #DCFCE7 100%)', label: '🌲 FOREST CANOPY', weather: '🍃 Sunbeams' }
+    };
+
+    function disposeGroupResources(group) {
+      if (!group) return;
+      while (group.children.length) {
+        const child = group.children[0];
+        group.remove(child);
+        child.traverse(obj => {
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material) {
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            mats.forEach(mat => {
+              if (mat.map && typeof mat.map.dispose === 'function') mat.map.dispose();
+              if (typeof mat.dispose === 'function') mat.dispose();
+            });
+          }
+        });
+      }
+    }
+
+    function trimPetSpriteCache() {
+      const keys = Object.keys(petSpriteCache);
+      if (keys.length <= PET_CACHE_LIMIT) return;
+      for (let i = 0; i < keys.length - PET_CACHE_LIMIT; i++) {
+        const tex = petSpriteCache[keys[i]];
+        if (tex && typeof tex.dispose === 'function') tex.dispose();
+        delete petSpriteCache[keys[i]];
+      }
+    }
 
     function makeWoodPlankTexture() {
       const c = document.createElement('canvas');
-      c.width = 256; c.height = 256;
+      c.width = 512; c.height = 512;
       const g = c.getContext('2d');
-      g.fillStyle = '#E8B468';
-      g.fillRect(0, 0, 256, 256);
+      // Rich sunlit honey-maple coaster planks matching Android Sunlit Maple
+      const grad = g.createLinearGradient(0, 0, 512, 0);
+      grad.addColorStop(0, '#E0A14E');
+      grad.addColorStop(0.18, '#F6C97E');
+      grad.addColorStop(0.5, '#FCE0A2');
+      grad.addColorStop(0.82, '#F6C97E');
+      grad.addColorStop(1, '#E0A14E');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 512, 512);
       for (let i = 0; i < 8; i++) {
-        g.fillStyle = (i % 2 === 0) ? 'rgba(255, 224, 158, 0.42)' : 'rgba(196, 128, 52, 0.28)';
-        g.fillRect(i * 32, 0, 30, 256);
-        g.fillStyle = 'rgba(120, 68, 22, 0.35)';
-        g.fillRect(i * 32 + 30, 0, 2, 256);
+        const x = i * 64;
+        g.fillStyle = (i % 2 === 0) ? 'rgba(255, 236, 185, 0.25)' : 'rgba(180, 108, 38, 0.14)';
+        g.fillRect(x, 0, 62, 512);
+        // Longitudinal plank seam
+        g.fillStyle = 'rgba(138, 76, 22, 0.34)';
+        g.fillRect(x + 62, 0, 2, 512);
+      }
+      // Diagonal board join lines matching Android track deck
+      g.strokeStyle = 'rgba(150, 82, 24, 0.24)';
+      g.lineWidth = 3;
+      for (let y = -128; y < 640; y += 128) {
+        g.beginPath();
+        g.moveTo(0, y);
+        g.lineTo(512, y + 84);
+        g.stroke();
       }
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(2, 14);
+      tex.repeat.set(1, 1);
+      tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     }
 
@@ -503,63 +939,897 @@
       const g = c.getContext('2d');
       for (let x = 0; x < 16; x++) {
         for (let y = 0; y < 2; y++) {
-          g.fillStyle = ((x + y) % 2 === 0) ? '#FFFFFF' : '#1E293B';
+          g.fillStyle = ((x + y) % 2 === 0) ? '#FFFFFF' : '#0E1A33';
           g.fillRect(x * 16, y * 32, 16, 32);
         }
       }
       return new THREE.CanvasTexture(c);
     }
 
-    function getVinylBallTexture(species, hexColor, finishKind) {
-      const key = (species || 'capy') + '_' + (hexColor || '#38BDF8') + '_' + (finishKind || 'vinyl');
+    function getCritterBillboardTexture(species, hatId, shadesId, wingsId, finishKind, hexColor) {
+      const key = `${species || 'capy'}|${hatId || ''}|${shadesId || ''}|${wingsId || ''}|${finishKind || 'vinyl'}`;
       if (petSpriteCache[key]) return petSpriteCache[key];
+
       const c = document.createElement('canvas');
-      c.width = 512; c.height = 256;
+      c.width = 256; c.height = 256;
       const g = c.getContext('2d');
 
-      // Base high-gloss designer-vinyl / metallic / obsidian spherical coat
-      const baseFill = finishKind === 'gold' ? '#F5B82E'
-        : finishKind === 'chrome' ? '#CBD5E1'
-        : finishKind === 'obsidian' ? '#1E293B'
-        : (hexColor || '#E59A46');
-      g.fillStyle = baseFill;
-      g.fillRect(0, 0, 512, 256);
-
-      // Subtle vertical lacquer gradient for rich 3D weight
-      const vGrad = g.createLinearGradient(0, 0, 0, 256);
-      vGrad.addColorStop(0, 'rgba(255,255,255,0.28)');
-      vGrad.addColorStop(0.55, 'rgba(255,255,255,0.0)');
-      vGrad.addColorStop(1, 'rgba(9,19,38,0.34)');
-      g.fillStyle = vGrad;
-      g.fillRect(0, 0, 512, 256);
-
-      // Front-facing (-Z in Three.js SphereGeometry UV sits at x = 384, +Z sits at x = 128; draw face on front!)
-      // Note: SphereGeometry(r) places u=0.25 at +Z, u=0.75 at -Z; camera looks from -Z toward +Z, so camera sees -Z face (u = 0.75 -> x = 384)!
-      [384, 128].forEach(cx => {
-        // Cheeky designer-vinyl animal face badge (zero baby blush — crisp bold vinyl eyes + smirk!)
-        g.save();
-        g.translate(cx, 128);
-        g.fillStyle = 'rgba(255,255,255,0.16)';
+      const drawFallback = () => {
+        g.clearRect(0, 0, 256, 256);
+        const rg = g.createRadialGradient(104, 96, 12, 128, 128, 86);
+        rg.addColorStop(0, '#FFFDF7');
+        rg.addColorStop(0.32, hexColor || '#E59A46');
+        rg.addColorStop(1, '#3B2314');
+        g.fillStyle = rg;
         g.beginPath();
-        g.arc(0, 4, 58, 0, Math.PI * 2);
+        g.arc(128, 134, 84, 0, Math.PI * 2);
         g.fill();
-
-        g.font = '82px sans-serif';
-        g.textAlign = 'center';
-        g.textBaseline = 'middle';
-        g.fillText(PET_EMOJI[species || 'capy'] || '🦫', 0, 6);
-
-        // Studio specular softbox highlight on upper-left brow
-        g.fillStyle = 'rgba(255,255,255,0.55)';
-        g.beginPath();
-        g.ellipse(-28, -42, 20, 9, -0.45, 0, Math.PI * 2);
-        g.fill();
-        g.restore();
-      });
+      };
+      drawFallback();
 
       const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
       petSpriteCache[key] = tex;
+      trimPetSpriteCache();
+
+      // Composite real Android critter sprite + snap-on wearables asynchronously
+      const loads = [
+        loadAssetImage(critterImgUrl(species)),
+        wingsId ? loadAssetImage(`../assets/apparel/${wingsId}.webp`) : Promise.resolve(null),
+        shadesId ? loadAssetImage(`../assets/apparel/${shadesId}.webp`) : Promise.resolve(null),
+        hatId ? loadAssetImage(`../assets/apparel/${hatId}.webp`) : Promise.resolve(null)
+      ];
+      Promise.all(loads).then(([critImg, wingsImg, shadesImg, hatImg]) => {
+        if (!critImg) return;
+        g.clearRect(0, 0, 256, 256);
+
+        // Subtle golden/cyan glossy rim halo for VIP/SUB
+        if (finishKind === 'gold' || finishKind === 'chrome' || finishKind === 'neon') {
+          g.save();
+          g.beginPath();
+          g.arc(128, 140, 88, 0, Math.PI * 2);
+          g.strokeStyle = finishKind === 'gold' ? 'rgba(255, 216, 77, 0.92)'
+            : finishKind === 'neon' ? 'rgba(56, 189, 248, 0.92)'
+            : 'rgba(226, 232, 240, 0.92)';
+          g.lineWidth = 7;
+          g.shadowColor = g.strokeStyle;
+          g.shadowBlur = 14;
+          g.stroke();
+          g.restore();
+        }
+
+        // 1. Back wings flair
+        if (wingsImg) {
+          g.drawImage(wingsImg, 6, 46, 244, 184);
+        }
+        // 2. Real collectible 3D vinyl critter sprite
+        g.drawImage(critImg, 34, 48, 188, 188);
+        // 3. Snap-on eyewear aligned across eye band
+        if (shadesImg) {
+          g.drawImage(shadesImg, 64, 86, 128, 92);
+        }
+        // 4. Snap-on hat perched cleanly on crown
+        if (hatImg) {
+          g.drawImage(hatImg, 62, 4, 132, 112);
+        }
+        tex.needsUpdate = true;
+      });
+
       return tex;
+    }
+
+    function addToriiGate(parent, wx, wy, wz, rotY, scale) {
+      const grp = new THREE.Group();
+      const redMat = new THREE.MeshStandardMaterial({ color: 0xD93829, roughness: 0.35 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x1E293B, roughness: 0.45 });
+      [-1.5, 1.5].forEach(px => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 3.6, 10), redMat);
+        post.position.set(px, 1.8, 0);
+        grp.add(post);
+      });
+      const nuki = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.24, 0.24), redMat);
+      nuki.position.set(0, 2.85, 0);
+      const kasagi = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.34, 0.42), redMat);
+      kasagi.position.set(0, 3.55, 0);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(4.7, 0.16, 0.48), darkMat);
+      cap.position.set(0, 3.76, 0);
+      grp.add(nuki, kasagi, cap);
+      grp.position.set(wx, wy, wz);
+      grp.rotation.y = rotY;
+      grp.scale.setScalar(scale || 1.0);
+      parent.add(grp);
+    }
+
+    function addStoneLantern(parent, wx, wy, wz) {
+      const grp = new THREE.Group();
+      const stoneMat = new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.72 });
+      const glowMat = new THREE.MeshStandardMaterial({ color: 0xFEF08A, emissive: 0xFACC15, emissiveIntensity: 0.9 });
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.54, 0.45, 6), stoneMat);
+      base.position.y = 0.22;
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.26, 1.4, 6), stoneMat);
+      shaft.position.y = 1.1;
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.56), glowMat);
+      box.position.y = 2.05;
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(0.74, 0.48, 6), stoneMat);
+      roof.position.y = 2.55;
+      grp.add(base, shaft, box, roof);
+      grp.position.set(wx, wy, wz);
+      parent.add(grp);
+    }
+
+    function addFestivalPost(parent, wx, wy, wz) {
+      const grp = new THREE.Group();
+      const postMat = new THREE.MeshStandardMaterial({ color: 0xC81E1E, roughness: 0.32 });
+      const hatMat = new THREE.MeshStandardMaterial({ color: 0xF5D08A, roughness: 0.45 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xFFD54F, metalness: 0.7, roughness: 0.25 });
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 2.8, 14), postMat);
+      body.position.y = 1.4;
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.08, 8, 16), goldMat);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.y = 2.7;
+      const hat = new THREE.Mesh(new THREE.ConeGeometry(0.86, 0.72, 16), hatMat);
+      hat.position.y = 3.12;
+      grp.add(body, collar, hat);
+      grp.position.set(wx, wy, wz);
+      parent.add(grp);
+    }
+
+    function makeOceanReefTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const g = c.getContext('2d');
+      const grad = g.createLinearGradient(0, 0, 512, 0);
+      grad.addColorStop(0, '#0D9488');
+      grad.addColorStop(0.22, '#2DD4BF');
+      grad.addColorStop(0.5, '#67E8F9');
+      grad.addColorStop(0.78, '#2DD4BF');
+      grad.addColorStop(1, '#0D9488');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 512, 512);
+      // Warm reef sand undertone speckles
+      const rng = seededRng(7711);
+      for (let i = 0; i < 420; i++) {
+        g.fillStyle = i % 3 === 0 ? 'rgba(254, 240, 138, 0.28)' : 'rgba(14, 116, 144, 0.22)';
+        g.beginPath();
+        g.arc(rng() * 512, rng() * 512, 1.5 + rng() * 4.5, 0, Math.PI * 2);
+        g.fill();
+      }
+      // Luminous overlapping reef caustic cells matching Android Ocean Reef
+      g.strokeStyle = 'rgba(224, 255, 255, 0.56)';
+      g.lineWidth = 3.2;
+      for (let y = 0; y <= 512; y += 64) {
+        for (let x = 0; x <= 512; x += 64) {
+          g.beginPath();
+          g.ellipse(x + (y % 128 ? 32 : 0), y, 36, 22, 0.35, 0, Math.PI * 2);
+          g.stroke();
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(1, 1);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeGlacierIceTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const g = c.getContext('2d');
+      const grad = g.createLinearGradient(0, 0, 512, 0);
+      grad.addColorStop(0, '#38BDF8');
+      grad.addColorStop(0.20, '#7DD3FC');
+      grad.addColorStop(0.5, '#E0F7FF');
+      grad.addColorStop(0.80, '#7DD3FC');
+      grad.addColorStop(1, '#38BDF8');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 512, 512);
+      // Crisp crystalline ice fracture veins & snow sparkles matching Android Glacier Slide
+      const rng = seededRng(4409);
+      g.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      g.lineWidth = 1.8;
+      for (let i = 0; i < 42; i++) {
+        let px = rng() * 512, py = rng() * 512;
+        g.beginPath();
+        g.moveTo(px, py);
+        for (let seg = 0; seg < 4; seg++) {
+          px += (rng() - 0.5) * 95;
+          py += (rng() - 0.5) * 95;
+          g.lineTo(px, py);
+        }
+        g.stroke();
+      }
+      for (let i = 0; i < 240; i++) {
+        g.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        g.beginPath();
+        g.arc(rng() * 512, rng() * 512, 1.2 + rng() * 2.4, 0, Math.PI * 2);
+        g.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(1, 1);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeCandyStripeRailTexture() {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const g = c.getContext('2d');
+      g.fillStyle = '#FFFFFF';
+      g.fillRect(0, 0, 128, 128);
+      g.fillStyle = '#E11D48';
+      for (let i = -128; i < 256; i += 32) {
+        g.beginPath();
+        g.moveTo(i, 0); g.lineTo(i + 16, 0); g.lineTo(i + 144, 128); g.lineTo(i + 128, 128);
+        g.closePath();
+        g.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(56, 1);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeBoostPadTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const g = c.getContext('2d');
+      const cx = 128, cy = 128;
+      g.clearRect(0, 0, 256, 256);
+      const bg = g.createRadialGradient(cx, cy, 12, cx, cy, 114);
+      bg.addColorStop(0, '#38BDF8');
+      bg.addColorStop(0.62, '#0284C7');
+      bg.addColorStop(0.88, '#0E1A33');
+      bg.addColorStop(1, '#0E1A33');
+      g.fillStyle = bg;
+      g.beginPath(); g.arc(cx, cy, 114, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#FFD84D'; g.lineWidth = 10;
+      g.beginPath(); g.arc(cx, cy, 110, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = '#7DD3FC'; g.lineWidth = 5;
+      g.beginPath(); g.arc(cx, cy, 92, 0, Math.PI * 2); g.stroke();
+      // Bold double downhill chevrons matching Android Ocean Reef boost discs
+      g.strokeStyle = '#E0F7FF'; g.lineWidth = 18; g.lineCap = 'round'; g.lineJoin = 'round';
+      [-26, 24].forEach(oy => {
+        g.beginPath();
+        g.moveTo(cx - 46, cy + oy - 24);
+        g.lineTo(cx, cy + oy + 22);
+        g.lineTo(cx + 46, cy + oy - 24);
+        g.stroke();
+      });
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeStripedBumperTexture(mainHex, stripeHex) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 128;
+      const g = c.getContext('2d');
+      g.fillStyle = mainHex;
+      g.fillRect(0, 0, 256, 128);
+      g.fillStyle = stripeHex;
+      for (let i = 0; i < 8; i++) g.fillRect(i * 32, 0, 14, 128);
+      g.fillStyle = '#FFD84D';
+      g.fillRect(0, 56, 256, 16);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeWhirlpoolTexture(biomeId) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const g = c.getContext('2d');
+      const cx = 256, cy = 256;
+      const isIce = biomeId === 'GLACIER_SLIDE';
+      const isPier = biomeId === 'CARNIVAL_PIER';
+      const baseCol = isIce ? '#0369A1' : isPier ? '#1E3A8A' : '#0E7490';
+      const armCol = isIce ? '#E0F7FF' : isPier ? '#FEF08A' : '#CCFBF1';
+      g.clearRect(0, 0, 512, 512);
+      const bg = g.createRadialGradient(cx, cy, 14, cx, cy, 240);
+      bg.addColorStop(0, '#041226');
+      bg.addColorStop(0.22, '#082F49');
+      bg.addColorStop(0.75, baseCol);
+      bg.addColorStop(0.95, isIce ? '#7DD3FC' : '#22D3EE');
+      bg.addColorStop(1, 'rgba(34, 211, 238, 0)');
+      g.fillStyle = bg;
+      g.beginPath();
+      g.arc(cx, cy, 242, 0, Math.PI * 2);
+      g.fill();
+      // 3 crisp spiraling foam arms matching Android Shaders3D MAT_VORTEX_SWIRL
+      for (let arm = 0; arm < 3; arm++) {
+        const a0 = arm * (Math.PI * 2 / 3);
+        g.strokeStyle = armCol;
+        g.lineCap = 'round';
+        for (let step = 0; step < 54; step++) {
+          const t0 = step / 54;
+          const t1 = (step + 1) / 54;
+          const r0 = 34 + t0 * 194;
+          const r1 = 34 + t1 * 194;
+          const ang0 = a0 + t0 * 4.4;
+          const ang1 = a0 + t1 * 4.4;
+          g.lineWidth = 5 + Math.sin(t0 * Math.PI) * 20;
+          g.globalAlpha = 0.25 + Math.sin(t0 * Math.PI) * 0.72;
+          g.beginPath();
+          g.moveTo(cx + Math.cos(ang0) * r0, cy + Math.sin(ang0) * r0);
+          g.lineTo(cx + Math.cos(ang1) * r1, cy + Math.sin(ang1) * r1);
+          g.stroke();
+        }
+      }
+      g.globalAlpha = 1;
+      // Glowing cyan inner eye ring + 24K golden outer bezel (100% unclipped 360 deg!)
+      g.strokeStyle = '#38BDF8';
+      g.lineWidth = 6;
+      g.beginPath(); g.arc(cx, cy, 42, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = '#FFD84D';
+      g.lineWidth = 12;
+      g.beginPath(); g.arc(cx, cy, 230, 0, Math.PI * 2); g.stroke();
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeSoftCircleParticleTexture(kind) {
+      const c = document.createElement('canvas');
+      c.width = 64; c.height = 64;
+      const g = c.getContext('2d');
+      g.clearRect(0, 0, 64, 64);
+      if (kind === 'bubble') {
+        const rg = g.createRadialGradient(24, 22, 4, 32, 32, 28);
+        rg.addColorStop(0, 'rgba(255,255,255,0.95)');
+        rg.addColorStop(0.55, 'rgba(186,230,253,0.42)');
+        rg.addColorStop(0.85, 'rgba(56,189,248,0.72)');
+        rg.addColorStop(1, 'rgba(56,189,248,0)');
+        g.fillStyle = rg;
+        g.beginPath(); g.arc(32, 32, 28, 0, Math.PI * 2); g.fill();
+      } else {
+        const rg = g.createRadialGradient(32, 32, 2, 32, 32, 28);
+        rg.addColorStop(0, 'rgba(255,255,255,1)');
+        rg.addColorStop(0.45, 'rgba(255,255,255,0.75)');
+        rg.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = rg;
+        g.beginPath(); g.arc(32, 32, 28, 0, Math.PI * 2); g.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeBiomeDeckTexture(biomeId) {
+      if (biomeId === 'OCEAN_REEF') return makeOceanReefTexture();
+      if (biomeId === 'GLACIER_SLIDE') return makeGlacierIceTexture();
+      if (biomeId === 'HONEYCOMB_HIVE') {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+        const g = c.getContext('2d');
+        g.fillStyle = '#F5B82E'; g.fillRect(0, 0, 512, 512);
+        g.strokeStyle = 'rgba(146, 64, 14, 0.35)'; g.lineWidth = 4;
+        const r = 34;
+        for (let row = 0; row < 12; row++) {
+          for (let col = 0; col < 10; col++) {
+            const cx = col * r * 1.73 + (row % 2 ? r * 0.865 : 0);
+            const cy = row * r * 1.5;
+            g.beginPath();
+            for (let s = 0; s < 6; s++) {
+              const a = (Math.PI / 3) * s + Math.PI / 6;
+              const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r;
+              if (s === 0) g.moveTo(px, py); else g.lineTo(px, py);
+            }
+            g.closePath();
+            g.fillStyle = (row + col) % 2 === 0 ? 'rgba(254, 240, 138, 0.35)' : 'rgba(217, 119, 6, 0.20)';
+            g.fill(); g.stroke();
+          }
+        }
+        const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 1); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+      }
+      if (biomeId === 'VOLCANO_GAUNTLET') {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+        const g = c.getContext('2d');
+        g.fillStyle = '#334155'; g.fillRect(0, 0, 512, 512);
+        const rng = seededRng(9123);
+        g.strokeStyle = 'rgba(249, 115, 22, 0.72)'; g.lineWidth = 4;
+        for (let i = 0; i < 24; i++) {
+          let px = rng() * 512, py = rng() * 512;
+          g.beginPath(); g.moveTo(px, py);
+          for (let k = 0; k < 4; k++) { px += (rng() - 0.5) * 120; py += (rng() - 0.5) * 120; g.lineTo(px, py); }
+          g.stroke();
+        }
+        const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 1); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+      }
+      if (biomeId === 'WATERFALL_CANYON' || biomeId === 'FOREST_CANOPY' || biomeId === 'CHRISTMAS_WORKSHOP') {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+        const g = c.getContext('2d');
+        const cols = biomeId === 'WATERFALL_CANYON' ? ['#B45309', '#D97706', '#FDE68A']
+          : biomeId === 'FOREST_CANOPY' ? ['#854D0E', '#CA8A04', '#BBF7D0']
+          : ['#991B1B', '#E2A45E', '#FEF3C7'];
+        const grad = g.createLinearGradient(0, 0, 512, 0);
+        grad.addColorStop(0, cols[0]); grad.addColorStop(0.5, cols[1]); grad.addColorStop(1, cols[0]);
+        g.fillStyle = grad; g.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 8; i++) {
+          g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.10)';
+          g.fillRect(i * 64, 0, 62, 512);
+        }
+        g.fillStyle = cols[2]; g.globalAlpha = 0.25;
+        for (let i = 0; i < 16; i++) g.fillRect(0, i * 32, 512, 3);
+        const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 1); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+      }
+      return makeWoodPlankTexture();
+    }
+
+    function addCoralCluster(parent, wx, wy, wz, colorHex, scale) {
+      const grp = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.42, emissive: colorHex, emissiveIntensity: 0.16 });
+      const branches = [
+        { x: 0, z: 0, h: 2.6, r: 0.26, rx: 0.08, rz: 0.12 },
+        { x: -0.55, z: 0.25, h: 1.9, r: 0.22, rx: 0.22, rz: 0.42 },
+        { x: 0.58, z: -0.18, h: 2.1, r: 0.22, rx: -0.20, rz: -0.38 },
+        { x: 0.15, z: 0.52, h: 1.5, r: 0.18, rx: 0.44, rz: -0.10 }
+      ];
+      branches.forEach(b => {
+        const pivot = new THREE.Group();
+        pivot.position.set(b.x, 0, b.z);
+        pivot.rotation.set(b.rx, 0, b.rz);
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(b.r * 0.65, b.r, b.h, 10), mat);
+        stem.position.set(0, b.h * 0.5, 0);
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(b.r * 0.90, 10, 10), mat);
+        bulb.position.set(0, b.h, 0);
+        pivot.add(stem, bulb);
+        grp.add(pivot);
+      });
+      grp.position.set(wx, wy, wz);
+      grp.scale.setScalar(scale || 1.0);
+      parent.add(grp);
+    }
+
+    function addGlowingJellyfish(parent, wx, wy, wz, tintHex, phase) {
+      const grp = new THREE.Group();
+      const bellMat = new THREE.MeshStandardMaterial({
+        color: tintHex, emissive: tintHex, emissiveIntensity: 0.55,
+        transparent: true, opacity: 0.80, roughness: 0.18
+      });
+      const bell = new THREE.Mesh(new THREE.SphereGeometry(1.15, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), bellMat);
+      bell.scale.set(1.0, 0.82, 1.0);
+      grp.add(bell);
+      const tentMat = new THREE.MeshBasicMaterial({ color: 0xE0F2FE, transparent: true, opacity: 0.65 });
+      for (let t = 0; t < 5; t++) {
+        const a = (t / 5) * Math.PI * 2;
+        const tent = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.02, 2.3, 6), tentMat);
+        tent.position.set(Math.cos(a) * 0.52, -1.15, Math.sin(a) * 0.52);
+        grp.add(tent);
+      }
+      grp.position.set(wx, wy, wz);
+      parent.add(grp);
+      animatedBiomeProps.push({ obj: grp, kind: 'jelly', baseY: wy, phase });
+    }
+
+    function addPearlClamshell(parent, wx, wy, wz, rotY) {
+      const grp = new THREE.Group();
+      const shellMat = new THREE.MeshStandardMaterial({ color: 0xFB7185, roughness: 0.34 });
+      const pearlMat = new THREE.MeshStandardMaterial({ color: 0xFFFDF7, emissive: 0xFEF08A, emissiveIntensity: 0.45, roughness: 0.10, metalness: 0.25 });
+      const bot = new THREE.Mesh(new THREE.SphereGeometry(1.15, 14, 10, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5), shellMat);
+      bot.scale.set(1.2, 0.5, 1.0);
+      const top = new THREE.Mesh(new THREE.SphereGeometry(1.15, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), shellMat);
+      top.scale.set(1.2, 0.5, 1.0);
+      top.rotation.x = -0.85;
+      top.position.set(0, 0.32, -0.55);
+      const pearl = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 12), pearlMat);
+      pearl.position.set(0, 0.22, 0.05);
+      grp.add(bot, top, pearl);
+      grp.position.set(wx, wy, wz);
+      grp.rotation.y = rotY;
+      parent.add(grp);
+    }
+
+    function addFrostedPine(parent, wx, wy, wz, scale) {
+      const grp = new THREE.Group();
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350F, roughness: 0.85 });
+      const pineMat = new THREE.MeshStandardMaterial({ color: 0x15803D, roughness: 0.6 });
+      const snowMat = new THREE.MeshStandardMaterial({ color: 0xF8FAFC, emissive: 0xBAE6FD, emissiveIntensity: 0.22, roughness: 0.35 });
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 1.4, 8), trunkMat);
+      trunk.position.y = 0.7;
+      grp.add(trunk);
+      [
+        { y: 1.8, r: 1.55, h: 1.8 },
+        { y: 3.0, r: 1.22, h: 1.6 },
+        { y: 4.05, r: 0.84, h: 1.4 }
+      ].forEach(tier => {
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(tier.r, tier.h, 10), pineMat);
+        cone.position.y = tier.y;
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(tier.r * 0.78, tier.h * 0.48, 10), snowMat);
+        cap.position.y = tier.y + tier.h * 0.28;
+        grp.add(cone, cap);
+      });
+      grp.position.set(wx, wy, wz);
+      grp.scale.setScalar(scale || 1.0);
+      parent.add(grp);
+    }
+
+    function addIceCrystalCluster(parent, wx, wy, wz, scale) {
+      const grp = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0x7DD3FC, emissive: 0x38BDF8, emissiveIntensity: 0.42,
+        transparent: true, opacity: 0.88, roughness: 0.12, metalness: 0.22
+      });
+      [[0, 0, 3.0, 0.42, 0.05, 0.04], [-0.55, 0.2, 2.0, 0.30, 0.18, 0.34], [0.58, -0.25, 2.3, 0.34, -0.20, -0.28]].forEach(c => {
+        const shard = new THREE.Mesh(new THREE.OctahedronGeometry(c[3], 0), mat);
+        shard.scale.set(1.0, c[2] / (c[3] * 2), 1.0);
+        shard.position.set(c[0], c[2] * 0.48, c[1]);
+        shard.rotation.set(c[4], 0.5, c[5]);
+        grp.add(shard);
+      });
+      grp.position.set(wx, wy, wz);
+      grp.scale.setScalar(scale || 1.0);
+      parent.add(grp);
+    }
+
+    function addIceArchTunnel(parent, pt) {
+      const grp = new THREE.Group();
+      const iceMat = new THREE.MeshStandardMaterial({
+        color: 0xBAE6FD, emissive: 0x38BDF8, emissiveIntensity: 0.36,
+        transparent: true, opacity: 0.64, roughness: 0.12, metalness: 0.2
+      });
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(TRACK_HALF_W + 0.5, 0.65, 10, 28, Math.PI), iceMat);
+      grp.add(arch);
+      grp.position.set(pt.x, pt.y + 0.4, pt.z);
+      grp.rotation.y = Math.atan2(pt.f.tx, pt.f.tz);
+      parent.add(grp);
+    }
+
+    function addFerrisWheel(parent, wx, wy, wz) {
+      const grp = new THREE.Group();
+      const frameMat = new THREE.MeshStandardMaterial({ color: 0xFFD84D, emissive: 0xF59E0B, emissiveIntensity: 0.52, metalness: 0.6, roughness: 0.22 });
+      const legMat = new THREE.MeshStandardMaterial({ color: 0x1E3A8A, roughness: 0.45 });
+      [-1, 1].forEach(s => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.6, 19, 8), legMat);
+        leg.position.set(s * 4.5, -9, 0);
+        leg.rotation.z = s * 0.24;
+        grp.add(leg);
+      });
+      const wheel = new THREE.Group();
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(11.5, 0.42, 10, 36), frameMat);
+      wheel.add(rim);
+      const cabinColors = [0x38BDF8, 0xFFD84D, 0xF43F5E, 0x22C55E, 0xFB923C, 0x2DD4BF];
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 23, 6), frameMat);
+        spoke.rotation.z = a;
+        wheel.add(spoke);
+        const cab = new THREE.Mesh(
+          new THREE.BoxGeometry(1.5, 1.5, 1.5),
+          new THREE.MeshStandardMaterial({ color: cabinColors[i % cabinColors.length], emissive: cabinColors[i % cabinColors.length], emissiveIntensity: 0.45 })
+        );
+        cab.position.set(Math.cos(a) * 11.5, Math.sin(a) * 11.5, 0);
+        wheel.add(cab);
+      }
+      grp.add(wheel);
+      grp.position.set(wx, wy, wz);
+      grp.rotation.y = -0.35;
+      parent.add(grp);
+      animatedBiomeProps.push({ obj: wheel, kind: 'ferris' });
+    }
+
+    function buildMultiBiomeCoaster3D(biomeId) {
+      activeBiomeId = BIOME_DECK_COLORS[biomeId] ? biomeId : 'OCEAN_REEF';
+      const theme = BIOME_DECK_COLORS[activeBiomeId];
+      disposeGroupResources(defaultTrackGroup);
+      animatedBiomeProps = [];
+      whirlpoolMesh = null;
+      startGateBar = null;
+      weatherParticles = null;
+      weatherVelY = 0;
+
+      if (wrapEl) wrapEl.style.background = theme.sky;
+      if (scene3d) scene3d.fog = new THREE.FogExp2(theme.fog, theme.fogDensity || 0.0034);
+      if (hemiLight3d) {
+        hemiLight3d.color.setHex(theme.hemiTop || 0xFFF9EE);
+        hemiLight3d.groundColor.setHex(theme.hemiBot || 0xF6B98E);
+      }
+      if (sunLight3d) sunLight3d.color.setHex(theme.sunCol || 0xFFF6DC);
+      const pill = document.getElementById('hudCoursePill');
+      if (pill) pill.textContent = `${theme.label} • ${theme.weather || '☀️ Clear Skies'} ▾`;
+
+      const segs = 280;
+      const positions = [];
+      const uvs = [];
+      const indices = [];
+      const leftRailPts = [];
+      const rightRailPts = [];
+      const hw = TRACK_HALF_W;
+
+      for (let i = 0; i <= segs; i++) {
+        const s = -6 + (i / segs) * (TRACK_LEN + 28);
+        const f = defaultSplineFrame(s);
+        const dy = Math.sin(f.bank) * hw;
+        const lx = f.cx - f.rx * hw, ly = f.cy - dy, lz = f.cz - f.rz * hw;
+        const rrx = f.cx + f.rx * hw, rry = f.cy + dy, rrz = f.cz + f.rz * hw;
+        positions.push(lx, ly, lz, rrx, rry, rrz);
+        uvs.push(0, i / 14, 1, i / 14);
+        leftRailPts.push(new THREE.Vector3(lx, ly + 0.56, lz));
+        rightRailPts.push(new THREE.Vector3(rrx, rry + 0.56, rrz));
+        if (i < segs) {
+          const v0 = i * 2, v1 = v0 + 1, v2 = v0 + 2, v3 = v0 + 3;
+          indices.push(v0, v2, v1, v1, v2, v3);
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+
+      const deckTex = makeBiomeDeckTexture(activeBiomeId);
+      const deckMat = new THREE.MeshStandardMaterial({
+        map: deckTex,
+        roughness: activeBiomeId === 'GLACIER_SLIDE' ? 0.14 : activeBiomeId === 'OCEAN_REEF' ? 0.22 : 0.34,
+        metalness: activeBiomeId === 'GLACIER_SLIDE' ? 0.18 : 0.06,
+        side: THREE.DoubleSide
+      });
+      const deckMesh = new THREE.Mesh(geo, deckMat);
+      deckMesh.receiveShadow = true;
+      defaultTrackGroup.add(deckMesh);
+
+      // Biome-authentic rounded tubular coaster guardrails (candy-striped on Pier, crystalline snow on Glacier, coral-gold on Ocean!)
+      const railMat = activeBiomeId === 'CARNIVAL_PIER'
+        ? new THREE.MeshStandardMaterial({ map: makeCandyStripeRailTexture(), roughness: 0.25, metalness: 0.12 })
+        : new THREE.MeshStandardMaterial({ color: theme.rail, roughness: activeBiomeId === 'GLACIER_SLIDE' ? 0.16 : 0.28, metalness: activeBiomeId === 'GLACIER_SLIDE' ? 0.25 : 0.14 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xFFD54F, roughness: 0.20, metalness: 0.72 });
+      [leftRailPts, rightRailPts].forEach(rPts => {
+        const curve = new THREE.CatmullRomCurve3(rPts);
+        const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 260, 0.44, 10, false), railMat);
+        tube.castShadow = true;
+        defaultTrackGroup.add(tube);
+      });
+
+      // Golden-yellow Starting Gate crossbar & side posts at START_GATE_Z (matching Android countdown gate)
+      const gatePt = defaultSplineWorld(START_GATE_Z, 0, 0);
+      const gateGrp = new THREE.Group();
+      const gateMat = new THREE.MeshStandardMaterial({ color: 0xFACC15, roughness: 0.28, metalness: 0.24 });
+      [-hw + 0.35, hw - 0.35].forEach(px => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 2.2, 12), gateMat);
+        post.position.set(px, 1.1, 0);
+        gateGrp.add(post);
+      });
+      startGateBar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, (hw - 0.35) * 2, 12), gateMat);
+      startGateBar.rotation.z = Math.PI / 2;
+      startGateBar.position.set(0, 1.45, 0);
+      gateGrp.add(startGateBar);
+      gateGrp.position.set(gatePt.x, gatePt.y, gatePt.z);
+      gateGrp.rotation.y = Math.atan2(gatePt.f.tx, gatePt.f.tz);
+      gateGrp.rotation.z = gatePt.f.bank;
+      defaultTrackGroup.add(gateGrp);
+
+      // Support stilts + ladder rungs + golden finials along full 196m course
+      const stiltMat = new THREE.MeshStandardMaterial({ color: theme.stilt || 0xD29B5C, roughness: 0.48 });
+      for (let z = 6; z <= TRACK_LEN + 18; z += 15) {
+        const leftPt = defaultSplineWorld(z, -hw - 0.1, 0);
+        const rightPt = defaultSplineWorld(z, hw + 0.1, 0);
+        const hDrop = 26;
+        [leftPt, rightPt].forEach(pt => {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.44, hDrop, 10), stiltMat);
+          leg.position.set(pt.x, pt.y - hDrop * 0.5, pt.z);
+          defaultTrackGroup.add(leg);
+          const finial = new THREE.Mesh(new THREE.SphereGeometry(0.46, 12, 10), goldMat);
+          finial.position.set(pt.x, pt.y + 0.88, pt.z);
+          defaultTrackGroup.add(finial);
+        });
+        for (let r = 1; r <= 3; r++) {
+          const yR = (leftPt.y + rightPt.y) * 0.5 - r * 4.8;
+          const midX = (leftPt.x + rightPt.x) * 0.5;
+          const midZ = (leftPt.z + rightPt.z) * 0.5;
+          const span = Math.hypot(rightPt.x - leftPt.x, rightPt.z - leftPt.z);
+          const rung = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, span, 8), stiltMat);
+          rung.position.set(midX, yR, midZ);
+          rung.rotation.z = Math.PI / 2;
+          rung.rotation.y = Math.atan2(-(rightPt.z - leftPt.z), rightPt.x - leftPt.x);
+          defaultTrackGroup.add(rung);
+        }
+      }
+
+      // Biome-specific 3D world scenery & atmospheric particles across full 196m course
+      const rngB = seededRng(2026);
+      if (activeBiomeId === 'OCEAN_REEF') {
+        const seaMat = new THREE.MeshStandardMaterial({ color: 0x0EA5E9, emissive: 0x0D9488, emissiveIntensity: 0.35, roughness: 0.35 });
+        const seaFloor = new THREE.Mesh(new THREE.PlaneGeometry(260, 360), seaMat);
+        seaFloor.rotation.x = -Math.PI / 2;
+        seaFloor.position.set(0, -16, TRACK_LEN * 0.5);
+        defaultTrackGroup.add(seaFloor);
+        const coralColors = [0xFB7185, 0xFB923C, 0x22D3EE, 0xF472B6, 0xFACC15];
+        for (let z = 8; z <= TRACK_LEN + 10; z += 13) {
+          const side = ((z / 13) | 0) % 2 === 0 ? 1 : -1;
+          const pt = defaultSplineWorld(z, side * (hw + 3.0), -0.8);
+          const kind = ((z / 13) | 0) % 3;
+          if (kind === 0) addCoralCluster(defaultTrackGroup, pt.x, pt.y - 0.6, pt.z, coralColors[z % coralColors.length], 1.15);
+          else if (kind === 1) addGlowingJellyfish(defaultTrackGroup, pt.x + side * 1.4, pt.y + 3.4, pt.z, coralColors[(z + 2) % coralColors.length], z * 0.4);
+          else addPearlClamshell(defaultTrackGroup, pt.x, pt.y - 0.3, pt.z, Math.atan2(pt.f.tx, pt.f.tz) + (side > 0 ? -1.1 : 1.1));
+        }
+        const pCount = 340;
+        const pArr = new Float32Array(pCount * 3);
+        for (let i = 0; i < pCount; i++) {
+          const sz = rngB() * (TRACK_LEN + 20);
+          const f = defaultSplineFrame(sz);
+          pArr[i * 3] = f.cx + (rngB() - 0.5) * 38;
+          pArr[i * 3 + 1] = f.cy - 8 + rngB() * 22;
+          pArr[i * 3 + 2] = sz;
+        }
+        const pGeo = new THREE.BufferGeometry();
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pArr, 3));
+        weatherParticles = new THREE.Points(pGeo, new THREE.PointsMaterial({
+          color: 0xE0F7FF, size: 0.85, map: makeSoftCircleParticleTexture('bubble'),
+          alphaTest: 0.04, transparent: true, opacity: 0.82, depthWrite: false
+        }));
+        weatherVelY = 3.2;
+        defaultTrackGroup.add(weatherParticles);
+      } else if (activeBiomeId === 'GLACIER_SLIDE') {
+        for (let a = 0; a < 4; a++) {
+          const aurMat = new THREE.MeshBasicMaterial({
+            color: a % 2 === 0 ? 0x34D399 : 0x38BDF8,
+            transparent: true, opacity: 0.28, side: THREE.DoubleSide
+          });
+          const ribbon = new THREE.Mesh(new THREE.PlaneGeometry(66, 13, 16, 2), aurMat);
+          ribbon.position.set((a - 1.5) * 18, 42 - a * 4, 30 + a * 45);
+          ribbon.rotation.y = (a - 1.5) * 0.2;
+          defaultTrackGroup.add(ribbon);
+          animatedBiomeProps.push({ obj: ribbon, kind: 'aurora', baseX: ribbon.position.x, phase: a * 1.9 });
+        }
+        const peakMat = new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.72 });
+        const snowPeakMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, emissive: 0xBAE6FD, emissiveIntensity: 0.25, roughness: 0.4 });
+        for (let i = 0; i < 24; i++) {
+          const sz = i * 9.0;
+          const f = defaultSplineFrame(sz);
+          const side = i % 2 === 0 ? 1 : -1;
+          const hPeak = 16 + rngB() * 14;
+          const baseR = 7 + rngB() * 5;
+          const mt = new THREE.Mesh(new THREE.ConeGeometry(baseR, hPeak, 6), peakMat);
+          mt.position.set(f.cx + side * (17 + rngB() * 12), f.cy - 12 + hPeak * 0.4, sz);
+          const cap = new THREE.Mesh(new THREE.ConeGeometry(baseR * 0.42, hPeak * 0.42, 6), snowPeakMat);
+          cap.position.set(mt.position.x, mt.position.y + hPeak * 0.30, sz);
+          defaultTrackGroup.add(mt, cap);
+        }
+        for (let z = 10; z <= TRACK_LEN + 8; z += 14) {
+          const side = ((z / 14) | 0) % 2 === 0 ? 1 : -1;
+          const pt = defaultSplineWorld(z, side * (hw + 3.0), -0.8);
+          if (((z / 14) | 0) % 2 === 0) addFrostedPine(defaultTrackGroup, pt.x, pt.y - 0.5, pt.z, 1.05);
+          else addIceCrystalCluster(defaultTrackGroup, pt.x, pt.y - 0.4, pt.z, 1.1);
+        }
+        [32, 88, 146].forEach(zArch => addIceArchTunnel(defaultTrackGroup, defaultSplineWorld(zArch, 0, 0)));
+        const pCount = 420;
+        const pArr = new Float32Array(pCount * 3);
+        for (let i = 0; i < pCount; i++) {
+          const sz = rngB() * (TRACK_LEN + 20);
+          const f = defaultSplineFrame(sz);
+          pArr[i * 3] = f.cx + (rngB() - 0.5) * 38;
+          pArr[i * 3 + 1] = f.cy - 4 + rngB() * 24;
+          pArr[i * 3 + 2] = sz;
+        }
+        const pGeo = new THREE.BufferGeometry();
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pArr, 3));
+        weatherParticles = new THREE.Points(pGeo, new THREE.PointsMaterial({
+          color: 0xFFFFFF, size: 0.78, map: makeSoftCircleParticleTexture('snow'),
+          alphaTest: 0.04, transparent: true, opacity: 0.90, depthWrite: false
+        }));
+        weatherVelY = -3.8;
+        defaultTrackGroup.add(weatherParticles);
+      } else if (activeBiomeId === 'CARNIVAL_PIER') {
+        const harborMat = new THREE.MeshStandardMaterial({ color: 0x0B1F4D, emissive: 0x0E2E6E, emissiveIntensity: 0.35, roughness: 0.25 });
+        const harbor = new THREE.Mesh(new THREE.PlaneGeometry(260, 360), harborMat);
+        harbor.rotation.x = -Math.PI / 2;
+        harbor.position.set(0, -16, TRACK_LEN * 0.5);
+        defaultTrackGroup.add(harbor);
+        addFerrisWheel(defaultTrackGroup, 24, 24, 62);
+        addFerrisWheel(defaultTrackGroup, -24, 12, 144);
+        for (let z = 12; z <= TRACK_LEN + 8; z += 16) {
+          const side = ((z / 16) | 0) % 2 === 0 ? 1 : -1;
+          const pt = defaultSplineWorld(z, side * (hw + 2.5), -0.5);
+          addFestivalPost(defaultTrackGroup, pt.x, pt.y, pt.z);
+        }
+      } else if (activeBiomeId === 'VOLCANO_GAUNTLET') {
+        const lavaMat = new THREE.MeshStandardMaterial({ color: 0xEA580C, emissive: 0xDC2626, emissiveIntensity: 0.85, roughness: 0.35 });
+        const lavaFloor = new THREE.Mesh(new THREE.PlaneGeometry(260, 360), lavaMat);
+        lavaFloor.rotation.x = -Math.PI / 2; lavaFloor.position.set(0, -16, TRACK_LEN * 0.5);
+        defaultTrackGroup.add(lavaFloor);
+        const basaltMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
+        for (let z = 10; z <= TRACK_LEN + 8; z += 14) {
+          const side = ((z / 14) | 0) % 2 === 0 ? 1 : -1;
+          const pt = defaultSplineWorld(z, side * (hw + 3.4), -2.0);
+          const col = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.7, 9 + (z % 5), 6), basaltMat);
+          col.position.set(pt.x, pt.y + 3, pt.z);
+          defaultTrackGroup.add(col);
+        }
+        const pCount = 340, pArr = new Float32Array(pCount * 3);
+        for (let i = 0; i < pCount; i++) {
+          const sz = rngB() * (TRACK_LEN + 20), f = defaultSplineFrame(sz);
+          pArr[i * 3] = f.cx + (rngB() - 0.5) * 38; pArr[i * 3 + 1] = f.cy - 10 + rngB() * 26; pArr[i * 3 + 2] = sz;
+        }
+        const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(pArr, 3));
+        weatherParticles = new THREE.Points(pGeo, new THREE.PointsMaterial({
+          color: 0xFDBA74, size: 0.72, map: makeSoftCircleParticleTexture('ember'),
+          alphaTest: 0.04, transparent: true, opacity: 0.9, depthWrite: false
+        }));
+        weatherVelY = 4.0; defaultTrackGroup.add(weatherParticles);
+      } else if (activeBiomeId === 'HONEYCOMB_HIVE') {
+        const hexMat = new THREE.MeshStandardMaterial({ color: 0xF59E0B, emissive: 0xD97706, emissiveIntensity: 0.25, roughness: 0.28 });
+        for (let z = 9; z <= TRACK_LEN + 8; z += 14) {
+          const side = ((z / 14) | 0) % 2 === 0 ? 1 : -1;
+          const pt = defaultSplineWorld(z, side * (hw + 3.0), -1.0);
+          const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.5, 4.5 + (z % 4), 6), hexMat);
+          tower.position.set(pt.x, pt.y + 1.5, pt.z);
+          defaultTrackGroup.add(tower);
+        }
+      } else if (activeBiomeId === 'CHRISTMAS_WORKSHOP') {
+        for (let z = 10; z <= TRACK_LEN + 8; z += 14) {
+          const side = ((z / 14) | 0) % 2 === 0 ? 1 : -1;
+          const pt = defaultSplineWorld(z, side * (hw + 3.0), -0.8);
+          addFrostedPine(defaultTrackGroup, pt.x, pt.y - 0.5, pt.z, 1.1);
+        }
+        [36, 102, 156].forEach(zArch => addIceArchTunnel(defaultTrackGroup, defaultSplineWorld(zArch, 0, 0)));
+        const pCount = 340, pArr = new Float32Array(pCount * 3);
+        for (let i = 0; i < pCount; i++) {
+          const sz = rngB() * (TRACK_LEN + 20), f = defaultSplineFrame(sz);
+          pArr[i * 3] = f.cx + (rngB() - 0.5) * 38; pArr[i * 3 + 1] = f.cy - 6 + rngB() * 24; pArr[i * 3 + 2] = sz;
+        }
+        const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(pArr, 3));
+        weatherParticles = new THREE.Points(pGeo, new THREE.PointsMaterial({
+          color: 0xFFFFFF, size: 0.72, map: makeSoftCircleParticleTexture('snow'),
+          alphaTest: 0.04, transparent: true, opacity: 0.88, depthWrite: false
+        }));
+        weatherVelY = -3.4; defaultTrackGroup.add(weatherParticles);
+      } else if (activeBiomeId === 'FOREST_CANOPY' || activeBiomeId === 'WATERFALL_CANYON') {
+        const floorMat = new THREE.MeshStandardMaterial({
+          color: activeBiomeId === 'WATERFALL_CANYON' ? 0x0284C7 : 0x166534,
+          emissive: activeBiomeId === 'WATERFALL_CANYON' ? 0x0EA5E9 : 0x14532D,
+          emissiveIntensity: 0.25, roughness: 0.45
+        });
+        const fl = new THREE.Mesh(new THREE.PlaneGeometry(260, 360), floorMat);
+        fl.rotation.x = -Math.PI / 2; fl.position.set(0, -16, TRACK_LEN * 0.5);
+        defaultTrackGroup.add(fl);
+        for (let z = 10; z <= TRACK_LEN + 8; z += 14) {
+          const side = ((z / 14) | 0) % 2 === 0 ? 1 : -1;
+          const pt = defaultSplineWorld(z, side * (hw + 3.0), -0.8);
+          addFrostedPine(defaultTrackGroup, pt.x, pt.y - 0.5, pt.z, 1.05);
+        }
+      } else {
+        const cloudMat = new THREE.MeshStandardMaterial({ color: 0xFFF3E6, emissive: 0xF7C69E, emissiveIntensity: 0.32, roughness: 0.95 });
+        for (let i = 0; i < 42; i++) {
+          const cz = -4 + i * 5.2;
+          const f = defaultSplineFrame(cz);
+          const side = (i % 2 === 0 ? 1 : -1) * (9 + rngB() * 18);
+          const puff = new THREE.Group();
+          const rad = 3.2 + rngB() * 3.8;
+          for (let b = 0; b < 3; b++) {
+            const sph = new THREE.Mesh(new THREE.SphereGeometry(rad * (1 - b * 0.18), 10, 8), cloudMat);
+            sph.position.set((b - 1) * rad * 0.72, (b % 2) * 0.8, (rngB() - 0.5) * 2.0);
+            sph.scale.set(1.3, 0.52, 1.0);
+            puff.add(sph);
+          }
+          puff.position.set(f.cx + side, f.cy - 9.5 - rngB() * 6.0, cz);
+          defaultTrackGroup.add(puff);
+        }
+        for (let z = 10; z <= TRACK_LEN + 8; z += 16) {
+          const side = ((z / 16) | 0) % 2 === 0 ? 1 : -1;
+          const pt = defaultSplineWorld(z, side * (hw + 2.5), -0.5);
+          const kind = ((z / 16) | 0) % 3;
+          if (kind === 0) addFestivalPost(defaultTrackGroup, pt.x, pt.y, pt.z);
+          else if (kind === 1) addStoneLantern(defaultTrackGroup, pt.x, pt.y, pt.z);
+          else addToriiGate(defaultTrackGroup, pt.x, pt.y - 0.4, pt.z, Math.atan2(pt.f.tx, pt.f.tz) + Math.PI * 0.5, 0.85);
+        }
+      }
+
+      // Checkered Finish Line & Spline-Aligned Grand Championship Arch at z = TRACK_LEN - 6 (190m)
+      const finishZ = TRACK_LEN - 6.0;
+      const fin = defaultSplineWorld(finishZ, 0, 0);
+      buildGrandArch3D(fin.x, fin.y, fin.z, theme.arch || 0xD93829, goldMat, true, defaultTrackGroup, Math.atan2(fin.f.tx, fin.f.tz), fin.f.bank);
+    }
+
+    const coursePillBtn = document.getElementById('hudCoursePill');
+    if (coursePillBtn) {
+      coursePillBtn.addEventListener('click', () => {
+        if (activeCourseLayout) return;
+        showcaseBiomeIndex = (showcaseBiomeIndex + 1) % SHOWCASE_BIOMES.length;
+        buildMultiBiomeCoaster3D(SHOWCASE_BIOMES[showcaseBiomeIndex]);
+        rebuildCourse3DMeshes();
+      });
     }
 
     function initWebGL3D() {
@@ -570,144 +1840,37 @@
         renderer3d.shadowMap.enabled = true;
         renderer3d.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer3d.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer3d.toneMappingExposure = 1.12;
+        renderer3d.toneMappingExposure = 1.10;
 
         scene3d = new THREE.Scene();
-        scene3d.fog = new THREE.FogExp2(0x4EA8EE, 0.0085);
+        scene3d.fog = new THREE.FogExp2(0xF7D3B2, 0.0034);
 
-        camera3d = new THREE.PerspectiveCamera(56, 9 / 16, 0.5, 220);
+        camera3d = new THREE.PerspectiveCamera(58, 9 / 16, 0.8, 340);
 
-        const hemi = new THREE.HemisphereLight(0xFFF9EA, 0x38BDF8, 1.05);
-        scene3d.add(hemi);
+        hemiLight3d = new THREE.HemisphereLight(0xE0F2FE, 0x0369A1, 1.20);
+        scene3d.add(hemiLight3d);
 
-        const sun = new THREE.DirectionalLight(0xFFF6DC, 1.65);
-        sun.position.set(-18, 34, 28);
-        sun.castShadow = true;
-        sun.shadow.mapSize.width = 2048;
-        sun.shadow.mapSize.height = 2048;
-        sun.shadow.camera.near = 4;
-        sun.shadow.camera.far = 130;
-        sun.shadow.camera.left = -22;
-        sun.shadow.camera.right = 22;
-        sun.shadow.camera.top = 56;
-        sun.shadow.camera.bottom = -56;
-        sun.shadow.bias = -0.0008;
-        scene3d.add(sun);
+        sunLight3d = new THREE.DirectionalLight(0xFFF9E6, 1.55);
+        sunLight3d.position.set(-18, 48, 30);
+        sunLight3d.castShadow = true;
+        sunLight3d.shadow.mapSize.width = 1024;
+        sunLight3d.shadow.mapSize.height = 1024;
+        scene3d.add(sunLight3d);
 
-        const rimLight = new THREE.DirectionalLight(0x38BDF8, 0.72);
-        rimLight.position.set(20, 14, -20);
+        const rimLight = new THREE.DirectionalLight(0x60A5FA, 0.55);
+        rimLight.position.set(20, 18, -20);
         scene3d.add(rimLight);
 
+        defaultTrackGroup = new THREE.Group();
+        customLayoutGroup = new THREE.Group();
         courseGroup = new THREE.Group();
         marbleGroup = new THREE.Group();
+        scene3d.add(defaultTrackGroup);
+        scene3d.add(customLayoutGroup);
         scene3d.add(courseGroup);
         scene3d.add(marbleGroup);
 
-        // Static Sky-Bridge Viaduct Deck & Grand Archways
-        const plankMat = new THREE.MeshStandardMaterial({
-          map: makeWoodPlankTexture(),
-          roughness: 0.34,
-          metalness: 0.06
-        });
-        const deckGeo = new THREE.BoxGeometry(TRACK_HALF_W * 2.04, 1.4, TRACK_LEN + 10);
-        const deckMesh = new THREE.Mesh(deckGeo, plankMat);
-        deckMesh.position.set(0, -0.7, TRACK_LEN * 0.5 - 1);
-        deckMesh.receiveShadow = true;
-        scene3d.add(deckMesh);
-
-        // Sculpted Brushed-Gold Guardrails
-        const brassMat = new THREE.MeshStandardMaterial({
-          color: 0xFFD54F,
-          roughness: 0.22,
-          metalness: 0.78
-        });
-        const railGeo = new THREE.CylinderGeometry(0.32, 0.36, TRACK_LEN + 10, 16);
-        railGeo.rotateX(Math.PI / 2);
-        [-TRACK_HALF_W - 0.28, TRACK_HALF_W + 0.28].forEach(rx => {
-          const rMesh = new THREE.Mesh(railGeo, brassMat);
-          rMesh.position.set(rx, 0.42, TRACK_LEN * 0.5 - 1);
-          rMesh.castShadow = true;
-          rMesh.receiveShadow = true;
-          scene3d.add(rMesh);
-        });
-
-        // Finish Checker Ribbon & Grand Championship Archway at z = TRACK_LEN - 4
-        const finishZ = TRACK_LEN - 4;
-        const checkerMesh = new THREE.Mesh(
-          new THREE.PlaneGeometry(TRACK_HALF_W * 2.0, 2.2),
-          new THREE.MeshStandardMaterial({ map: makeCheckerTexture(), roughness: 0.4 })
-        );
-        checkerMesh.rotation.x = -Math.PI / 2;
-        checkerMesh.position.set(0, 0.03, finishZ);
-        checkerMesh.receiveShadow = true;
-        scene3d.add(checkerMesh);
-
-        buildGrandArch3D(0, 1.5, 0xDC2626, brassMat, false);
-        buildGrandArch3D(0, finishZ, 0x7C3AED, brassMat, true);
-
-        // Flanking 3D Pine Trees & Warm Woodland Lantern Posts along Sky-Chasm!
-        const pineMat = new THREE.MeshStandardMaterial({ color: 0x16A34A, roughness: 0.45 });
-        const lanternPostMat = new THREE.MeshStandardMaterial({ color: 0x5C3A21, roughness: 0.65 });
-        const lanternGlowMat = new THREE.MeshStandardMaterial({
-          color: 0xFFD84D,
-          emissive: 0xF59E0B,
-          emissiveIntensity: 0.85,
-          roughness: 0.2
-        });
-        for (let z = 6; z <= TRACK_LEN - 4; z += 11) {
-          [-TRACK_HALF_W - 3.2, TRACK_HALF_W + 3.2].forEach((tx, sideIdx) => {
-            if (((z / 11) | 0) % 2 === sideIdx) {
-              const tree = new THREE.Group();
-              for (let t = 0; t < 3; t++) {
-                const cone = new THREE.Mesh(new THREE.ConeGeometry(1.45 - t * 0.32, 2.2, 12), pineMat);
-                cone.position.y = 0.6 + t * 1.25;
-                cone.castShadow = true;
-                tree.add(cone);
-              }
-              tree.position.set(tx, -1.6, z);
-              scene3d.add(tree);
-            } else {
-              const lanternGrp = new THREE.Group();
-              const post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 3.2, 10), lanternPostMat);
-              post.position.y = 0.2;
-              const orb = new THREE.Mesh(new THREE.SphereGeometry(0.46, 14, 12), lanternGlowMat);
-              orb.position.y = 2.05;
-              const cap = new THREE.Mesh(new THREE.ConeGeometry(0.68, 0.45, 10), brassMat);
-              cap.position.y = 2.52;
-              lanternGrp.add(post, orb, cap);
-              lanternGrp.position.set(tx, -1.2, z);
-              scene3d.add(lanternGrp);
-            }
-          });
-        }
-
-        // Overhead Swinging 3D Woodland Barrel-Log Pendulum Gantry at mid-course!
-        const midZ = TRACK_LEN * 0.52;
-        [-TRACK_HALF_W - 0.3, TRACK_HALF_W + 0.3].forEach(px => {
-          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 6.2, 12), lanternPostMat);
-          post.position.set(px, 3.1, midZ);
-          post.castShadow = true;
-          scene3d.add(post);
-        });
-        const crossbar = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, TRACK_HALF_W * 2.15, 12), brassMat);
-        crossbar.rotation.z = Math.PI / 2;
-        crossbar.position.set(0, 6.1, midZ);
-        scene3d.add(crossbar);
-
-        pendulumPivot = new THREE.Group();
-        pendulumPivot.position.set(0, 6.1, midZ);
-        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 3.6, 10), brassMat);
-        shaft.position.y = -1.8;
-        const blade = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.55, 0.55, 2.6, 14),
-          lanternPostMat
-        );
-        blade.rotation.z = Math.PI / 2;
-        blade.position.y = -3.5;
-        blade.rotation.z = Math.PI * 1.08;
-        pendulumPivot.add(shaft);
-        pendulumPivot.add(blade);
-        scene3d.add(pendulumPivot);
+        buildMultiBiomeCoaster3D(activeBiomeId);
 
         resizeCanvases();
         window.addEventListener('resize', resizeCanvases);
@@ -717,26 +1880,232 @@
       }
     }
 
-    function buildGrandArch3D(cx, cz, mainHex, brassMat, withCrown) {
+    function buildGrandArch3D(cx, cy, cz, mainHex, brassMat, withCrown, parentGrp, yawRad, bankRad) {
+      const target = parentGrp || scene3d;
+      const archGrp = new THREE.Group();
       const archMat = new THREE.MeshStandardMaterial({ color: mainHex, roughness: 0.32, metalness: 0.18 });
-      const span = TRACK_HALF_W * 1.92;
+      const span = TRACK_HALF_W * 1.96;
+      const colH = 8.6;
+      const checkerMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(TRACK_HALF_W * 2.0, 2.4),
+        new THREE.MeshStandardMaterial({
+          map: makeCheckerTexture(), roughness: 0.4,
+          polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
+        })
+      );
+      checkerMesh.rotation.x = -Math.PI / 2;
+      checkerMesh.position.set(0, 0.10, 0);
+      archGrp.add(checkerMesh);
       [-span * 0.5, span * 0.5].forEach(px => {
-        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.56, 5.4, 16), archMat);
-        col.position.set(cx + px, 2.7, cz);
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.52, colH, 16), archMat);
+        col.position.set(px, colH * 0.5, 0);
         col.castShadow = true;
-        scene3d.add(col);
+        archGrp.add(col);
       });
-      const beam = new THREE.Mesh(new THREE.BoxGeometry(span + 2.4, 0.72, 0.9), archMat);
-      beam.position.set(cx, 5.2, cz);
-      beam.castShadow = true;
-      scene3d.add(beam);
-      const topBeam = new THREE.Mesh(new THREE.BoxGeometry(span + 3.4, 0.52, 1.15), brassMat);
-      topBeam.position.set(cx, 5.82, cz);
-      scene3d.add(topBeam);
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(span + 2.4, 0.72, 0.85), archMat);
+      beam.position.set(0, colH, 0);
+      archGrp.add(beam);
+      const topBeam = new THREE.Mesh(new THREE.BoxGeometry(span + 3.2, 0.46, 1.05), brassMat);
+      topBeam.position.set(0, colH + 0.58, 0);
+      archGrp.add(topBeam);
       if (withCrown) {
-        crownCrest = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0), brassMat);
-        crownCrest.position.set(cx, 6.9, cz);
-        scene3d.add(crownCrest);
+        crownCrest = new THREE.Mesh(new THREE.OctahedronGeometry(0.92, 0), brassMat);
+        crownCrest.position.set(0, colH + 1.65, 0);
+        archGrp.add(crownCrest);
+      }
+      archGrp.position.set(cx, cy, cz);
+      archGrp.rotation.order = 'YXZ';
+      archGrp.rotation.y = yawRad || 0;
+      archGrp.rotation.z = bankRad || 0;
+      target.add(archGrp);
+    }
+
+    function sampleCourseLayoutAt(layout, progress, lateral) {
+      if (!layout) return null;
+      if (layout.kind === 'spline' && Array.isArray(layout.pts) && layout.pts.length >= 2) {
+        const pts = layout.pts;
+        const p = Math.max(0, Math.min(1, progress));
+        const scaled = p * (pts.length - 1);
+        const idx = Math.min(pts.length - 2, Math.floor(scaled));
+        const frac = scaled - idx;
+        const a = pts[idx], b = pts[idx + 1];
+        const cx = a[0] + (b[0] - a[0]) * frac;
+        const cz = a[1] + (b[1] - a[1]) * frac;
+        const cy = a[2] + (b[2] - a[2]) * frac;
+        const hw = (a[3] || 7.0) + ((b[3] || 7.0) - (a[3] || 7.0)) * frac;
+        const bank = (a[4] || 0) + ((b[4] || 0) - (a[4] || 0)) * frac;
+        const tx = b[0] - a[0];
+        const tz = b[1] - a[1];
+        const tLen = Math.hypot(tx, tz) || 1;
+        const rx = -tz / tLen;
+        const rz = tx / tLen;
+        const latOff = lateral * Math.max(1.5, hw - 0.65);
+        return {
+          x: cx + rx * latOff,
+          y: cy + 0.64 + Math.sin(bank) * latOff,
+          z: cz + rz * latOff,
+          tx: tx / tLen,
+          tz: tz / tLen
+        };
+      }
+      if (layout.kind === 'sumo') {
+        const rad = Math.max(4, Number(layout.radius) || 12);
+        const sx = (progress * 2 - 1) * (rad * 0.92);
+        const sz = lateral * (rad * 0.92);
+        return { x: sx, y: 0.64, z: sz, tx: 0, tz: 1 };
+      }
+      if (layout.kind === 'tilt') {
+        const hw = Math.max(3, Number(layout.halfW) || 7.5);
+        const hh = Math.max(5, Number(layout.halfH) || 26);
+        return { x: lateral * (hw - 0.65), y: 0.64, z: progress * (hh * 2), tx: 0, tz: 1 };
+      }
+      return null;
+    }
+
+    function applyCourseLayout3D(layout) {
+      if (!layout || typeof layout !== 'object') {
+        activeCourseLayout = null;
+        activeCourseLayoutKey = '';
+        if (defaultTrackGroup) defaultTrackGroup.visible = true;
+        if (customLayoutGroup) disposeGroupResources(customLayoutGroup);
+        const curTheme = BIOME_DECK_COLORS[activeBiomeId] || BIOME_DECK_COLORS.OCEAN_REEF;
+        wrapEl.style.background = curTheme.sky;
+        if (scene3d && scene3d.fog) scene3d.fog.color.setHex(curTheme.fog);
+        const pill = document.getElementById('hudCoursePill');
+        if (pill) pill.textContent = `${curTheme.label} • ${curTheme.weather || '☀️ Clear Skies'} ▾`;
+        return;
+      }
+      const key = JSON.stringify([layout.courseId, layout.kind, layout.biome, (layout.pts || []).length, layout.sides || 0]);
+      if (key === activeCourseLayoutKey) {
+        activeCourseLayout = layout;
+        return;
+      }
+      activeCourseLayout = layout;
+      activeCourseLayoutKey = key;
+      if (!webglReady || !customLayoutGroup) return;
+      disposeGroupResources(customLayoutGroup);
+      const theme = BIOME_DECK_COLORS[String(layout.biome || 'SUNLIT_MAPLE')] || BIOME_DECK_COLORS.SUNLIT_MAPLE;
+      if (scene3d && scene3d.fog) scene3d.fog.color.setHex(theme.fog);
+      if (theme.sky) wrapEl.style.background = theme.sky;
+      document.getElementById('hudCoursePill').textContent = `🏁 ${theme.label} • ☀️ Clear Skies`;
+
+      if (layout.kind === 'spline' && Array.isArray(layout.pts) && layout.pts.length >= 2) {
+        if (defaultTrackGroup) defaultTrackGroup.visible = false;
+        const pts = layout.pts;
+        const positions = [];
+        const indices = [];
+        const leftRailPts = [];
+        const rightRailPts = [];
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          const prev = pts[Math.max(0, i - 1)];
+          const next = pts[Math.min(pts.length - 1, i + 1)];
+          const tx = next[0] - prev[0];
+          const tz = next[1] - prev[1];
+          const tLen = Math.hypot(tx, tz) || 1;
+          const rx = -tz / tLen;
+          const rz = tx / tLen;
+          const hw = p[3] || 7.0;
+          const bank = p[4] || 0;
+          const dy = Math.sin(bank) * hw;
+          const lx = p[0] - rx * hw, ly = p[2] - dy, lz = p[1] - rz * hw;
+          const rrx = p[0] + rx * hw, rry = p[2] + dy, rrz = p[1] + rz * hw;
+          positions.push(lx, ly, lz, rrx, rry, rrz);
+          leftRailPts.push(new THREE.Vector3(lx, ly + 0.42, lz));
+          rightRailPts.push(new THREE.Vector3(rrx, rry + 0.42, rrz));
+          if (i < pts.length - 1) {
+            const v0 = i * 2, v1 = v0 + 1, v2 = v0 + 2, v3 = v0 + 3;
+            indices.push(v0, v2, v1, v1, v2, v3);
+          }
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        const uvs = [];
+        for (let i = 0; i < pts.length; i++) uvs.push(0, i / 10, 1, i / 10);
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setIndex(indices);
+        geo.computeVertexNormals();
+        const deckMat = new THREE.MeshStandardMaterial({
+          map: makeBiomeDeckTexture(String(layout.biome || 'SUNLIT_MAPLE')),
+          roughness: 0.30,
+          metalness: 0.08,
+          side: THREE.DoubleSide
+        });
+        const deckMesh = new THREE.Mesh(geo, deckMat);
+        deckMesh.receiveShadow = true;
+        customLayoutGroup.add(deckMesh);
+
+        const railMat = new THREE.MeshStandardMaterial({ color: theme.rail, roughness: 0.22, metalness: 0.78 });
+        [leftRailPts, rightRailPts].forEach(rPts => {
+          if (rPts.length >= 2) {
+            const curve = new THREE.CatmullRomCurve3(rPts);
+            const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.min(120, rPts.length * 2), 0.28, 8, false), railMat);
+            tube.castShadow = true;
+            customLayoutGroup.add(tube);
+          }
+        });
+        if (Array.isArray(layout.hazards)) {
+          const hazMat = new THREE.MeshStandardMaterial({ color: 0xF43F5E, roughness: 0.25, metalness: 0.25 });
+          layout.hazards.slice(0, 48).forEach(h => {
+            const m = new THREE.Mesh(new THREE.CylinderGeometry(h[3] || 0.65, h[3] || 0.65, 1.0, 12), hazMat);
+            m.position.set(h[0] || 0, (h[2] || 0) + 0.5, h[1] || 0);
+            customLayoutGroup.add(m);
+          });
+        }
+      } else if (layout.kind === 'sumo') {
+        if (defaultTrackGroup) defaultTrackGroup.visible = false;
+        const sides = Math.max(8, Math.min(24, Number(layout.sides) || 16));
+        const rad = Math.max(5, Number(layout.radius) || 12);
+        const arena = new THREE.Mesh(
+          new THREE.CylinderGeometry(rad, rad * 1.05, 1.5, sides),
+          new THREE.MeshStandardMaterial({ map: makeWoodPlankTexture(), roughness: 0.34, metalness: 0.08 })
+        );
+        arena.position.set(0, -0.75, 0);
+        arena.receiveShadow = true;
+        customLayoutGroup.add(arena);
+        const innerRing = new THREE.Mesh(
+          new THREE.RingGeometry(rad * 0.68, rad * 0.74, 36),
+          new THREE.MeshBasicMaterial({ color: 0xFFD84D, side: THREE.DoubleSide })
+        );
+        innerRing.rotation.x = -Math.PI / 2;
+        innerRing.position.y = 0.04;
+        customLayoutGroup.add(innerRing);
+        const rim = new THREE.Mesh(
+          new THREE.TorusGeometry(rad + 0.32, 0.36, 12, 36),
+          new THREE.MeshStandardMaterial({ color: 0xF97316, emissive: 0xEA580C, emissiveIntensity: 0.82 })
+        );
+        rim.rotation.x = Math.PI / 2;
+        rim.position.y = 0.24;
+        customLayoutGroup.add(rim);
+      } else if (layout.kind === 'tilt') {
+        if (defaultTrackGroup) defaultTrackGroup.visible = false;
+        const hw = Math.max(4, Number(layout.halfW) || 7.5);
+        const hh = Math.max(6, Number(layout.halfH) || 26);
+        const board = new THREE.Mesh(
+          new THREE.BoxGeometry(hw * 2, 1.2, hh * 2),
+          new THREE.MeshStandardMaterial({ map: makeWoodPlankTexture(), roughness: 0.34, metalness: 0.05 })
+        );
+        board.position.set(0, -0.6, hh);
+        board.receiveShadow = true;
+        customLayoutGroup.add(board);
+        const railMat = new THREE.MeshStandardMaterial({ color: 0xD97706, roughness: 0.28, metalness: 0.2 });
+        [-hw, hw].forEach(rx => {
+          const rBar = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.78, hh * 2 + 0.5), railMat);
+          rBar.position.set(rx, 0.25, hh);
+          customLayoutGroup.add(rBar);
+        });
+        const holeMat = new THREE.MeshStandardMaterial({ color: 0x070B16, roughness: 0.95 });
+        const holeRimMat = new THREE.MeshStandardMaterial({ color: 0x92400E, roughness: 0.45 });
+        (Array.isArray(layout.holes) ? layout.holes : []).slice(0, 40).forEach(h => {
+          const hr = h[2] || 0.72;
+          const rim = new THREE.Mesh(new THREE.TorusGeometry(hr + 0.04, 0.08, 8, 20), holeRimMat);
+          rim.rotation.x = Math.PI / 2; rim.position.set(h[0] || 0, 0.05, h[1] || 0);
+          const disc = new THREE.Mesh(new THREE.CylinderGeometry(hr, hr, 0.08, 18), holeMat);
+          disc.position.set(h[0] || 0, 0.04, h[1] || 0);
+          customLayoutGroup.add(rim, disc);
+        });
+      } else if (defaultTrackGroup) {
+        defaultTrackGroup.visible = true;
       }
     }
 
@@ -755,60 +2124,175 @@
 
     function rebuildCourse3DMeshes() {
       if (!webglReady || !courseGroup) return;
-      while (courseGroup.children.length) courseGroup.remove(courseGroup.children[0]);
+      disposeGroupResources(courseGroup);
       spinnerMeshes = [];
+      hammerMeshes = [];
+      whirlpoolMeshes = [];
+      boostPadMeshes = [];
       boosterMeshes = [];
 
-      const pegMat = new THREE.MeshStandardMaterial({ color: 0xF8FAFC, roughness: 0.25, metalness: 0.1 });
-      const bumperBaseMat = new THREE.MeshStandardMaterial({ color: 0xFFD54F, roughness: 0.22, metalness: 0.78 });
-      const bumperCapMat = new THREE.MeshStandardMaterial({ color: 0xF43F5E, roughness: 0.22, metalness: 0.12 });
+      const isOcean = activeBiomeId === 'OCEAN_REEF';
+      const isIce = activeBiomeId === 'GLACIER_SLIDE' || activeBiomeId === 'CHRISTMAS_WORKSHOP';
+      const pegColors = isOcean ? [0xFB7185, 0x38BDF8, 0xFACC15, 0xC084FC] : isIce ? [0xBAE6FD, 0x38BDF8, 0xE2E8F0, 0x818CF8] : [0xF5D08A, 0xFB923C, 0x38BDF8, 0xFACC15];
+      const pegMats = pegColors.map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.28, metalness: 0.16 }));
+      const bumperBaseMat = new THREE.MeshStandardMaterial({ color: 0xFFD54F, roughness: 0.22, metalness: 0.72 });
+      const bumperTex = makeStripedBumperTexture(isOcean ? '#0D9488' : isIce ? '#0284C7' : '#DC2626', '#FEF08A');
+      const bumperCapMat = new THREE.MeshStandardMaterial({ map: bumperTex, roughness: 0.22, metalness: 0.14 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xFFD54F, roughness: 0.18, metalness: 0.78 });
 
-      pegs.forEach(p => {
+      // 1. Unclipped 360-degree 3D Swirling Whirlpool Vortex Bowls
+      const wpTex = makeWhirlpoolTexture(activeBiomeId);
+      vortices.forEach(v => {
+        const wpPos = worldForTrackPos(v.x, 0.12, v.z);
+        const wpAhead = worldForTrackPos(v.x, 0.12, v.z + 2.0);
+        const wpPitch = Math.atan2(wpAhead.y - wpPos.y, Math.hypot(wpAhead.x - wpPos.x, wpAhead.z - wpPos.z));
+        const wpHolder = new THREE.Group();
+        wpHolder.position.set(wpPos.x, wpPos.y, wpPos.z);
+        wpHolder.rotation.order = 'YXZ';
+        wpHolder.rotation.y = wpPos.f ? Math.atan2(wpPos.f.tx, wpPos.f.tz) : 0;
+        wpHolder.rotation.x = -wpPitch;
+        wpHolder.rotation.z = wpPos.f ? wpPos.f.bank : 0;
+        const wpDisc = new THREE.Mesh(
+          new THREE.CircleGeometry(v.outerR, 48),
+          new THREE.MeshBasicMaterial({
+            map: wpTex, transparent: true, depthWrite: false,
+            polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
+          })
+        );
+        wpDisc.rotation.x = -Math.PI / 2;
+        wpHolder.add(wpDisc);
+        courseGroup.add(wpHolder);
+        whirlpoolMeshes.push({ v, mesh: wpDisc });
+        whirlpoolMesh = wpDisc;
+      });
+
+      // 2. Striped Pinball Dome Bumpers & Biome-Themed Plinko Cone Pins
+      pegs.forEach((p, idx) => {
+        const wp = worldForTrackPos(p.x, 0, p.z);
+        const bank = (wp.f && wp.f.bank) ? wp.f.bank : 0;
+        const yaw = wp.f ? Math.atan2(wp.f.tx, wp.f.tz) : 0;
         if (p.bumper) {
           const grp = new THREE.Group();
-          const base = new THREE.Mesh(new THREE.CylinderGeometry(p.r * 0.95, p.r * 1.05, 0.35, 18), bumperBaseMat);
-          base.position.y = 0.18;
-          const cap = new THREE.Mesh(new THREE.SphereGeometry(p.r, 20, 14), bumperCapMat);
-          cap.scale.set(1, 0.58, 1);
-          cap.position.y = 0.45;
-          cap.castShadow = true;
-          grp.add(base);
-          grp.add(cap);
-          grp.position.set(p.x, 0, p.z);
+          const base = new THREE.Mesh(new THREE.CylinderGeometry(p.r * 1.02, p.r * 1.12, 0.34, 20), bumperBaseMat);
+          base.position.y = 0.17;
+          const cap = new THREE.Mesh(new THREE.SphereGeometry(p.r, 20, 14), bumperCapMat.clone());
+          cap.scale.set(1, 0.62, 1);
+          cap.position.y = 0.44;
+          const dome = new THREE.Mesh(new THREE.SphereGeometry(p.r * 0.40, 14, 12), bumperBaseMat);
+          dome.position.y = 0.80;
+          grp.add(base, cap, dome);
+          grp.position.set(wp.x, wp.y, wp.z);
+          grp.rotation.order = 'YXZ';
+          grp.rotation.y = yaw;
+          grp.rotation.z = bank;
           courseGroup.add(grp);
           p.mesh = grp;
+          p.capMat = cap.material;
         } else {
-          const pm = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, 0.92, 16), pegMat);
-          pm.position.set(p.x, 0.46, p.z);
-          pm.castShadow = true;
+          const pm = new THREE.Mesh(new THREE.ConeGeometry(p.r * 1.08, 1.15, 14), pegMats[idx % pegMats.length]);
+          pm.position.set(wp.x, wp.y + 0.56, wp.z);
+          pm.rotation.z = bank;
           courseGroup.add(pm);
+          p.mesh = pm;
         }
       });
 
-      const spinMat = new THREE.MeshStandardMaterial({ color: 0x38BDF8, roughness: 0.24, metalness: 0.35 });
+      // 3. Spline-Aligned 4-Blade Spinners (coral-orange on Ocean Reef, cyan-ice on Glacier, matching Android!)
+      const bladeCol = isOcean ? 0xFB7185 : isIce ? 0x38BDF8 : 0x22D3EE;
+      const bladeEm = isOcean ? 0xE11D48 : 0x0891B2;
+      const bladeMat = new THREE.MeshStandardMaterial({ color: bladeCol, emissive: bladeEm, emissiveIntensity: 0.22, roughness: 0.18, metalness: 0.20 });
       spinners.forEach(sp => {
-        const blade = new THREE.Mesh(new THREE.BoxGeometry(sp.len * 2, 0.55, 0.34), spinMat);
-        blade.position.set(sp.x, 0.42, sp.z);
-        blade.castShadow = true;
-        courseGroup.add(blade);
-        spinnerMeshes.push({ sp, mesh: blade });
+        const wp = worldForTrackPos(sp.x, 0.48, sp.z);
+        const holder = new THREE.Group();
+        holder.position.set(wp.x, wp.y, wp.z);
+        holder.rotation.order = 'YXZ';
+        holder.rotation.y = wp.f ? Math.atan2(wp.f.tx, wp.f.tz) : 0;
+        holder.rotation.z = wp.f ? wp.f.bank : 0;
+        const rotor = new THREE.Group();
+        for (let b = 0; b < 4; b++) {
+          const armGrp = new THREE.Group();
+          armGrp.rotation.y = b * (Math.PI * 0.5);
+          const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, sp.len * 0.94, 12), bladeMat);
+          cyl.rotation.z = Math.PI / 2;
+          cyl.position.x = sp.len * 0.47;
+          const tip = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), bladeMat);
+          tip.position.x = sp.len * 0.94;
+          armGrp.add(cyl, tip);
+          rotor.add(armGrp);
+        }
+        const hub = new THREE.Mesh(new THREE.SphereGeometry(0.46, 16, 12), goldMat);
+        hub.position.y = 0.16;
+        rotor.add(hub);
+        holder.add(rotor);
+        courseGroup.add(holder);
+        spinnerMeshes.push({ sp, mesh: rotor });
       });
 
-      const ringMat = new THREE.MeshStandardMaterial({
-        color: 0x00E5FF,
-        emissive: 0x00B8D4,
-        emissiveIntensity: 0.85,
-        roughness: 0.15
+      // 4. Overhead Swinging Pendulum Mallets / Yeetus Hammers (matching Android wooden mallet)
+      const frameMat = new THREE.MeshStandardMaterial({ color: 0xFACC15, roughness: 0.26, metalness: 0.28 });
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x5C2D12, roughness: 0.52, metalness: 0.08 });
+      hammers.forEach(h => {
+        const wp = worldForTrackPos(0, 0, h.z);
+        const frame = new THREE.Group();
+        frame.position.set(wp.x, wp.y, wp.z);
+        frame.rotation.order = 'YXZ';
+        frame.rotation.y = wp.f ? Math.atan2(wp.f.tx, wp.f.tz) : 0;
+        frame.rotation.z = wp.f ? wp.f.bank : 0;
+        const hw = TRACK_HALF_W;
+        [-hw + 0.15, hw - 0.15].forEach(px => {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 5.5, 10), frameMat);
+          post.position.set(px, 2.75, 0);
+          frame.add(post);
+        });
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, hw * 2, 10), frameMat);
+        bar.rotation.z = Math.PI / 2;
+        bar.position.set(0, 5.4, 0);
+        frame.add(bar);
+        const pivot = new THREE.Group();
+        pivot.position.set(0, 5.4, 0);
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 4.4, 8), frameMat);
+        shaft.position.set(0, -2.2, 0);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.10, 1.15), woodMat);
+        head.position.set(0, -4.45, 0);
+        const capL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.14, 1.18), goldMat);
+        capL.position.set(-0.88, -4.45, 0);
+        const capR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.14, 1.18), goldMat);
+        capR.position.set(0.88, -4.45, 0);
+        pivot.add(shaft, head, capL, capR);
+        frame.add(pivot);
+        courseGroup.add(frame);
+        hammerMeshes.push({ h, pivot });
       });
-      boostRings.forEach(br => {
-        const torus = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.14, 12, 28), ringMat);
-        torus.position.set(br.x, 1.35, br.z);
-        courseGroup.add(torus);
-        boosterMeshes.push(torus);
+
+      // 5. Flush Double-Chevron Deck Boost Pads (matching Android Ocean Reef inlaid boost discs)
+      const bpTex = makeBoostPadTexture();
+      boostPads.forEach(bp => {
+        const wp = worldForTrackPos(bp.x, 0.14, bp.z);
+        const wp2 = worldForTrackPos(bp.x, 0.14, bp.z + 1.5);
+        const pitch = Math.atan2(wp2.y - wp.y, Math.hypot(wp2.x - wp.x, wp2.z - wp.z));
+        const holder = new THREE.Group();
+        holder.position.set(wp.x, wp.y, wp.z);
+        holder.rotation.order = 'YXZ';
+        holder.rotation.y = wp.f ? Math.atan2(wp.f.tx, wp.f.tz) : 0;
+        holder.rotation.x = -pitch;
+        holder.rotation.z = wp.f ? wp.f.bank : 0;
+        const disc = new THREE.Mesh(
+          new THREE.CircleGeometry(bp.r, 32),
+          new THREE.MeshBasicMaterial({
+            map: bpTex, transparent: true, depthWrite: false,
+            polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3
+          })
+        );
+        disc.rotation.x = -Math.PI / 2;
+        holder.add(disc);
+        courseGroup.add(holder);
+        bp.mesh = holder;
+        boostPadMeshes.push({ bp, mesh: holder });
       });
     }
 
-    let sharedBallGeo = null;
+    let sharedShadowGeo = null;
+    let sharedRingGeo = null;
 
     function releaseRig(m) {
       if (!m.rig || !marbleGroup) return;
@@ -823,8 +2307,8 @@
       if (!webglReady || !marbleGroup || count <= 0) return null;
       crowdMatrix = crowdMatrix || new THREE.Matrix4();
       crowdHidden = crowdHidden || new THREE.Matrix4().makeScale(0, 0, 0);
-      const geo = new THREE.SphereGeometry(0.56, 10, 8);
-      const mat = new THREE.MeshStandardMaterial({ roughness: 0.3, metalness: 0.1 });
+      const geo = new THREE.SphereGeometry(MARBLE_R, 10, 8);
+      const mat = new THREE.MeshStandardMaterial({ roughness: 0.25, metalness: 0.12 });
       const mesh = new THREE.InstancedMesh(geo, mat, count);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       const col = new THREE.Color();
@@ -848,7 +2332,6 @@
         if (m.rig && r < RIG_KEEP_RANK) { rigged++; continue; }
         if (m.rig) releaseRig(m);
       }
-      // At most a few new rigs per frame, so a reshuffle near the cut never costs a frame hitch.
       let built = 0;
       for (let r = 0; r < sorted.length && rigged < FULL_RIG_LIMIT && built < 4; r++) {
         const m = sorted[r];
@@ -867,7 +2350,8 @@
         if (m.rig) {
           crowdMesh.setMatrixAt(i, crowdHidden);
         } else {
-          crowdMatrix.makeTranslation(m.x, m.y - 0.06, m.z);
+          const wp = worldForTrackPos(m.x, m.y - 0.04, m.z);
+          crowdMatrix.makeTranslation(wp.x, wp.y, wp.z);
           crowdMesh.setMatrixAt(i, crowdMatrix);
         }
       }
@@ -878,58 +2362,38 @@
       if (!webglReady || !marbleGroup) return null;
       const root = new THREE.Group();
 
-      // Solid, heavy 3D Spherical Designer-Vinyl Ball-Critter (standardized unit sphere for universal snap-on drip!)
+      // Real 3D Camera-Space Billboarded Collectible Vinyl Critter + Snap-On Wearables (Android-proportioned scale)
       const hexCol = new THREE.Color(m.color || '#38BDF8');
-      const vinylTex = getVinylBallTexture(m.species, m.color, m.finishKind);
-      const isMetal = (m.finishKind === 'gold' || m.finishKind === 'chrome');
-      const isNeon = (m.finishKind === 'neon');
-      const ballGeo = sharedBallGeo || (sharedBallGeo = new THREE.SphereGeometry(0.64, 28, 22));
-      const ballMat = new THREE.MeshPhysicalMaterial({
-        map: vinylTex,
-        roughness: isMetal ? 0.14 : 0.16,
-        metalness: isMetal ? 0.78 : 0.08,
-        emissive: isNeon ? 0x06B6D4 : 0x000000,
-        emissiveIntensity: isNeon ? 0.28 : 0.0,
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.06
+      const critTex = getCritterBillboardTexture(m.species, m.topper, m.shades, m.wings, m.finishKind, m.color);
+      const spriteMat = new THREE.SpriteMaterial({
+        map: critTex,
+        transparent: true,
+        depthWrite: false
       });
-      const shellMesh = new THREE.Mesh(ballGeo, ballMat);
-      shellMesh.castShadow = true;
-      shellMesh.receiveShadow = true;
-      root.add(shellMesh);
+      const sprite = new THREE.Sprite(spriteMat);
+      sprite.scale.set(1.28, 1.28, 1.0);
+      sprite.position.y = 0.16;
+      root.add(sprite);
 
-      // Universal Flush Snap-On Cosmetics anchored directly to the 0.64r spherical silhouette!
-      if (m.topper === 'crown' || m.topper === 'crystal') {
-        const crownMat = new THREE.MeshStandardMaterial({
-          color: m.topper === 'crystal' ? 0x38BDF8 : 0xFFD54F,
-          metalness: 0.86,
-          roughness: 0.16
-        });
-        const crownRing = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.30, 0.24, 6), crownMat);
-        crownRing.position.y = 0.66;
-        crownRing.castShadow = true;
-        root.add(crownRing);
-      } else if (m.topper === 'santa') {
-        const cone = new THREE.Mesh(
-          new THREE.ConeGeometry(0.34, 0.52, 16),
-          new THREE.MeshStandardMaterial({ color: 0xEF4444, roughness: 0.32 })
+      // Soft contact shadow disc resting cleanly on the coaster deck
+      const sGeo = sharedShadowGeo || (sharedShadowGeo = new THREE.CircleGeometry(0.44, 16));
+      const shadow = new THREE.Mesh(
+        sGeo,
+        new THREE.MeshBasicMaterial({ color: 0x1A1008, transparent: true, opacity: 0.34, depthWrite: false })
+      );
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.y = -0.40;
+      root.add(shadow);
+
+      if (m.isSub) {
+        const rGeo = sharedRingGeo || (sharedRingGeo = new THREE.RingGeometry(0.43, 0.55, 22));
+        const ring = new THREE.Mesh(
+          rGeo,
+          new THREE.MeshBasicMaterial({ color: 0xFFD84D, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
         );
-        cone.position.y = 0.76;
-        cone.castShadow = true;
-        root.add(cone);
-      }
-      if (m.isSub || idx % 4 === 1) {
-        // Flush Alpine Trail Visor / Dark Shades snapped onto the sphere's eye band!
-        const visorMat = new THREE.MeshStandardMaterial({
-          color: isNeon ? 0x00E5FF : 0x0F172A,
-          emissive: isNeon ? 0x00B8D4 : 0x000000,
-          emissiveIntensity: isNeon ? 0.65 : 0.0,
-          metalness: 0.65,
-          roughness: 0.12
-        });
-        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.18, 0.24), visorMat);
-        visor.position.set(0, 0.10, -0.54);
-        root.add(visor);
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = -0.37;
+        root.add(ring);
       }
 
       // 3D Ribbon Wake Line
@@ -937,12 +2401,12 @@
       const lineGeo = new THREE.BufferGeometry();
       const linePositions = new Float32Array(14 * 3);
       lineGeo.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
-      const lineMat = new THREE.LineBasicMaterial({ color: trailCol, transparent: true, opacity: 0.78 });
+      const lineMat = new THREE.LineBasicMaterial({ color: trailCol, transparent: true, opacity: 0.72 });
       const trailLine = new THREE.Line(lineGeo, lineMat);
       marbleGroup.add(trailLine);
 
       marbleGroup.add(root);
-      return { root, shellMesh, trailLine, linePositions };
+      return { root, sprite, trailLine, linePositions };
     }
 
     function clearMarbleMeshes() {
@@ -960,32 +2424,76 @@
       const rng = seededRng(seed);
       pegs = [];
       spinners = [];
+      hammers = [];
+      vortices = [];
+      boostPads = [];
       boostRings = [];
-      if (decorOnly) {
-        // The phone's course is not this one, so draw no pegs or spinners for marbles to pass through.
-        boostRings.push({ x: 0.0, z: 18.0 }, { x: -2.8, z: 56.0 }, { x: 2.8, z: 56.0 });
-        rebuildCourse3DMeshes();
-        return;
-      }
-      for (let r = 0; r < 11; r++) {
-        const cols = (r % 2 === 0) ? 5 : 4;
-        const spacing = 2.65;
-        const startX = -((cols - 1) * spacing) / 2;
+
+      // 2 Unclipped 360-deg Swirling Whirlpool Vortex Bowls safely inside TRACK_HALF_W = 7.4
+      vortices.push(
+        { x: -1.5, z: 64.0, outerR: 4.2, innerR: 1.05, cw: true },
+        { x: 1.5, z: 136.0, outerR: 4.2, innerR: 1.05, cw: false }
+      );
+
+      // 6 Spline-Aligned 4-Blade Spinners (rad/sec)
+      spinners.push(
+        { x: 0.0, z: 34.0, len: 2.45, ang: 0.2, omega: 2.35 },
+        { x: 2.2, z: 52.0, len: 2.30, ang: 1.1, omega: -2.45 },
+        { x: -1.6, z: 98.0, len: 2.45, ang: 0.6, omega: 2.40 },
+        { x: 1.6, z: 122.0, len: 2.45, ang: 1.7, omega: -2.45 },
+        { x: 0.0, z: 148.0, len: 2.50, ang: 0.9, omega: 2.55 },
+        { x: -1.8, z: 168.0, len: 2.30, ang: 2.1, omega: -2.40 }
+      );
+
+      // 3 Overhead Swinging Wooden Pendulum Mallets
+      hammers.push(
+        { z: 44.0, freq: 2.15, phase: 0.3, sweep: 4.8, angle: 0, hx: 0, hVx: 0 },
+        { z: 108.0, freq: 2.35, phase: 1.8, sweep: 4.8, angle: 0, hx: 0, hVx: 0 },
+        { z: 152.0, freq: 2.25, phase: 3.2, sweep: 4.6, angle: 0, hx: 0, hVx: 0 }
+      );
+
+      // 5 Flush Double-Chevron Deck Boost Pads
+      boostPads.push(
+        { x: 0.0, z: 16.0, r: 1.45, pulse: 0 },
+        { x: -2.4, z: 50.0, r: 1.45, pulse: 0 },
+        { x: 2.2, z: 84.0, r: 1.45, pulse: 0 },
+        { x: -2.2, z: 118.0, r: 1.45, pulse: 0 },
+        { x: 1.8, z: 162.0, r: 1.45, pulse: 0 }
+      );
+
+      // 14 Striped Pinball Dome Bumpers in staggered gauntlets across 190m course
+      const bumperSpecs = [
+        [-2.8, 22], [2.8, 22], [0.0, 28],
+        [-3.4, 39], [3.4, 39],
+        [-3.6, 56],
+        [-3.0, 92], [3.0, 92],
+        [-2.8, 114], [2.8, 114],
+        [-3.4, 128], [3.4, 128],
+        [-2.6, 143], [2.6, 174]
+      ];
+      bumperSpecs.forEach(([bx, bz]) => {
+        pegs.push({
+          x: bx + (rng() - 0.5) * 0.35,
+          z: bz,
+          r: 0.78,
+          bumper: true,
+          pulse: 0
+        });
+      });
+
+      // 24 Themed Plinko Cone Pins (mid-course chicane & Pearl Plinko finale)
+      const plinkoZones = [74, 80, 86, 158, 164, 178];
+      plinkoZones.forEach((pz, rIdx) => {
+        const cols = 4;
+        const span = 10.2;
+        const shift = (rIdx % 2 === 0) ? -0.6 : 0.6;
         for (let c = 0; c < cols; c++) {
-          const isBumper = (r % 3 === 1 && (c === 1 || c === cols - 2));
-          pegs.push({
-            x: startX + c * spacing + (rng() - 0.5) * 0.45,
-            z: 10 + r * 6.6,
-            r: isBumper ? 0.72 : 0.34,
-            bumper: isBumper,
-            pulse: 0
-          });
+          const px = -span * 0.5 + (c / (cols - 1)) * span + shift + (rng() - 0.5) * 0.3;
+          if (Math.hypot(px - 2.2, pz - 84) < 2.3 || Math.hypot(px - 1.8, pz - 162) < 2.3) continue;
+          pegs.push({ x: px, z: pz, r: 0.34, bumper: false, pulse: 0 });
         }
-      }
-      spinners.push({ x: -2.4, z: 26.5, len: 2.1, ang: 0, spd: 0.065 });
-      spinners.push({ x: 2.4, z: 46.5, len: 2.1, ang: 1.1, spd: -0.072 });
-      spinners.push({ x: 0.0, z: 68.0, len: 2.35, ang: 0.5, spd: 0.078 });
-      boostRings.push({ x: 0.0, z: 18.0 }, { x: -2.8, z: 56.0 }, { x: 2.8, z: 56.0 });
+      });
+
       rebuildCourse3DMeshes();
     }
 
@@ -1004,32 +2512,52 @@
     }
 
     function startLocalSimulation(roster, seed) {
+      if (showcaseRestartTimer) { clearTimeout(showcaseRestartTimer); showcaseRestartTimer = null; }
       activeSeed = seed || Date.now();
       statePhase = 'RACING';
+      raceStartedAtMs = performance.now();
+      simTimeSec = 0;
+      simAccum = 0;
+      startGateOpenFrac = 0;
+      hazardHits = { bumpers: 0, pegs: 0, spinners: 0, hammers: 0, vortices: 0, boosts: 0 };
       winnerName = '';
+      lastLeaderName = '';
       claimedLive = false;
       claimedByStreamer = false;
       confetti = [];
       document.getElementById('podiumCard').style.display = 'none';
+      document.getElementById('hudCalloutPill').textContent = 'GO! GO! GO!';
       rootEl.classList.remove('idle-hidden');
       buildCourse(activeSeed);
       clearMarbleMeshes();
 
       const rng = seededRng(activeSeed ^ 0x9E3779B9);
-      marbles = roster.slice(0, 60).map((e, i) => {
+      if (document.getElementById('votePanel')) document.getElementById('votePanel').style.display = 'none';
+      Object.keys(standaloneBoostUsed).forEach(k => delete standaloneBoostUsed[k]);
+      marbles = roster.slice(0, FULL_RIG_LIMIT).map((e, i) => {
         const m = {
+          idx: i,
+          login: e.login || String(e.name || '').toLowerCase(),
           name: e.name || ('Racer' + (i + 1)),
           species: e.species || PET_KEYS[i % PET_KEYS.length],
           color: e.color || COLORS[i % COLORS.length],
           isSub: !!e.isSub || String(e.name || '').includes('[SUB]'),
           topper: resolveTopper(e),
+          shades: resolveShades(e, i),
+          wings: resolveWings(e, i),
           finishKind: resolveFinishKind(e, i),
-          x: -5.2 + ((i % 7) * 1.72) + (rng() - 0.5) * 0.35,
-          z: 2.2 + Math.floor(i / 7) * 1.35,
-          y: 0.64,
-          vx: (rng() - 0.5) * 0.09,
-          vz: 0.08 + rng() * 0.04,
+          x: -4.8 + ((i % 6) * 1.92) + (rng() - 0.5) * 0.32,
+          z: 2.4 + Math.floor(i / 6) * 1.15,
+          y: 0.44,
+          vx: (rng() - 0.5) * 1.2,
+          vz: 1.8 + rng() * 0.9,
           vy: 0,
+          baseSpeed: 9.15 + rng() * 0.85,
+          spinCd: 0,
+          hammerCd: 0,
+          boostCd: 0,
+          vortexExitCd: 0,
+          vortexTag: -1,
           trail: [],
           finishedRank: 0,
           rig: null
@@ -1037,25 +2565,26 @@
         m.rig = create3DMarbleRig(m, i);
         return m;
       });
+      camFocusZ = 6.5;
+      camFocusX = 0;
     }
 
-    const LIVE_START_Z = 2.2;
-    // Big viewer races: every racer is one instance of a single low-poly mesh (one draw call), and only the
-    // leading FULL_RIG_LIMIT racers wear the full 3D rig with cosmetics, nameplate and trail.
+    const LIVE_START_Z = 3.5;
     const MAX_LIVE_RACERS = 1000;
-    const FULL_RIG_LIMIT = 30;
-    const RIG_KEEP_RANK = 36; // hysteresis so racers near the cut don't swap rigs every frame
+    const FULL_RIG_LIMIT = 100;
+    const RIG_KEEP_RANK = 106;
     let crowdMesh = null;
     let crowdMatrix = null;
     let crowdHidden = null;
     let lastStepAtMs = 0;
-    const LIVE_FINISH_Z = TRACK_LEN - 4.0;
+    const LIVE_FINISH_Z = TRACK_LEN - 6.0;
     const LIVE_HALF_W = TRACK_HALF_W - 0.65;
 
     function startPhoneRace(roster, seed) {
       activeSeed = seed;
       statePhase = 'RACING';
       winnerName = '';
+      lastLeaderName = '';
       claimedLive = false;
       claimedByStreamer = false;
       confetti = [];
@@ -1070,15 +2599,16 @@
       const field = roster.slice(0, MAX_LIVE_RACERS);
       const perRow = field.length > 140 ? 9 : 7;
       marbles = field.map((e, i) => {
-        const x = -5.2 + ((i % perRow) * (10.4 / (perRow - 1)));
+        const x = -4.8 + ((i % perRow) * (9.6 / (perRow - 1)));
         const z = LIVE_START_Z + Math.floor(i / perRow) * 0.34;
         const m = {
-          // House bots fill small fields; mark them so they never pass for real viewers.
           name: (e.isBot ? '🤖 ' : '') + (e.name || ('Racer' + (i + 1))),
           species: e.species || PET_KEYS[i % PET_KEYS.length],
           color: e.color || COLORS[i % COLORS.length],
           isSub: !!e.isSub || String(e.name || '').includes('[SUB]'),
           topper: resolveTopper(e),
+          shades: resolveShades(e, i),
+          wings: resolveWings(e, i),
           finishKind: resolveFinishKind(e, i),
           x, z, y: 0.64,
           vx: 0, vz: 0, vy: 0,
@@ -1098,8 +2628,6 @@
       crowdMesh = marbles.length > FULL_RIG_LIMIT ? buildCrowdMesh(marbles.length) : null;
     }
 
-    // frame.p: "progress,lateral,rank,flags;..." in roster order (StreamRaceFeed.kt in the app).
-    // frame.l: "index,progress,lateral,rank,flags;..." for the leaders only, sent between full frames on big fields.
     function applyRaceFrame(frame) {
       if (!phoneDrivenRace || !frame) return;
       const full = typeof frame.p === 'string';
@@ -1133,15 +2661,18 @@
       const lat = Math.max(-100, Math.min(100, Number(parts[o + 1]) || 0)) / 100;
       const rank = Number(parts[o + 2]) || (i + 1);
       const flags = Number(parts[o + 3]) || 0;
-      // Each racer keeps its own clock: on big fields most racers update once a second, the leaders 4 times.
+      const hopHeight = parts.length > o + 4 ? (Number(parts[o + 4]) || 0) / 10 : 0;
       const dtSec = m.lastAt ? Math.max(0.05, (now - m.lastAt) / 1000) : 0.25;
       m.lastAt = now;
-      const nz = LIVE_START_Z + prog * (LIVE_FINISH_Z - LIVE_START_Z);
-      const nx = lat * LIVE_HALF_W;
+      const sampled = sampleCourseLayoutAt(activeCourseLayout, prog, lat);
+      const nz = sampled ? sampled.z : (LIVE_START_Z + prog * (LIVE_FINISH_Z - LIVE_START_Z));
+      const nx = sampled ? sampled.x : (lat * LIVE_HALF_W);
+      const ny = sampled ? (sampled.y + Math.max(0, hopHeight)) : (0.64 + Math.max(0, hopHeight));
       m.velZ = (nz - m.tz) / dtSec;
       m.velX = (nx - m.tx) / dtSec;
       m.tz = nz;
       m.tx = nx;
+      m.ty = ny;
       m.liveRank = rank;
       m.finished = (flags & 1) === 1;
       m.holed = (flags & 2) === 2;
@@ -1150,8 +2681,6 @@
 
     function stepPhoneDrivenMarbles() {
       const nowMs = performance.now();
-
-      // Same glide at 30, 60 or 144 fps: the 0.22 / 0.15 blends were tuned per 60 Hz frame.
       const frames60 = lastStepAtMs ? Math.min(4, (nowMs - lastStepAtMs) / (1000 / 60)) : 1;
       lastStepAtMs = nowMs;
       const kXZ = 1 - Math.pow(1 - 0.22, frames60);
@@ -1162,13 +2691,13 @@
           if (m.trail.length > 14) m.trail.pop();
         }
         const coast = (m.finished || !m.lastAt) ? 0 : Math.min(1.2, (nowMs - m.lastAt) / 1000);
-        const goalZ = Math.min(LIVE_FINISH_Z + 1.5, m.tz + m.velZ * coast);
-        const goalX = Math.max(-LIVE_HALF_W, Math.min(LIVE_HALF_W, m.tx + m.velX * coast));
+        const goalZ = activeCourseLayout ? (m.tz + m.velZ * coast) : Math.min(LIVE_FINISH_Z + 1.5, m.tz + m.velZ * coast);
+        const goalX = activeCourseLayout ? (m.tx + m.velX * coast) : Math.max(-LIVE_HALF_W, Math.min(LIVE_HALF_W, m.tx + m.velX * coast));
         const prevX = m.x;
         m.z += (goalZ - m.z) * kXZ;
         m.x += (goalX - m.x) * kXZ;
         m.vx = (m.x - prevX) / Math.max(1, frames60);
-        const goalY = m.holed ? -1.6 : 0.64;
+        const goalY = m.holed ? -1.6 : (typeof m.ty === 'number' ? m.ty : 0.64);
         m.y += (goalY - m.y) * kY;
       });
     }
@@ -1185,10 +2714,12 @@
           color: e.color || COLORS[idx % COLORS.length],
           isSub: !!e.isSub || String(e.name || '').includes('[SUB]'),
           topper: resolveTopper(e),
+          shades: resolveShades(e, idx),
+          wings: resolveWings(e, idx),
           finishKind: resolveFinishKind(e, idx),
-          x: -4.2 + col * 2.8,
-          z: 5.0 + row * 2.6,
-          y: 0.68,
+          x: -4.8 + col * 3.2,
+          z: 3.0 + row * 1.1,
+          y: 0.44,
           vx: 0,
           vz: 0,
           vy: 0,
@@ -1228,7 +2759,6 @@
       return m > 0 ? `${m}:${sec}` : `${sec}s`;
     }
 
-    // Track record and global season come from the server via the phone; this page never computes them.
     function renderRecordAndSeason(d) {
       const rec = document.getElementById('recordStrip');
       const r = d.trackRecord;
@@ -1313,93 +2843,357 @@
       }
     }
 
-    let lastLobbyCount = -1;
-
-    function stepAndRender() {
-      const nowSec = performance.now() * 0.001;
-      ctx.clearRect(0, 0, cv.width, cv.height);
-
-      if (statePhase === 'LOBBY') {
-        if (entrants.length !== lastLobbyCount) {
-          lastLobbyCount = entrants.length;
-          syncLobby3DPreview();
+    function updateInAppHud(sorted) {
+      const racePill = document.getElementById('hudRacePill');
+      const calloutPill = document.getElementById('hudCalloutPill');
+      const progRail = document.getElementById('hudProgressRail');
+      if (racePill) {
+        if (statePhase === 'LOBBY') {
+          racePill.textContent = `🏁 STARTING GATE • ${entrants.length} READY`;
+        } else if (statePhase === 'PODIUM') {
+          racePill.textContent = '👑 PODIUM FINISH';
+        } else {
+          const sec = raceStartedAtMs > 0 ? ((performance.now() - raceStartedAtMs) / 1000).toFixed(1) : '0.0';
+          racePill.textContent = `🏆 🏁 RACING ${sec}s`;
         }
-        camFocusZ += (7.0 - camFocusZ) * 0.08;
-        camFocusX += (0.0 - camFocusX) * 0.08;
-        marbles.forEach((m, i) => {
-          m.y = 0.68 + Math.sin(nowSec * 3.2 + i) * 0.14;
+      }
+      if (calloutPill) calloutPill.style.display = statePhase === 'RACING' ? '' : 'none';
+      if (progRail) progRail.style.display = statePhase === 'LOBBY' ? 'none' : '';
+      const rankCard = document.getElementById('hudRankCard');
+      if (rankCard && sorted.length > 0) {
+        const rows = sorted.slice(0, 3).map((m, idx) => {
+          const row = document.createElement('div');
+          row.className = 'hud-rank-row' + (idx === 0 ? ' lead' : '');
+          const num = document.createElement('span');
+          num.className = 'hud-rank-num';
+          num.textContent = String(idx + 1);
+          const av = document.createElement('img');
+          av.src = critterImgUrl(m.species);
+          av.alt = m.species;
+          const nm = document.createElement('span');
+          nm.className = 'hud-rank-name';
+          nm.textContent = formatRoleAndName(m.name, 11);
+          row.appendChild(num);
+          row.appendChild(av);
+          row.appendChild(nm);
+          return row;
         });
-      } else {
-        lastLobbyCount = -1;
-        const finishZ = TRACK_LEN - 4.0;
+        rankCard.replaceChildren(...rows);
+      }
+      const leader = sorted[0];
+      if (leader) {
+        const cleanLead = shownName(leader.name).replace(/^\[[^\]]+\]\s*/, '');
+        const shortLead = cleanLead.length > 10 ? cleanLead.slice(0, 9) + '…' : cleanLead;
+        if (lastLeaderName && cleanLead !== lastLeaderName && statePhase === 'RACING' && calloutPill) {
+          calloutPill.textContent = `${shortLead.toUpperCase()} LEADS!`;
+        }
+        lastLeaderName = cleanLead;
+        const dot = document.getElementById('hudProgressDot');
+        if (dot) {
+          const prog = Math.max(0, Math.min(1, leader.z / LIVE_FINISH_Z));
+          dot.style.top = `${Math.round(6 + prog * 116)}px`;
+          const targetSrc = critterImgUrl(leader.species);
+          const ds = dot.dataset || (dot.dataset = {});
+          if (!ds.sp || ds.sp !== leader.species) {
+            ds.sp = leader.species;
+            dot.src = targetSrc;
+          }
+        }
+      }
+    }
 
-        spinners.forEach(sp => { sp.ang += sp.spd; });
+    function drawRoundedPill(c2d, x, y, w, h, r) {
+      c2d.beginPath();
+      c2d.moveTo(x + r, y);
+      c2d.lineTo(x + w - r, y);
+      c2d.quadraticCurveTo(x + w, y, x + w, y + r);
+      c2d.lineTo(x + w, y + h - r);
+      c2d.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      c2d.lineTo(x + r, y + h);
+      c2d.quadraticCurveTo(x, y + h, x, y + h - r);
+      c2d.lineTo(x, y + r);
+      c2d.quadraticCurveTo(x, y, x + r, y);
+      c2d.closePath();
+    }
 
-        if (marbles.length && marbles[0].live) stepPhoneDrivenMarbles();
+    let lastLobbyCount = -1;
+    let lastHudUpdateMs = 0;
 
-        let finishedCount = marbles.filter(m => m.finishedRank > 0).length;
-        marbles.forEach(m => {
-          if (!m.live && m.finishedRank === 0 && statePhase === 'RACING') {
-            m.trail.unshift({ x: m.x, y: m.y, z: m.z });
-            if (m.trail.length > 14) m.trail.pop();
+    function stepLocalPhysics(dt) {
+      simTimeSec += dt;
+      spinners.forEach(sp => { sp.ang += sp.omega * dt; });
+      hammers.forEach(h => {
+        const arg = simTimeSec * h.freq + h.phase;
+        h.angle = Math.sin(arg) * 0.82;
+        h.hx = Math.sin(h.angle) * h.sweep;
+        h.hVx = Math.cos(h.angle) * h.sweep * Math.cos(arg) * 0.82 * h.freq;
+      });
 
-            m.vz = Math.min(0.46, m.vz + 0.0082);
-            m.vx *= 0.992;
-            m.vy -= 0.018;
-            m.x += m.vx;
-            m.z += m.vz;
-            m.y = Math.max(0.64, m.y + m.vy);
-            if (m.y <= 0.64) m.vy = 0;
+      let finishedCount = marbles.filter(m => m.finishedRank > 0).length;
+      const railLim = TRACK_HALF_W - MARBLE_R - 0.22;
 
-            if (m.x < -TRACK_HALF_W + 0.65) {
-              m.x = -TRACK_HALF_W + 0.65;
-              m.vx = Math.abs(m.vx) * 0.82 + 0.05;
+      marbles.forEach(m => {
+        if (m.live || m.finishedRank > 0 || statePhase !== 'RACING') return;
+        if (m.spinCd > 0) m.spinCd = Math.max(0, m.spinCd - dt);
+        if (m.hammerCd > 0) m.hammerCd = Math.max(0, m.hammerCd - dt);
+        if (m.boostCd > 0) m.boostCd = Math.max(0, m.boostCd - dt);
+        if (m.vortexExitCd > 0) m.vortexExitCd = Math.max(0, m.vortexExitCd - dt);
+
+        m.trail.unshift({ x: m.x, y: m.y, z: m.z });
+        if (m.trail.length > 14) m.trail.pop();
+
+        // Real downhill gravity + natural cruise drag in m/s (recover cleanly from uphill bumper rebounds)
+        if (m.vz < 0) {
+          m.vz += 12.5 * dt;
+        } else {
+          m.vz += (m.baseSpeed - m.vz) * (1.85 * dt);
+        }
+        m.vx += Math.sin(simTimeSec * 1.9 + m.z * 0.08 + (m.idx || 0)) * 1.35 * dt;
+        m.vx *= Math.pow(0.30, dt);
+
+        m.vy -= 14.5 * dt;
+        m.x += m.vx * dt;
+        m.z += m.vz * dt;
+        m.y += m.vy * dt;
+        if (m.y <= 0.44) {
+          m.y = 0.44;
+          m.vy = m.vy < -2.2 ? -m.vy * 0.22 : 0;
+        }
+
+        if (m.x < -railLim) {
+          m.x = -railLim;
+          m.vx = Math.abs(m.vx) * 0.72 + 1.4;
+        } else if (m.x > railLim) {
+          m.x = railLim;
+          m.vx = -Math.abs(m.vx) * 0.72 - 1.4;
+        }
+
+        // 1. Striped Pinball Dome Bumpers & Plinko Cone Pins (real radial uphill rebound!)
+        pegs.forEach(p => {
+          const dx = m.x - p.x, dz = m.z - p.z;
+          const d = Math.hypot(dx, dz);
+          const minD = MARBLE_R + p.r;
+          if (d < minD && d > 0.0001 && m.y < 1.35) {
+            const nx = dx / d, nz = dz / d;
+            m.x = p.x + nx * (minD + 0.02);
+            m.z = p.z + nz * (minD + 0.02);
+            if (p.bumper) {
+              const sideNudge = Math.abs(nx) < 0.16 ? ((m.idx || 0) % 2 === 0 ? 2.4 : -2.4) : 0;
+              m.vx = nx * 7.8 + sideNudge;
+              m.vz = nz * 6.8;
+              m.vy = Math.max(m.vy, 3.2);
+              p.pulse = 1.0;
+              hazardHits.bumpers++;
+            } else {
+              const dot = m.vx * nx + m.vz * nz;
+              if (dot < 0) {
+                m.vx -= 1.78 * dot * nx;
+                m.vz -= 1.78 * dot * nz;
+              }
+              if (Math.abs(nx) < 0.24) {
+                m.vx += ((m.idx || 0) % 2 === 0 ? 2.8 : -2.8);
+              }
+              p.pulse = 1.0;
+              hazardHits.pegs++;
             }
-            if (m.x > TRACK_HALF_W - 0.65) {
-              m.x = TRACK_HALF_W - 0.65;
-              m.vx = -Math.abs(m.vx) * 0.82 - 0.05;
-            }
+          }
+        });
 
-            pegs.forEach(p => {
-              const dx = m.x - p.x, dz = m.z - p.z;
-              const d = Math.hypot(dx, dz);
-              const minD = 0.62 + p.r;
-              if (d < minD && d > 0.001) {
-                const nx = dx / d, nz = dz / d;
-                m.x = p.x + nx * minD;
-                m.z = p.z + nz * minD;
-                const boost = p.bumper ? 0.30 : 0.17;
-                m.vx = nx * boost;
-                m.vz = Math.max(0.08, nz * boost + 0.14);
-                if (p.bumper) {
-                  p.pulse = 1.0;
-                  m.vy = 0.16;
+        // 2. Spline-Aligned 4-Blade Spinners (true tangential blade swat velocity)
+        spinners.forEach(sp => {
+          const sdx = m.x - sp.x, sdz = m.z - sp.z;
+          const sd = Math.hypot(sdx, sdz);
+          if (sd < sp.len + MARBLE_R + 0.28 && m.y < 1.25) {
+            for (let b = 0; b < 4; b++) {
+              const ba = sp.ang + b * (Math.PI * 0.5);
+              const bx = Math.cos(ba), bz = Math.sin(ba);
+              const proj = sdx * bx + sdz * bz;
+              if (proj > 0 && proj < sp.len) {
+                const perpX = sdx - bx * proj, perpZ = sdz - bz * proj;
+                const pDist = Math.hypot(perpX, perpZ);
+                const hitR = MARBLE_R + 0.26;
+                if (pDist < hitR) {
+                  const inv = 1 / (pDist || 0.001);
+                  const pushX = perpX * inv, pushZ = perpZ * inv;
+                  m.x += pushX * (hitR - pDist + 0.03);
+                  m.z += pushZ * (hitR - pDist + 0.03);
+                  if (m.spinCd <= 0) {
+                    const vBlade = sp.omega * Math.max(0.95, proj);
+                    m.vx = (-bz * vBlade) * 1.25 + pushX * 2.2;
+                    m.vz = m.vz * 0.35 + (bx * vBlade) * 1.05;
+                    m.vy = Math.max(m.vy, 2.8);
+                    m.spinCd = 0.18;
+                    hazardHits.spinners++;
+                  }
+                  break;
                 }
-              }
-            });
-
-            boostRings.forEach(br => {
-              if (Math.abs(m.x - br.x) < 1.25 && Math.abs(m.z - br.z) < 0.75) {
-                m.vz = Math.min(0.58, m.vz + 0.14);
-                m.vy = 0.14;
-              }
-            });
-
-            if (m.z >= finishZ) {
-              finishedCount++;
-              m.finishedRank = finishedCount;
-              if (finishedCount === 1) {
-                winnerName = m.name;
-                statePhase = 'PODIUM';
-                claimSecs = 45;
-                spawnConfettiBurst();
-                showPodium(winnerName);
               }
             }
           }
         });
 
-        const sorted = [...marbles].sort((a, b) => {
+        // 3. Overhead Swinging Wooden Pendulum Mallets
+        hammers.forEach(h => {
+          if (m.hammerCd > 0 || m.y > 1.65) return;
+          const dx = m.x - h.hx, dz = m.z - h.z;
+          const d = Math.hypot(dx, dz);
+          const minD = MARBLE_R + 0.96;
+          if (d < minD && d > 0.001) {
+            const nx = dx / d, nz = dz / d;
+            m.x = h.hx + nx * (minD + 0.04);
+            m.z = h.z + nz * (minD + 0.04);
+            m.vx = h.hVx * 0.85 + nx * 6.4;
+            m.vz += nz * 4.8;
+            m.vy = Math.max(m.vy, 4.4);
+            m.hammerCd = 0.26;
+            hazardHits.hammers++;
+          }
+        });
+
+        // 4. Dual 360-deg Swirling Whirlpool Vortex Bowls (orbital curve + inner drain slingshot)
+        vortices.forEach((v, vIdx) => {
+          if (m.y > 1.1 || m.vortexExitCd > 0) return;
+          const wdx = m.x - v.x, wdz = m.z - v.z;
+          const wd = Math.hypot(wdx, wdz);
+          if (wd < v.outerR) {
+            if (m.vortexTag !== vIdx) {
+              m.vortexTag = vIdx;
+              hazardHits.vortices++;
+            }
+            if (wd <= v.innerR || (wdz > 0.45 && Math.abs(wdx) <= v.innerR * 1.15)) {
+              const sign = v.cw ? 1 : -1;
+              m.vz = Math.max(m.vz, 14.4);
+              m.vx += -sign * 2.6;
+              m.vortexExitCd = 0.90;
+            } else {
+              const sign = v.cw ? 1 : -1;
+              const inv = 1 / (wd || 0.01);
+              const tx = -wdz * inv * sign;
+              const tz = wdx * inv * sign;
+              const rx = -wdx * inv;
+              const rz = -wdz * inv;
+              const targetVx = tx * 8.6 + rx * 4.8;
+              const targetVz = Math.max(2.6, 4.8 + tz * 4.2 + rz * 2.4);
+              const blend = Math.min(1, 8.5 * dt);
+              m.vx += (targetVx - m.vx) * blend;
+              m.vz += (targetVz - m.vz) * blend;
+            }
+          }
+        });
+
+        // 5. Flush Double-Chevron Deck Boost Pads
+        boostPads.forEach(bp => {
+          if (m.boostCd > 0 || m.y > 1.1) return;
+          if (Math.hypot(m.x - bp.x, m.z - bp.z) < bp.r + 0.35) {
+            m.vz = Math.max(m.vz, 15.6);
+            m.vy = Math.max(m.vy, 2.0);
+            bp.pulse = 1.0;
+            m.boostCd = 0.50;
+            hazardHits.boosts++;
+          }
+        });
+
+        if (m.z >= LIVE_FINISH_Z) {
+          finishedCount++;
+          m.finishedRank = finishedCount;
+          if (finishedCount === 1) {
+            lastRaceDurationSec = simTimeSec;
+            winnerName = m.name;
+            statePhase = 'PODIUM';
+            claimSecs = 25;
+            recordStandaloneRaceResult(m);
+            spawnConfettiBurst();
+            const ranked = [...marbles].sort((a, b) => (a.finishedRank || 999) - (b.finishedRank || 999) || b.z - a.z);
+            showPodium(winnerName, ranked);
+            if (autoStandalone && !overlayKey && !showcaseMode) {
+              openStandaloneBiomeVote();
+            }
+            if (showcaseMode && !phoneDrivenRace) {
+              showcaseRestartTimer = setTimeout(() => {
+                showcaseBiomeIndex = (showcaseBiomeIndex + 1) % SHOWCASE_BIOMES.length;
+                buildMultiBiomeCoaster3D(SHOWCASE_BIOMES[showcaseBiomeIndex]);
+                startLocalSimulation(entrants, Date.now());
+              }, 5200);
+            }
+          }
+        }
+      });
+
+      // 6. Pairwise Marble-vs-Marble Elastic Collisions (lively pack jostling)
+      const minSep = MARBLE_R * 2.0;
+      for (let i = 0; i < marbles.length; i++) {
+        const a = marbles[i];
+        if (a.live || a.finishedRank > 0) continue;
+        for (let j = i + 1; j < marbles.length; j++) {
+          const b = marbles[j];
+          if (b.live || b.finishedRank > 0 || Math.abs(a.y - b.y) > 0.72) continue;
+          const dx = b.x - a.x, dz = b.z - a.z;
+          const d2 = dx * dx + dz * dz;
+          if (d2 < minSep * minSep && d2 > 0.0001) {
+            const d = Math.sqrt(d2);
+            const nx = dx / d, nz = dz / d;
+            const overlap = (minSep - d) * 0.5;
+            a.x -= nx * overlap; a.z -= nz * overlap;
+            b.x += nx * overlap; b.z += nz * overlap;
+            const rvx = b.vx - a.vx, rvz = b.vz - a.vz;
+            const vn = rvx * nx + rvz * nz;
+            if (vn < 0) {
+              const imp = -0.91 * vn;
+              a.vx -= imp * nx; a.vz -= imp * nz;
+              b.vx += imp * nx; b.vz += imp * nz;
+            }
+          }
+        }
+      }
+    }
+
+    function stepAndRender() {
+      const nowMs = performance.now();
+      const rawDt = lastSimMs > 0 ? (nowMs - lastSimMs) / 1000 : FIXED_DT;
+      lastSimMs = nowMs;
+      const frameDt = Math.max(0, Math.min(0.05, rawDt));
+      const nowSec = nowMs * 0.001;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+
+      let sorted = [];
+      if (statePhase === 'LOBBY') {
+        if (entrants.length !== lastLobbyCount) {
+          lastLobbyCount = entrants.length;
+          syncLobby3DPreview();
+        }
+        startGateOpenFrac = Math.max(0, startGateOpenFrac - frameDt * 3.0);
+        const kCam = 1 - Math.exp(-5.0 * frameDt);
+        camFocusZ += (6.5 - camFocusZ) * kCam;
+        camFocusX += (0.0 - camFocusX) * kCam;
+        marbles.forEach((m, i) => {
+          m.y = 0.44 + Math.sin(nowSec * 3.2 + i) * 0.12;
+        });
+        sorted = marbles;
+        if (nowMs - lastHudUpdateMs > 180) {
+          lastHudUpdateMs = nowMs;
+          updateInAppHud(sorted);
+        }
+      } else {
+        lastLobbyCount = -1;
+        startGateOpenFrac = Math.min(1, startGateOpenFrac + frameDt * 3.8);
+
+        if (marbles.length && marbles[0].live) {
+          spinners.forEach(sp => { sp.ang += sp.omega * frameDt; });
+          hammers.forEach(h => { h.angle = Math.sin(nowSec * h.freq + h.phase) * 0.82; });
+          stepPhoneDrivenMarbles();
+        } else if (statePhase === 'RACING') {
+          simAccum = Math.min(FIXED_DT * 4, simAccum + frameDt);
+          while (simAccum >= FIXED_DT) {
+            stepLocalPhysics(FIXED_DT);
+            simAccum -= FIXED_DT;
+            if (statePhase !== 'RACING') break;
+          }
+        } else {
+          spinners.forEach(sp => { sp.ang += sp.omega * frameDt; });
+          hammers.forEach(h => { h.angle = Math.sin(nowSec * h.freq + h.phase) * 0.82; });
+        }
+
+        sorted = [...marbles].sort((a, b) => {
           if (a.live && b.live) return a.liveRank - b.liveRank;
           if (a.finishedRank && b.finishedRank) return a.finishedRank - b.finishedRank;
           if (a.finishedRank) return -1;
@@ -1414,90 +3208,193 @@
 
         const activeLeader = sorted.find(m => m.finishedRank === 0) || sorted[0];
         if (activeLeader) {
-          camFocusZ += (activeLeader.z - camFocusZ) * 0.085;
-          camFocusX += (activeLeader.x * 0.35 - camFocusX) * 0.085;
+          const targetCamZ = Math.max(5.5, Math.min(LIVE_FINISH_Z - 1.5, activeLeader.z + 1.4));
+          const kCam = 1 - Math.exp(-5.4 * frameDt);
+          camFocusZ += (targetCamZ - camFocusZ) * kCam;
+          camFocusX += (activeLeader.x * 0.35 - camFocusX) * kCam;
         }
 
-        const strip = document.getElementById('leaderStrip');
-        const waitingForFeed = phoneDrivenRace && statePhase === 'RACING' && !lastFrameAtMs &&
-          raceStartedAtMs && performance.now() - raceStartedAtMs > 4000;
-        const chips = waitingForFeed ? [Object.assign(document.createElement('span'), {
-          className: 'leader-chip',
-          textContent: '⏳ Waiting for the race feed from the phone…'
-        })] : sorted.slice(0, 4).map((m, i) => {
-          const chip = document.createElement('span');
-          chip.className = 'leader-chip';
-          const emoji = PET_EMOJI[m.species] || '🦫';
-          const shortName = shownName(m.name).slice(0, 12);
-          chip.textContent = `#${i + 1} ${emoji} ${shortName}`;
-          return chip;
-        });
-        strip.replaceChildren(...chips);
+        if (nowMs - lastHudUpdateMs > 120) {
+          lastHudUpdateMs = nowMs;
+          updateInAppHud(sorted);
+          const strip = document.getElementById('leaderStrip');
+          const waitingForFeed = phoneDrivenRace && statePhase === 'RACING' && !lastFrameAtMs &&
+            raceStartedAtMs && nowMs - raceStartedAtMs > 4000;
+          const chips = waitingForFeed ? [Object.assign(document.createElement('span'), {
+            className: 'leader-chip',
+            textContent: '⏳ Waiting for the race feed from the phone…'
+          })] : sorted.slice(0, 4).map((m, i) => {
+            const chip = document.createElement('span');
+            chip.className = 'leader-chip';
+            const av = document.createElement('img');
+            av.src = critterImgUrl(m.species);
+            av.alt = m.species;
+            const shortName = formatRoleAndName(m.name, 12);
+            chip.appendChild(av);
+            chip.appendChild(document.createTextNode(`#${i + 1} ${shortName}`));
+            return chip;
+          });
+          strip.replaceChildren(...chips);
+        }
       }
 
       if (webglReady && renderer3d && camera3d) {
-        // Animate 3D Set-Pieces
+        if (startGateBar) {
+          startGateBar.position.y = 1.45 - startGateOpenFrac * 1.42;
+        }
         spinnerMeshes.forEach(({ sp, mesh }) => { mesh.rotation.y = -sp.ang; });
-        boosterMeshes.forEach((bm, idx) => { bm.rotation.z = nowSec * 2.4 + idx; });
-        pegs.forEach(p => {
-          if (p.mesh && p.pulse > 0.01) {
-            p.pulse *= 0.88;
-            const s = 1 + p.pulse * 0.22;
-            p.mesh.scale.set(s, 1 + p.pulse * 0.15, s);
+        hammerMeshes.forEach(({ h, pivot }) => { pivot.rotation.z = h.angle; });
+        whirlpoolMeshes.forEach(({ v, mesh }) => { mesh.rotation.z = (v.cw ? -1 : 1) * nowSec * 2.15; });
+        const pulseDecay = Math.pow(0.001, frameDt);
+        boostPadMeshes.forEach(({ bp, mesh }) => {
+          if (bp.pulse > 0.01) {
+            bp.pulse *= pulseDecay;
+            const sc = 1 + bp.pulse * 0.22;
+            mesh.scale.set(sc, 1, sc);
+          } else {
+            mesh.scale.set(1, 1, 1);
           }
         });
-        if (pendulumPivot) pendulumPivot.rotation.z = Math.sin(nowSec * 2.3) * 0.62;
+        pegs.forEach(p => {
+          if (p.mesh && p.pulse > 0.01) {
+            p.pulse *= pulseDecay;
+            const s = 1 + p.pulse * 0.30;
+            p.mesh.scale.set(s, 1 + p.pulse * 0.20, s);
+            if (p.capMat && p.capMat.emissive) {
+              p.capMat.emissive.setHex(0xFFD84D);
+              p.capMat.emissiveIntensity = p.pulse * 0.75;
+            }
+          } else if (p.mesh) {
+            p.mesh.scale.set(1, 1, 1);
+            if (p.capMat && p.capMat.emissive) p.capMat.emissiveIntensity = 0;
+          }
+        });
         if (crownCrest) crownCrest.rotation.y = nowSec * 1.4;
+        animatedBiomeProps.forEach(item => {
+          if (item.kind === 'jelly') {
+            item.obj.position.y = item.baseY + Math.sin(nowSec * 2.0 + item.phase) * 0.85;
+            const pulse = 1 + Math.sin(nowSec * 3.4 + item.phase) * 0.09;
+            item.obj.scale.set(pulse, 1 / pulse, pulse);
+          } else if (item.kind === 'aurora') {
+            item.obj.position.x = item.baseX + Math.sin(nowSec * 0.65 + item.phase) * 3.8;
+          } else if (item.kind === 'ferris') {
+            item.obj.rotation.z = nowSec * 0.28;
+          }
+        });
+        if (weatherParticles && weatherVelY !== 0) {
+          const posAttr = weatherParticles.geometry.attributes.position;
+          const arr = posAttr.array;
+          const dyWeather = weatherVelY * frameDt;
+          for (let i = 0; i < posAttr.count; i++) {
+            arr[i * 3 + 1] += dyWeather;
+            if (weatherVelY > 0 && arr[i * 3 + 1] > 42) arr[i * 3 + 1] = -14;
+            if (weatherVelY < 0 && arr[i * 3 + 1] < -14) arr[i * 3 + 1] = 42;
+          }
+          posAttr.needsUpdate = true;
+        }
 
-        // Update 3D Marbles & Ribbon Trails
         marbles.forEach(m => {
           if (!m.rig) return;
-          m.rig.root.position.set(m.x, m.y, m.z);
-          // Expressive banking + forward roll bob while keeping universal snap-on cosmetics locked to the vinyl sphere!
-          m.rig.root.rotation.z = Math.max(-0.35, Math.min(0.35, -m.vx * 1.45));
-          m.rig.root.rotation.x = Math.sin(m.z * 2.1) * 0.16;
-
+          const wp = worldForTrackPos(m.x, m.y, m.z);
+          m.rig.root.position.set(wp.x, wp.y, wp.z);
           const arr = m.rig.linePositions;
           for (let i = 0; i < 14; i++) {
             const pt = m.trail[i] || { x: m.x, y: m.y, z: m.z };
-            arr[i * 3] = pt.x;
-            arr[i * 3 + 1] = Math.max(0.24, pt.y - 0.18);
-            arr[i * 3 + 2] = pt.z;
+            const tw = worldForTrackPos(pt.x, Math.max(0.18, pt.y - 0.14), pt.z);
+            arr[i * 3] = tw.x;
+            arr[i * 3 + 1] = tw.y;
+            arr[i * 3 + 2] = tw.z;
           }
           m.rig.trailLine.geometry.attributes.position.needsUpdate = true;
         });
 
-        // ~38° Dramatic 3D Broadcast Chase Camera (looking downstream +Z toward the finish arch!)
-        if (highCameraMode) {
-          camera3d.position.set(camFocusX * 0.6, 21.5, camFocusZ - 12.5);
-          camera3d.lookAt(camFocusX * 0.3, 0.0, camFocusZ + 3.5);
+        // Android-matched downhill-front 3D broadcast camera (Chase 3D 58deg / High View 46deg)
+        const targetOver = highCameraMode ? 1 : 0;
+        overheadBlend += (targetOver - overheadBlend) * Math.min(1, frameDt * 4.5);
+        const desiredFov = 58 + (46 - 58) * overheadBlend;
+        if (Math.abs(desiredFov - currentCamFov) > 0.05) {
+          currentCamFov = desiredFov;
+          camera3d.fov = currentCamFov;
+          camera3d.updateProjectionMatrix();
+        }
+        if (activeCourseLayout) {
+          if (activeCourseLayout.kind === 'sumo') {
+            const rad = Math.max(8, Number(activeCourseLayout.radius) || 12);
+            camera3d.position.set(0, highCameraMode ? rad * 1.95 : rad * 1.35, rad * 1.45);
+            camera3d.lookAt(0, 0.2, 0);
+          } else {
+            const eyeAhead = 19.6 + (14.8 - 19.6) * overheadBlend;
+            const eyeLift = 12.2 + (25.8 - 12.2) * overheadBlend;
+            const targetBack = 2.4 + (0.8 - 2.4) * overheadBlend;
+            camera3d.position.set(camFocusX * 0.5, eyeLift, camFocusZ + eyeAhead);
+            camera3d.lookAt(camFocusX * 0.35, 0.45, camFocusZ - targetBack);
+          }
         } else {
-          camera3d.position.set(camFocusX * 0.75, 8.8, camFocusZ - 12.2);
-          camera3d.lookAt(camFocusX * 0.35, 0.8, camFocusZ + 9.5);
+          const eyeAhead = 19.6 + (14.8 - 19.6) * overheadBlend;
+          const eyeLift = 12.2 + (25.8 - 12.2) * overheadBlend;
+          const targetBack = 2.4 + (0.8 - 2.4) * overheadBlend;
+          const focusPt = defaultSplineWorld(camFocusZ, camFocusX * 0.45, 0);
+          const eyePt = defaultSplineWorld(camFocusZ + eyeAhead, camFocusX * 0.50, 0);
+          const targetPt = defaultSplineWorld(camFocusZ - targetBack, camFocusX * 0.35, 0.45);
+          camera3d.position.set(eyePt.x, Math.max(eyePt.y, focusPt.y) + eyeLift, eyePt.z);
+          camera3d.lookAt(targetPt.x, targetPt.y, targetPt.z);
         }
 
         renderer3d.render(scene3d, camera3d);
 
-        // Crisp 2D Projected Broadcast Nameplates above 3D Marbles
+        // In-app dark rounded-pill floating nameplates + cyan/gold leader chevron (clamped away from right progress rail!)
         const projVec = new THREE.Vector3();
-        ctx.font = '900 10.5px system-ui, sans-serif';
+        ctx.font = '900 10px ui-rounded, system-ui, sans-serif';
         ctx.textAlign = 'center';
-        marbles.forEach(m => {
-          if (!m.rig || Math.abs(m.z - camFocusZ) > 26) return;
-          projVec.set(m.x, m.y + 1.18, m.z);
+        ctx.textBaseline = 'middle';
+        const leaderRef = sorted[0];
+        const maxRightX = cv.width - 54;
+        const drawnBoxes = [];
+
+        sorted.slice(0, 6).forEach((m, rankIdx) => {
+          if (!m.rig || Math.abs(m.z - camFocusZ) > 28) return;
+          const wp = worldForTrackPos(m.x, m.y + 0.92, m.z);
+          projVec.set(wp.x, wp.y, wp.z);
           projVec.project(camera3d);
           if (projVec.z > 1) return;
-          const sx = (projVec.x * 0.5 + 0.5) * cv.width;
+          const rawX = (projVec.x * 0.5 + 0.5) * cv.width;
           const sy = (-projVec.y * 0.5 + 0.5) * cv.height;
-          const shortLbl = shownName(m.name).slice(0, 14);
-          ctx.lineWidth = 3.2;
-          ctx.strokeStyle = 'rgba(9, 16, 36, 0.94)';
-          ctx.fillStyle = m.isSub ? '#FEF08A' : '#FFFFFF';
-          ctx.strokeText(shortLbl, sx, sy);
-          ctx.fillText(shortLbl, sx, sy);
+          if (sy < 52 || sy > cv.height - 46) return;
+
+          const shortLbl = shownName(m.name).replace(/^\[[^\]]+\]\s*/, '').slice(0, 12);
+          const prefix = m === leaderRef ? '#1 ' : (m.isSub ? '★ ' : '');
+          const fullTxt = prefix + shortLbl;
+          const tw = Math.ceil(ctx.measureText(fullTxt).width) + 14;
+          const th = 19;
+          const sx = Math.max(tw * 0.5 + 8, Math.min(maxRightX - tw * 0.5, rawX));
+
+          // Skip colliding pills so nameplates stay crisp like Android
+          if (drawnBoxes.some(b => Math.abs(b.x - sx) < (b.w + tw) * 0.46 && Math.abs(b.y - sy) < 20)) return;
+          drawnBoxes.push({ x: sx, y: sy, w: tw });
+
+          drawRoundedPill(ctx, sx - tw * 0.5, sy - th * 0.5, tw, th, 9);
+          ctx.fillStyle = m === leaderRef ? 'rgba(14, 26, 51, 0.90)' : 'rgba(20, 26, 38, 0.78)';
+          ctx.fill();
+          if (m === leaderRef) {
+            ctx.strokeStyle = '#FFD84D';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+            // Cyan downward pointer triangle matching Android player/leader chevron
+            ctx.beginPath();
+            ctx.moveTo(sx - 6, sy + th * 0.5 + 2);
+            ctx.lineTo(sx + 6, sy + th * 0.5 + 2);
+            ctx.lineTo(sx, sy + th * 0.5 + 10);
+            ctx.closePath();
+            ctx.fillStyle = '#38BDF8';
+            ctx.fill();
+            ctx.strokeStyle = '#0E1A33';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          }
+          ctx.fillStyle = m === leaderRef ? '#FEF08A' : '#FFFFFF';
+          ctx.fillText(fullTxt, sx, sy + 0.5);
         });
       } else {
-        // Clean 2D Canvas fallback if WebGL is unavailable
         marbles.forEach((m, mi) => {
           const sx = ((m.x + TRACK_HALF_W) / (TRACK_HALF_W * 2)) * (cv.width - 48) + 24;
           const sy = (m.z / TRACK_LEN) * (cv.height - 56) + 28;
@@ -1512,26 +3409,45 @@
         });
       }
 
+      const confDt60 = frameDt * 60;
       confetti.forEach(c => {
         if (c.life <= 0) return;
-        c.x += c.vx;
-        c.y += c.vy;
-        c.vy += 0.18;
-        c.life -= 0.016;
+        c.x += c.vx * confDt60;
+        c.y += c.vy * confDt60;
+        c.vy += 0.18 * confDt60;
+        c.life -= 0.016 * confDt60;
         ctx.globalAlpha = Math.max(0, c.life);
         ctx.fillStyle = c.col;
-        ctx.fillRect(c.x, c.y, 6, 6);
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 4.2, 0, Math.PI * 2);
+        ctx.fill();
         ctx.globalAlpha = 1.0;
       });
 
       requestAnimationFrame(stepAndRender);
     }
 
-    function showPodium(winName) {
+    function showPodium(winName, rankedList) {
       const card = document.getElementById('podiumCard');
       card.style.display = 'block';
       const botMarble = marbles.find(m => m.name === '🤖 ' + winName);
       document.getElementById('winHeadline').textContent = `👑 ${shownName(botMarble ? botMarble.name : winName)} WINS!`;
+      const topEl = document.getElementById('podiumTop3');
+      if (topEl) {
+        const medals = ['🥇', '🥈', '🥉'];
+        const list = Array.isArray(rankedList) && rankedList.length ? rankedList.slice(0, 3) : marbles.slice(0, 3);
+        const badges = list.map((m, idx) => {
+          const b = document.createElement('span');
+          b.className = 'podium-badge';
+          const av = document.createElement('img');
+          av.src = critterImgUrl(m.species);
+          av.alt = m.species;
+          b.appendChild(av);
+          b.appendChild(document.createTextNode(`${medals[idx] || ''} ${formatRoleAndName(m.name, 10)}`));
+          return b;
+        });
+        topEl.replaceChildren(...badges);
+      }
       updateClaimPill();
     }
 
@@ -1568,10 +3484,11 @@
             }
           }
         } else if (statePhase === 'PODIUM') {
-          window.__apPodium = (typeof window.__apPodium === 'number' ? window.__apPodium : 10) - 1;
+          window.__apPodium = (typeof window.__apPodium === 'number' ? window.__apPodium : 25) - 1;
           document.getElementById('apText').textContent = `🏆 NEXT LOBBY IN ${Math.max(0, window.__apPodium)}s`;
           if (window.__apPodium <= 0) {
-            window.__apPodium = 10;
+            applyWinningStandaloneVote();
+            window.__apPodium = 25;
             window.__apSec = 35;
             entrants = [];
             statePhase = 'LOBBY';
@@ -1610,10 +3527,15 @@
           renderRecordAndSeason(d);
           renderAutoPilotAndVotes(d);
 
-          if (d.phase === 'IDLE' && layoutMode === 'stage') {
+          if ((d.phase === 'IDLE' || (d.phase === 'LOBBY' && Number(d.entrantCount || 0) === 0)) && layoutMode === 'stage') {
             rootEl.classList.add('idle-hidden');
           } else {
             rootEl.classList.remove('idle-hidden');
+          }
+          if (d.courseLayout) {
+            applyCourseLayout3D(d.courseLayout);
+          } else if (d.phase === 'LOBBY') {
+            applyCourseLayout3D(null);
           }
           if (d.phase === 'LOBBY') {
             statePhase = 'LOBBY';
@@ -1622,7 +3544,6 @@
           } else if (d.phase === 'RACING' && d.raceSeed && d.raceSeed !== activeSeed) {
             startPhoneRace(Array.isArray(d.entrants) ? d.entrants : entrants, d.raceSeed);
           } else if (d.phase === 'PODIUM' && d.winnerName) {
-            // The winner always comes from the phone, never from this page.
             winnerName = d.winnerName;
             claimedLive = d.claimStatus === 'CLAIMED_LIVE';
             claimedByStreamer = claimedLive && d.claimedByStreamer === true;
@@ -1647,21 +3568,37 @@
           } catch (_) {}
         }, 900);
       };
+      const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+      const safeAssign = (target, src) => {
+        if (!src || typeof src !== 'object') return target;
+        for (const [k, v] of Object.entries(src)) {
+          if (FORBIDDEN_KEYS.has(k)) continue;
+          target[k] = v;
+        }
+        return target;
+      };
       const setAtPath = (path, data, merge) => {
         const keys = String(path || '/').split('/').filter(Boolean);
+        if (keys.some(k => FORBIDDEN_KEYS.has(k))) return;
         if (!keys.length) {
-          streamState = merge ? Object.assign({}, streamState, data) : (data || {});
+          streamState = merge ? safeAssign(Object.assign({}, streamState), data) : (data && typeof data === 'object' ? safeAssign({}, data) : {});
           return;
         }
         let node = streamState;
         for (let i = 0; i < keys.length - 1; i++) {
-          if (!node[keys[i]] || typeof node[keys[i]] !== 'object') node[keys[i]] = {};
-          node = node[keys[i]];
+          const seg = keys[i];
+          if (!Object.prototype.hasOwnProperty.call(node, seg) || !node[seg] || typeof node[seg] !== 'object') {
+            node[seg] = {};
+          }
+          node = node[seg];
         }
         const last = keys[keys.length - 1];
         if (data === null) delete node[last];
-        else if (merge && node[last] && typeof node[last] === 'object') Object.assign(node[last], data);
-        else node[last] = data;
+        else if (merge && Object.prototype.hasOwnProperty.call(node, last) && node[last] && typeof node[last] === 'object') {
+          safeAssign(node[last], data);
+        } else {
+          node[last] = (data && typeof data === 'object' && !Array.isArray(data)) ? safeAssign({}, data) : data;
+        }
       };
       const onStreamEvent = (merge) => (ev) => {
         try {
@@ -1676,21 +3613,133 @@
         } catch (_) {}
       };
       if (typeof EventSource === 'function') {
-        // Firebase REST streaming pushes each change, so race frames arrive without polling the whole state.
         const es = new EventSource(stateUrl);
-        es.addEventListener('put', onStreamEvent(false));
-        es.addEventListener('patch', onStreamEvent(true));
+        let esErrors = 0;
+        es.addEventListener('put', (ev) => { esErrors = 0; onStreamEvent(false)(ev); });
+        es.addEventListener('patch', (ev) => { esErrors = 0; onStreamEvent(true)(ev); });
         es.addEventListener('cancel', () => { es.close(); startPolling(); });
         es.addEventListener('auth_revoked', () => { es.close(); startPolling(); });
+        es.onerror = () => {
+          esErrors++;
+          if (es.readyState === EventSource.CLOSED || esErrors >= 3) {
+            es.close();
+            startPolling();
+          }
+        };
       } else {
         startPolling();
       }
     }
 
+    const STANDALONE_SLUR_RE = /\b(nigg(?:a|er)s?|fagg?ot(?:s)?|kike(?:s)?|chink(?:s)?|spic(?:s)?|wetback(?:s)?|tranny|retard(?:ed|s)?|cunt(?:s)?|hitler|nazi)\b/i;
+    function parseIrcTags(rawLine) {
+      const tags = Object.create(null);
+      if (typeof rawLine !== 'string' || !rawLine.startsWith('@')) return tags;
+      const spaceIdx = rawLine.indexOf(' ');
+      if (spaceIdx <= 1) return tags;
+      rawLine.slice(1, spaceIdx).split(';').forEach(pair => {
+        const eq = pair.indexOf('=');
+        if (eq > 0) tags[pair.slice(0, eq)] = pair.slice(eq + 1);
+      });
+      return tags;
+    }
+    function isIrcModFromTags(tags) {
+      const badges = String(tags.badges || '').split(',').filter(Boolean);
+      return tags.mod === '1' || badges.some(b => b.startsWith('broadcaster/') || b.startsWith('moderator/'));
+    }
+    function isIrcSubFromTags(tags) {
+      const badges = String(tags.badges || '').split(',').filter(Boolean);
+      return tags.subscriber === '1' || badges.some(b => b.startsWith('subscriber/') || b.startsWith('founder/'));
+    }
+    function normalizeWinnerLogin(rawName) {
+      return String(rawName || '')
+        .replace(/^🤖\s*/, '')
+        .replace(/^\s*\[(SUB|VIP|MOD|FOUNDER)\]\s*/i, '')
+        .trim()
+        .toLowerCase();
+    }
+    function isIrcVipFromTags(tags) {
+      const badges = String(tags.badges || '').split(',').filter(Boolean);
+      return badges.some(b => b.startsWith('vip/'));
+    }
+    function isIrcFounderFromTags(tags) {
+      const badges = String(tags.badges || '').split(',').filter(Boolean);
+      return badges.some(b => b.startsWith('founder/'));
+    }
+    const standaloneVotes = Object.create(null);
+    const standaloneBoostUsed = Object.create(null);
+    const standaloneStats = Object.create(null);
+    let standaloneVoteOptions = [
+      { option: 1, biome: 'OCEAN_REEF', title: 'Ocean Reef Spiral' },
+      { option: 2, biome: 'GLACIER_SLIDE', title: 'Glacier Crystal Slide' },
+      { option: 3, biome: 'VOLCANO_GAUNTLET', title: 'Volcano Gauntlet' }
+    ];
+    function openStandaloneBiomeVote() {
+      Object.keys(standaloneVotes).forEach(k => delete standaloneVotes[k]);
+      const pool = SHOWCASE_BIOMES.filter(b => b !== activeBiomeId);
+      const picks = [pool[0], pool[Math.floor(pool.length / 2)], pool[pool.length - 1]];
+      standaloneVoteOptions = picks.map((biome, i) => ({
+        option: i + 1,
+        biome,
+        title: (BIOME_DECK_COLORS[biome] && BIOME_DECK_COLORS[biome].label) || biome
+      }));
+      renderAutoPilotAndVotes({
+        autoPilot: standaloneAutoPilot,
+        mutator: 'Standard Derby',
+        mapVotes: standaloneVoteOptions.map(o => ({ option: o.option, title: o.title, votes: 0, pct: 0 }))
+      });
+    }
+    function applyWinningStandaloneVote() {
+      const counts = [0, 0, 0];
+      Object.values(standaloneVotes).forEach(opt => { if (opt >= 1 && opt <= 3) counts[opt - 1]++; });
+      const total = counts[0] + counts[1] + counts[2];
+      if (total > 0) {
+        let bestIdx = 0;
+        if (counts[1] > counts[bestIdx]) bestIdx = 1;
+        if (counts[2] > counts[bestIdx]) bestIdx = 2;
+        const chosen = standaloneVoteOptions[bestIdx];
+        if (chosen && chosen.biome) buildMultiBiomeCoaster3D(chosen.biome);
+      }
+      Object.keys(standaloneVotes).forEach(k => delete standaloneVotes[k]);
+      const vp = document.getElementById('votePanel');
+      if (vp) vp.style.display = 'none';
+    }
+    function recordStandaloneRaceResult(winMarble) {
+      marbles.forEach(m => {
+        const key = normalizeWinnerLogin(m.login || m.name);
+        if (!key) return;
+        if (!standaloneStats[key]) standaloneStats[key] = { login: key, wins: 0, races: 0 };
+        standaloneStats[key].races++;
+      });
+      const wk = normalizeWinnerLogin(winMarble && (winMarble.login || winMarble.name));
+      if (wk && standaloneStats[wk]) standaloneStats[wk].wins++;
+    }
+    function flashStandaloneSeasonStrip(text) {
+      const el = document.getElementById('seasonStrip');
+      if (!el) return;
+      el.style.display = 'block';
+      el.textContent = text;
+    }
+    function renderStandaloneVoteTally() {
+      const counts = [0, 0, 0];
+      Object.values(standaloneVotes).forEach(opt => { if (opt >= 1 && opt <= 3) counts[opt - 1]++; });
+      const total = counts[0] + counts[1] + counts[2];
+      if (total <= 0) return;
+      renderAutoPilotAndVotes({
+        autoPilot: standaloneAutoPilot,
+        mutator: 'Standard Derby',
+        mapVotes: standaloneVoteOptions.map((o, idx) => ({
+          option: o.option,
+          title: o.title,
+          votes: counts[idx],
+          pct: Math.round((counts[idx] * 100) / total)
+        }))
+      });
+    }
+
     // Mode C: Standalone Direct TLS Twitch IRC (`?channel=name&auto=1`)
-    if (autoStandalone && channelParam) {
+    if (autoStandalone && channelParam && !demoMode) {
       setHeaderTitle(channelParam, 'TYPE !play');
-      // Reconnects after any drop (1 s, then 2, 4, 8, at most 15 s while it keeps failing).
       let ircFailures = 0;
       const connectIrc = () => {
         const ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
@@ -1709,32 +3758,91 @@
           String(ev.data).split('\r\n').forEach(line => {
             if (line.startsWith('PING')) { ws.send('PONG :tmi.twitch.tv'); return; }
             if (!line.includes(' PRIVMSG #')) return;
-            const loginMatch = line.match(/:([a-z0-9_]+)!/i);
+            const tags = parseIrcTags(line);
+            const prefixStart = line.startsWith('@') ? line.indexOf(' ') + 1 : 0;
+            const loginMatch = line.slice(prefixStart).match(/^:([a-z0-9_]+)!/i);
             const msgIdx = line.indexOf(' :', line.indexOf('PRIVMSG'));
             if (!loginMatch || msgIdx < 0) return;
             const login = loginMatch[1].toLowerCase();
+            if (STANDALONE_SLUR_RE.test(login)) return;
             const msg = line.slice(msgIdx + 2).trim();
-            const isMod = line.includes('broadcaster/') || line.includes('moderator/');
-            const isSub = line.includes('subscriber/1') || line.includes('founder/');
-            if (statePhase === 'PODIUM' && winnerName.toLowerCase().includes(login)) {
+            const isMod = isIrcModFromTags(tags);
+            const isSub = isIrcSubFromTags(tags);
+            const isVip = isIrcVipFromTags(tags);
+            const isFounder = isIrcFounderFromTags(tags);
+            const roleTag = isMod ? '[MOD] ' : isFounder ? '[FOUNDER] ' : isVip ? '[VIP] ' : isSub ? '[SUB] ' : '';
+            if (statePhase === 'PODIUM' && normalizeWinnerLogin(winnerName) === login) {
               claimedLive = true;
               updateClaimPill();
             }
-            if (isMod && msg.toLowerCase() === '!derby start' && entrants.length > 0) {
+            const lowerMsg = msg.toLowerCase();
+            if (isMod && lowerMsg === '!derby start' && entrants.length > 0) {
+              applyWinningStandaloneVote();
               startLocalSimulation(entrants, Date.now());
-            } else if (isMod && msg.toLowerCase() === '!derby open') {
+            } else if (isMod && lowerMsg === '!derby mayhem' && statePhase === 'RACING') {
+              marbles.forEach(m => { m.vz = Math.min(16.4, m.vz + 4.6); m.vy = 5.2; m.vx += (Math.random() - 0.5) * 7.5; });
+              const cb = document.getElementById('chaosBanner');
+              if (cb) { cb.style.display = 'block'; cb.textContent = `🔥 MAYHEM TRIGGERED BY ${login.toUpperCase()}!`; }
+            } else if (isMod && lowerMsg === '!derby reroll' && statePhase === 'PODIUM' && entrants.length > 1) {
+              const prevLogin = normalizeWinnerLogin(winnerName);
+              const eligible = entrants.filter(e => e.login !== prevLogin);
+              if (eligible.length > 0) {
+                const pick = eligible[Math.floor(Math.random() * eligible.length)];
+                winnerName = pick.name;
+                claimedLive = false;
+                claimedByStreamer = false;
+                claimSecs = 25;
+                showPodium(winnerName);
+              }
+            } else if (isMod && lowerMsg === '!derby open') {
               entrants = [];
               statePhase = 'LOBBY';
+              Object.keys(standaloneVotes).forEach(k => delete standaloneVotes[k]);
               document.getElementById('podiumCard').style.display = 'none';
+              document.getElementById('hdrCount').textContent = '0 IN GATE';
+            } else if (/^!boost(\s|$)/i.test(msg) && statePhase === 'RACING' && !standaloneBoostUsed[login]) {
+              const mine = marbles.find(m => normalizeWinnerLogin(m.login || m.name) === login && m.finishedRank === 0);
+              if (mine) {
+                standaloneBoostUsed[login] = true;
+                mine.vz = Math.min(16.4, mine.vz + 5.2);
+                mine.vy = 4.2;
+                const cp = document.getElementById('hudCalloutPill');
+                if (cp) cp.textContent = `⚡ ${login.toUpperCase().slice(0, 10)} BOOSTED!`;
+              }
+            } else if (/^!(left|right)(\s|$)/i.test(msg) && statePhase === 'RACING') {
+              const mine = marbles.find(m => normalizeWinnerLogin(m.login || m.name) === login && m.finishedRank === 0);
+              if (mine) mine.vx += lowerMsg.startsWith('!left') ? -5.4 : 5.4;
+            } else if (/^!target\s+@?([a-z0-9_]+)/i.test(msg) && statePhase === 'RACING') {
+              const targetLogin = msg.match(/^!target\s+@?([a-z0-9_]+)/i)[1].toLowerCase();
+              const mine = marbles.find(m => normalizeWinnerLogin(m.login || m.name) === login && m.finishedRank === 0);
+              const foe = marbles.find(m => normalizeWinnerLogin(m.login || m.name) === targetLogin);
+              if (mine && foe) {
+                const dx = foe.x - mine.x;
+                mine.vx += Math.sign(dx || 1) * 4.8;
+                mine.vz = Math.min(15.4, mine.vz + 2.8);
+              }
+            } else if (lowerMsg === '!mystats') {
+              const st = standaloneStats[login] || { wins: 0, races: 0 };
+              flashStandaloneSeasonStrip(`📊 ${login}: ${st.wins}W / ${st.races} races this stream`);
+            } else if (lowerMsg === '!top') {
+              const board = Object.values(standaloneStats).sort((a, b) => b.wins - a.wins).slice(0, 3);
+              if (board.length) {
+                flashStandaloneSeasonStrip('🏆 TOP RACERS: ' + board.map((b, i) => `#${i + 1} ${b.login} (${b.wins}W)`).join(' • '));
+              }
+            } else if (/^!vote\s+([1-3])\b/i.test(msg)) {
+              const opt = Number(msg.match(/^!vote\s+([1-3])\b/i)[1]);
+              standaloneVotes[login] = opt;
+              renderStandaloneVoteTally();
             } else if (/^!(play|join)(\s|$)/i.test(msg) && statePhase === 'LOBBY') {
               const arg = (msg.split(/\s+/)[1] || '').toLowerCase();
               const pet = PET_EMOJI[arg] ? arg : PET_KEYS[entrants.length % PET_KEYS.length];
               if (!entrants.some(e => e.login === login)) {
                 entrants.push({
                   login,
-                  name: (isSub ? '[SUB] ' : '') + login,
+                  name: roleTag + login,
+                  badge: roleTag.trim(),
                   species: pet,
-                  isSub,
+                  isSub: isSub || isFounder,
                   color: COLORS[entrants.length % COLORS.length]
                 });
                 document.getElementById('hdrCount').textContent = `${entrants.length} IN GATE`;
@@ -1754,33 +3862,39 @@
 
     initWebGL3D();
 
-    if (demoMode) {
+    if (showcaseMode) {
       entrants = [
         { name: '[SUB] CapyKing', species: 'capy', color: '#FFD84D', isSub: true, hat: 'crown_royal' },
-        { name: '[VIP] BobaQueen', species: 'boba', color: '#22C55E', badge: '[VIP]', hat: 'santa_hat' },
-        { name: '[MOD] CaptCluck', species: 'unicorn', color: '#38BDF8', badge: '[MOD]' },
-        { name: '[SUB] MarmaladePurr', species: 'marmalade', color: '#FB923C', isSub: true },
-        { name: 'PeachyZoomies', species: 'peachy', color: '#EC4899', hat: 'propeller_cap' },
-        { name: 'LokiHowl', species: 'loki', color: '#A855F7' },
-        { name: '[SUB] SolarisFlame', species: 'dragon', color: '#4ADE80', isSub: true },
-        { name: 'PartyQuacker', species: 'party_duck', color: '#FFD84D' },
+        { name: '[VIP] DonutDrifter', species: 'donut', color: '#38BDF8', badge: '[VIP]', hat: 'crystal_crown' },
+        { name: '[MOD] BobaQueen', species: 'boba', color: '#22C55E', badge: '[MOD]', hat: 'santa_hat' },
+        { name: '[SUB] MarmaladePurr', species: 'marmalade', color: '#FB923C', isSub: true, hat: 'snapback' },
+        { name: 'PeachyZoom', species: 'peachy', color: '#EC4899', hat: 'propeller_cap' },
+        { name: 'StarlightUni', species: 'unicorn', color: '#60A5FA', hat: 'crystal_crown' },
+        { name: '[SUB] SolarisFlame', species: 'dragon', color: '#22C55E', isSub: true },
+        { name: 'PartyQuacker', species: 'party_duck', color: '#FFD84D', hat: 'propeller_cap' },
         { name: 'TurboAxolotl', species: 'axolotl', color: '#2DD4BF' },
-        { name: 'FrostyHorn', species: 'narwhal', color: '#38BDF8' }
+        { name: 'FrostyHorn', species: 'narwhal', color: '#38BDF8', hat: 'beanie' },
+        { name: 'MongoDash', species: 'mongo', color: '#FB923C' },
+        { name: 'MochiRoll', species: 'mochi', color: '#F43F5E', hat: 'santa_hat' },
+        { name: 'NoriNoodle', species: 'nori', color: '#60A5FA' },
+        { name: 'CountBonkula', species: 'owl', color: '#FFD84D', hat: 'crown_royal' },
+        { name: 'LokiHowl', species: 'loki', color: '#2DD4BF' },
+        { name: 'YetiDrift', species: 'yeti', color: '#38BDF8' }
       ];
       setHeaderTitle('CritterStream', 'TYPE !play capy');
       document.getElementById('hdrCount').textContent = `${entrants.length} IN GATE`;
       document.getElementById('chaosBanner').style.display = 'block';
       document.getElementById('chaosBanner').textContent = '🔥 CROWD CONTROL: CAPYKING TRIGGERED 3D TURBO HOP!';
       renderSquadPredictions([
-        { title: '🦫 Capy & Pals', count: 4 },
-        { title: '🐸 Pond & Pasture', count: 2 },
-        { title: '🦊 Woodland', count: 2 },
-        { title: '🦄 Mythics', count: 2 }
+        { title: '🦫 Capy & Pals', count: 5 },
+        { title: '🐸 Pond & Pasture', count: 4 },
+        { title: '🦊 Woodland', count: 4 },
+        { title: '🦄 Mythics', count: 3 }
       ]);
       renderGrandPrix([
         { name: 'CapyKing', points: 45 },
-        { name: 'BobaQueen', points: 36 },
-        { name: 'CaptCluck', points: 29 }
+        { name: 'DonutDrifter', points: 36 },
+        { name: 'BobaQueen', points: 29 }
       ]);
       startLocalSimulation(entrants, 20261204);
     } else {

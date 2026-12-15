@@ -3,41 +3,100 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Claim +250 Free Race Tokens — Critter Derby Friend Invite</title>
+  <title>Claim +150 Free Race Tokens — Critter Derby Friend Invite</title>
+  <meta name="description" content="Accept this friend invite in Critter Derby to claim +150 Free Race Tokens across 9 3D courses and collectible critters!" />
+  <link rel="canonical" href="https://dumhawk.com/critter-derby/invite/" />
+  <link rel="icon" type="image/png" href="/critter-derby/icon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://dumhawk.com/critter-derby/invite/" />
+  <meta property="og:title" content="Claim +150 Free Race Tokens — Critter Derby" />
+  <meta property="og:description" content="Accept this friend invite in Critter Derby across 9 3D courses and collectible critters!" />
+  <meta property="og:image" content="https://dumhawk.com/critter-derby/assets/og-card-1200x630.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Claim +150 Free Race Tokens — Critter Derby" />
+  <meta name="twitter:description" content="Accept this friend invite in Critter Derby across 9 3D courses and collectible critters!" />
+  <meta name="twitter:image" content="https://dumhawk.com/critter-derby/assets/og-card-1200x630.png" />
   <style>
-:root { --surface:#FAFCFF; --border:#3B82F6; --gold:#FFD84D; --cta:#EA580C; --cta-dark:#9A3412; --ink:#102A52; --footer:#102A52; }
-@media (prefers-color-scheme: dark) {
-  :root { --surface:#152546; --border:#38BDF8; --ink:#F4F8FF; --footer:#CBE2FF; }
-  body { background:linear-gradient(180deg,#091326 0%,#0F1D3A 55%,#16284C 100%) !important; }
-}
+:root { --surface:#15294F; --border:#FFD84D; --gold:#FFD84D; --cta:#EA580C; --cta-dark:#9A3412; --ink:#F4F8FF; --muted:#B6D0F5; --footer:#C4DAFF; }
 * { box-sizing:border-box; font-family: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, sans-serif; }
-body { margin:0; background:linear-gradient(180deg,#1E6FE8 0%,#58B4FF 52%,#DCEFFE 100%); color:var(--ink); min-height:100vh; }
+body { margin:0; background:linear-gradient(180deg, rgba(9,19,38,0.82), rgba(16,36,72,0.92)), url('../assets/bg_podium_stage.jpg') center/cover fixed no-repeat; color:var(--ink); min-height:100vh; }
 .wrap { max-width:860px; margin:0 auto; padding:28px 18px 64px; text-align:center; }
-.card { background:var(--surface); border:2.5px solid var(--border); border-radius:28px; padding:26px 22px; box-shadow:0 16px 36px rgba(16,42,82,0.20); margin-top:20px; text-align:left; }
+.card { background:rgba(21,41,79,0.94); border:2.5px solid var(--border); border-radius:28px; padding:26px 22px; box-shadow:0 20px 44px rgba(4,12,30,0.55); margin-top:20px; text-align:left; }
 .hero { text-align:center; }
-h1 { font-size:clamp(2rem,5vw,3.2rem); margin:8px 0; color:#FFFFFF; text-shadow:0 4px 0 #102A52, 0 8px 18px rgba(16,42,82,0.32); paint-order:stroke fill; -webkit-text-stroke:1.5px #102A52; font-weight:900; }
-.pill { display:inline-block; background:#102A52; color:#FFFFFF; border:2px solid var(--gold); border-radius:999px; padding:6px 16px; font-weight:800; font-size:0.9rem; letter-spacing:0.04em; }
-.btn { display:inline-block; background:linear-gradient(180deg,#FF8C1A,var(--cta)); color:#fff; text-decoration:none; font-weight:900; font-size:1.15rem; padding:14px 28px; border-radius:999px; border:3px solid #FAFCFF; box-shadow:0 5px 0 var(--cta-dark), 0 10px 22px rgba(16,42,82,0.24); cursor:pointer; margin:8px 6px; }
+.duck-crest { position:relative; display:inline-flex; flex-direction:column; align-items:center; margin:4px 0 8px; }
+.duck-crest .crown { width:48px; height:48px; object-fit:contain; margin-bottom:-20px; z-index:2; }
+.duck-crest .duck { width:92px; height:92px; object-fit:contain; filter:drop-shadow(0 10px 16px rgba(4,12,30,0.55)); }
+h1 { font-size:clamp(2rem,5vw,3.2rem); margin:8px 0; color:#FFFFFF; text-shadow:0 4px 0 #102A52, 0 8px 18px rgba(4,12,30,0.52); paint-order:stroke fill; -webkit-text-stroke:1.5px #102A52; font-weight:900; }
+.pill { display:inline-block; background:#0A1633; color:#FFD84D; border:2px solid var(--gold); border-radius:999px; padding:6px 16px; font-weight:900; font-size:0.86rem; letter-spacing:0.05em; }
+.ref-pill { display:inline-block; background:#0A1633; border:2.5px solid var(--gold); border-radius:16px; padding:10px 24px; font-size:2.1rem; font-weight:900; color:#FFD84D; margin:8px 0 18px; letter-spacing:0.06em; }
+.btn { display:inline-block; background:linear-gradient(180deg,#FF8C1A,var(--cta)); color:#fff; text-decoration:none; font-weight:900; font-size:1.08rem; padding:14px 26px; border-radius:999px; border:3px solid #FAFCFF; box-shadow:0 5px 0 var(--cta-dark), 0 10px 22px rgba(4,12,30,0.40); cursor:pointer; margin:8px 6px; }
+p { color:var(--muted); font-weight:700; }
 footer { margin-top:36px; font-size:0.9rem; color:var(--footer); font-weight:700; }
 footer a { color:var(--footer); margin:0 8px; }
 </style>
 </head>
 <body>
   <div class="wrap">
-    <span class="pill">FRIEND INVITE REWARD • +250 TOKENS</span>
+    <span class="pill">🎁 FRIEND INVITE REWARD • +150 TOKENS</span>
     <h1>PARTY DUCK INVITE!</h1>
     <div class="card hero">
-      <p style="font-size:1.1rem;font-weight:800;">Your Friend's Invite Code:</p>
-      <div id="refBox" style="font-size:2.2rem;font-weight:900;color:#F26B1D;margin:8px 0 18px;">CD-CRITTER</div>
-      <p>Install <strong>Critter Derby</strong> from Google Play using the button below to automatically claim <strong>+250 Free Race Tokens</strong> and unlock your friend's <strong>Party Duck</strong> milestone!</p>
-      <a id="refLink" class="btn" href="https://play.google.com/store/apps/details?id=com.critterderby.app">CLAIM BONUS ON GOOGLE PLAY</a>
+      <div class="duck-crest">
+        <img class="crown" src="../assets/apparel/hat_royal_crown.webp" alt="Royal Crown" />
+        <img class="duck" src="../assets/critters/party_duck.webp" alt="Party Duck Marble" />
+      </div>
+      <p style="font-size:1.08rem;font-weight:800;color:#FFFFFF;margin-bottom:4px;">Your Friend's Invite Code:</p>
+      <div id="refBox" class="ref-pill">CD-CRITTER</div>
+      <p>Install <strong>Critter Derby</strong> from Google Play using the button below to automatically claim <strong>+150 Free Race Tokens</strong> and unlock your friend's <strong>Party Duck</strong> milestone!</p>
+      <div>
+        <a id="openAppLink" class="btn" style="background:linear-gradient(180deg,#3B82F6,#1D5BD6);box-shadow:0 5px 0 #103A96;" href="intent://dumhawk.com/critter-derby/invite/#Intent;scheme=https;package=com.critterderby.app;end">OPEN IN CRITTER DERBY APP</a>
+        <button id="copyBtn" class="btn" type="button" style="background:linear-gradient(180deg,#2563EB,#1E40AF);box-shadow:0 5px 0 #102A52;">📋 COPY INVITE CODE</button>
+        <a id="refLink" class="btn" href="https://play.google.com/store/apps/details?id=com.critterderby.app">CLAIM BONUS ON GOOGLE PLAY</a>
+        <a id="webPlayFallback" class="btn" style="background:#0A1633;color:#FFD84D;border-color:#FFD84D;box-shadow:0 5px 0 #050C1C;" href="/critter-derby/play/">TRY FREE 3D BROWSER RACE</a>
+      </div>
+      <p id="copyNote" style="font-size:0.9rem;font-weight:800;color:#FFD84D;min-height:1.2em;margin-top:8px;"></p>
     </div>
+    <footer>
+      © 2026 DUMHAWK · <a href="/critter-derby/">Critter Derby</a> · <a href="/critter-derby/play/">Play 3D</a> · <a href="/critter-derby/privacy/">Privacy</a>
+    </footer>
   </div>
   <script>
     const params = new URLSearchParams(location.search);
-    const code = (params.get('code') || 'CD-CRITTER').toUpperCase();
+    const pathSegs = (location.pathname || '').split('/').filter(Boolean);
+    const tailSeg = pathSegs.length ? decodeURIComponent(pathSegs[pathSegs.length - 1]) : '';
+    const pathCode = /^CD-[A-Z0-9]{3,}$/i.test(tailSeg) ? tailSeg : '';
+    const rawCode = (params.get('code') || params.get('ref') || pathCode || '').trim().toUpperCase();
+    const hasRealCode = /^CD-[A-Z0-9]{3,}$/.test(rawCode) && rawCode !== 'CD-CRITTER';
+    const code = hasRealCode ? rawCode : 'CD-CRITTER';
     document.getElementById('refBox').textContent = code;
-    document.getElementById('refLink').href = 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' + encodeURIComponent('utm_source=friend_ref&ref=' + code);
+    const playUrl = hasRealCode
+      ? ('https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' + encodeURIComponent('utm_source=friend_ref&ref=' + code))
+      : 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=utm_source%3Dfriend_ref';
+    document.getElementById('refLink').href = playUrl;
+    const appLink = document.getElementById('openAppLink');
+    if (appLink) {
+      appLink.href = 'intent://dumhawk.com/critter-derby/invite/?code=' + encodeURIComponent(code) + '#Intent;scheme=https;package=com.critterderby.app;S.browser_fallback_url=' + encodeURIComponent(playUrl) + ';end';
+      const ua = navigator.userAgent || '';
+      if (ua && !/Android/i.test(ua) && appLink.style) {
+        appLink.style.display = 'none';
+      }
+    }
+    const webPlay = document.getElementById('webPlayFallback');
+    if (webPlay) {
+      webPlay.href = hasRealCode ? ('/critter-derby/play/?ref=' + encodeURIComponent(code)) : '/critter-derby/play/';
+    }
+    const copyBtn = document.getElementById('copyBtn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(code);
+          document.getElementById('copyNote').textContent = 'Copied ' + code + '!';
+        } catch (_) {
+          document.getElementById('copyNote').textContent = 'Invite Code: ' + code;
+        }
+      });
+    }
   </script>
 </body>
 </html>

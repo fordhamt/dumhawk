@@ -3,25 +3,36 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Marble Race Decision Maker & 弹珠抽签器 — Critter Derby Settle It!</title>
-  <meta name="description" content="Free instant marble race random picker! Supports English, 简体中文, 繁體中文, 日本語 & more — enter up to 16 choices and watch marbles bounce to settle any group decision." />
+  <title>Marble Race Decision Maker &amp; 弹珠抽签器 — Critter Derby Settle It!</title>
+  <meta name="description" content="Free instant marble race random picker! Export 9:16 winner clips or unlock 9 wild 3D courses &amp; collectible critter marbles in Critter Derby on Google Play." />
   <link rel="canonical" href="https://dumhawk.com/critter-derby/settle-it/" />
+  <link rel="icon" type="image/png" href="/critter-derby/icon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://dumhawk.com/critter-derby/settle-it/" />
+  <meta property="og:title" content="🎲 Settle It! Marble Race Decision Maker — Critter Derby" />
+  <meta property="og:description" content="Drop custom choices as racing marbles! Share your poll link, export 9:16 winner clips, or play 9 wild 3D courses in Critter Derby." />
+  <meta property="og:image" content="https://dumhawk.com/critter-derby/assets/og-card-1200x630.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="🎲 Settle It! Marble Race Decision Maker — Critter Derby" />
+  <meta name="twitter:description" content="Drop custom choices as racing marbles and share the poll with friends!" />
+  <meta name="twitter:image" content="https://dumhawk.com/critter-derby/assets/og-card-1200x630.png" />
   <style>
-:root { --surface:#FAFCFF; --border:#3B82F6; --gold:#FFD84D; --cta:#EA580C; --cta-dark:#9A3412; --ink:#102A52; --footer:#102A52; }
-@media (prefers-color-scheme: dark) {
-  :root { --surface:#152546; --border:#38BDF8; --ink:#F4F8FF; --footer:#CBE2FF; }
-  body { background:linear-gradient(180deg,#091326 0%,#0F1D3A 55%,#16284C 100%) !important; }
-}
+:root { --surface:#162B54; --border:#38BDF8; --gold:#FFD84D; --cta:#EA580C; --cta-dark:#9A3412; --ink:#F4F8FF; --footer:#CBE2FF; }
 * { box-sizing:border-box; font-family: ui-rounded, 'SF Pro Rounded', 'PingFang SC', 'PingFang TC', system-ui, sans-serif; }
-body { margin:0; background:linear-gradient(180deg,#1E6FE8 0%,#58B4FF 52%,#DCEFFE 100%); color:var(--ink); min-height:100vh; }
+body { margin:0; background:linear-gradient(180deg,#091326 0%,#10254D 52%,#1B3568 100%); color:var(--ink); min-height:100vh; }
 .wrap { max-width:860px; margin:0 auto; padding:22px 18px 64px; text-align:center; }
-.topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
-select { background:var(--surface); color:var(--ink); border:2px solid var(--border); border-radius:999px; padding:6px 14px; font-weight:800; cursor:pointer; }
+.topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+.selectors { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+select { background:var(--surface); color:var(--ink); border:2px solid var(--border); border-radius:999px; padding:6px 12px; font-weight:800; cursor:pointer; }
 .card { background:var(--surface); border:2.5px solid var(--border); border-radius:28px; padding:24px 20px; box-shadow:0 16px 36px rgba(16,42,82,0.20); margin-top:16px; text-align:center; }
 h1 { font-size:clamp(1.9rem,5vw,3rem); margin:8px 0; color:#FFFFFF; text-shadow:0 4px 0 #102A52, 0 8px 18px rgba(16,42,82,0.32); paint-order:stroke fill; -webkit-text-stroke:1.5px #102A52; font-weight:900; }
 .pill { display:inline-block; background:#102A52; color:#FFFFFF; border:2px solid var(--gold); border-radius:999px; padding:6px 16px; font-weight:800; font-size:0.88rem; }
 .btn { display:inline-block; background:linear-gradient(180deg,#FF8C1A,var(--cta)); color:#fff; text-decoration:none; font-weight:900; font-size:1.1rem; padding:13px 26px; border-radius:999px; border:3px solid #FAFCFF; box-shadow:0 5px 0 var(--cta-dark), 0 10px 22px rgba(16,42,82,0.24); cursor:pointer; margin:6px; }
-canvas { width:100%; max-width:440px; height:520px; background:linear-gradient(180deg,#E0F2FE,#BAE6FD); border-radius:22px; border:4px solid #2563EB; display:block; margin:14px auto; box-shadow:inset 0 4px 16px rgba(16,42,82,0.14); }
+.btn-sec { background:linear-gradient(180deg,#2563EB,#132850); color:#FFD84D; border-color:#FFD84D; box-shadow:0 4px 0 #0E1A33; font-size:0.98rem; padding:11px 22px; }
+.action-row { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; margin-top:4px; }
+canvas { width:100%; max-width:440px; height:520px; background:linear-gradient(180deg,#0284C7 0%,#38BDF8 45%,#5EEAD4 100%); border-radius:22px; border:4px solid #FFD84D; display:block; margin:14px auto; box-shadow:inset 0 4px 16px rgba(6,14,32,0.28), 0 12px 28px rgba(4,10,24,0.45); }
 input { width:100%; padding:12px 14px; border-radius:14px; border:2px solid var(--border); background:var(--surface); color:var(--ink); font-size:1rem; font-weight:700; margin-bottom:10px; }
 footer { margin-top:28px; font-size:0.9rem; color:var(--footer); font-weight:700; }
 footer a { color:var(--footer); margin:0 8px; }
@@ -31,112 +42,697 @@ footer a { color:var(--footer); margin:0 8px; }
   <div class="wrap">
     <div class="topbar">
       <span id="sPill" class="pill">FREE INSTANT MARBLE RACE PICKER</span>
-      <select id="langSel" aria-label="Language" onchange="setLang(this.value)">
-        <option value="en">🌐 English</option>
-        <option value="zh-CN">🇨🇳 简体中文</option>
-        <option value="zh-TW">🇹🇼 繁體中文</option>
-        <option value="ja">🇯🇵 日本語</option>
-        <option value="ko">🇰🇷 한국어</option>
-      </select>
+      <div class="selectors">
+        <select id="originSel" aria-label="Origin" onchange="setOrigin(this.value)">
+          <option value="AUTO">📍 Auto Origin</option>
+          <option value="US">🇺🇸 United States</option>
+          <option value="GB">🇬🇧 United Kingdom</option>
+          <option value="CA">🇨🇦 Canada</option>
+          <option value="AU">🇦🇺 Australia</option>
+          <option value="IN">🇮🇳 India</option>
+          <option value="SG">🇸🇬 Singapore</option>
+          <option value="PH">🇵🇭 Philippines</option>
+          <option value="JP">🇯🇵 Japan</option>
+          <option value="KR">🇰🇷 South Korea</option>
+          <option value="CN">🇨🇳 Mainland China</option>
+          <option value="TW">🇹🇼 Taiwan</option>
+          <option value="HK">🇭🇰 Hong Kong</option>
+          <option value="MX">🇲🇽 Mexico</option>
+          <option value="ES">🇪🇸 Spain</option>
+          <option value="AR">🇦🇷 Argentina</option>
+          <option value="BR">🇧🇷 Brazil</option>
+          <option value="PT">🇵🇹 Portugal</option>
+          <option value="DE">🇩🇪 Germany</option>
+          <option value="FR">🇫🇷 France</option>
+          <option value="NL">🇳🇱 Netherlands</option>
+          <option value="IT">🇮🇹 Italy</option>
+          <option value="TH">🇹🇭 Thailand</option>
+        </select>
+        <select id="langSel" aria-label="Language" onchange="setLang(this.value)">
+          <option value="en">🌐 English</option>
+          <option value="zh-CN">🇨🇳 简体中文</option>
+          <option value="zh-TW">🇹🇼 繁體中文</option>
+          <option value="ja">🇯🇵 日本語</option>
+          <option value="ko">🇰🇷 한국어</option>
+          <option value="es">🇪🇸 Español</option>
+          <option value="pt">🇧🇷 Português</option>
+          <option value="de">🇩🇪 Deutsch</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="nl">🇳🇱 Nederlands</option>
+        </select>
+      </div>
     </div>
     <h1 id="sTitle">SETTLE IT! DERBY</h1>
     <div class="card">
       <p id="sHint" style="margin-top:0;font-weight:700;"></p>
-      <input id="choices" value="Pizza, Sushi, Tacos, Burgers" aria-label="Choices" />
-      <button id="sDrop" class="btn" onclick="startRace()">🏁 DROP MARBLES!</button>
-      <div id="winnerBanner" style="font-size:1.3rem;font-weight:900;color:#C54308;min-height:32px;margin-top:6px;"></div>
+      <input id="choices" value="Pizza, Tacos, Burgers, Wings, BBQ, Sushi" aria-label="Choices" />
+      <div class="preset-row" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0 4px;">
+        <button class="btn btn-sec" style="padding:5px 10px;font-size:11.5px;min-height:30px;" type="button" onclick="applyPreset('food')">🍽️ Food</button>
+        <button class="btn btn-sec" style="padding:5px 10px;font-size:11.5px;min-height:30px;" type="button" onclick="applyPreset('squad')">👥 Squad</button>
+        <button class="btn btn-sec" style="padding:5px 10px;font-size:11.5px;min-height:30px;" type="button" onclick="applyPreset('movie')">🎬 Movie</button>
+        <button class="btn btn-sec" style="padding:5px 10px;font-size:11.5px;min-height:30px;" type="button" onclick="applyPreset('game')">🎮 Game</button>
+      </div>
+      <div class="action-row">
+        <button id="sDrop" class="btn" type="button" onclick="startRace()">🏁 DROP MARBLES!</button>
+        <button id="sharePollBtn" class="btn btn-sec" type="button" onclick="shareSettleLink()">🔗 SHARE LINK</button>
+        <button id="exportClipBtn" class="btn btn-sec" type="button" onclick="exportWinnerClip()">🎬 EXPORT 9:16 CLIP</button>
+      </div>
+      <div id="winnerBanner" style="font-size:1.3rem;font-weight:900;color:#FFD84D;min-height:32px;margin-top:6px;"></div>
+      <div id="clipStatus" style="font-size:0.9rem;font-weight:800;min-height:22px;color:var(--ink);"></div>
       <canvas id="track" width="440" height="520"></canvas>
       <p id="sUpsell" style="font-weight:800;margin-bottom:6px;"></p>
-      <a id="sCta" class="btn" href="https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=utm_source%3Dweb_settle_it">RACE 100 NAMES IN 3D ON GOOGLE PLAY</a>
+      <a id="sCta" class="btn" href="https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=utm_source%3Dweb_settle_it">RACE 100 NAMES IN 9 3D COURSES ON GOOGLE PLAY</a>
     </div>
-    <footer><a href="/critter-derby/">Critter Derby Home</a> · <a href="/critter-derby/privacy/">Privacy Policy</a></footer>
+    <footer><a href="/critter-derby/">Critter Derby Home</a> · <a href="/critter-derby/privacy/">Privacy Policy</a> · <a href="/critter-derby/terms/">Terms of Service</a></footer>
   </div>
   <script>
     const STR = {
-      'en': { pill:'FREE MARBLE RACE PICKER', title:'SETTLE IT! DERBY', hint:'Enter choices separated by commas and drop the marbles!', def:'Pizza, Sushi, Tacos, Burgers', drop:'🏁 DROP MARBLES!', racing:'Racing...', win:'🏆 WINNER: ', up:'Want 3D obstacle courses & up to 100 names at once?', cta:'RACE IN 3D ON GOOGLE PLAY' },
-      'zh-CN': { pill:'免费在线弹珠抽签器', title:'命运抽签赛！', hint:'输入选项（支持中文逗号或顿号分隔），让萌宠弹珠帮你做决定！', def:'火锅、奶茶、烧烤、寿司、披萨', drop:'🏁 发射弹珠！', racing:'冲刺中...', win:'🏆 冠军选择：', up:'想要体验 6 大 3D 赛道与 100 个名字同场抽签？', cta:'下载安卓完整 3D 版' },
-      'zh-TW': { pill:'免費線上彈珠抽籤器', title:'命運抽籤賽！', hint:'輸入選項（支援逗號或頓號分隔），交給彈珠決定今天吃什麼！', def:'火鍋、珍奶、燒肉、壽司、鹹酥雞', drop:'🏁 發射彈珠！', racing:'衝刺中...', win:'🏆 冠軍選擇：', up:'想玩 6 大 3D 機關賽道與 100 人名單同場大亂鬥？', cta:'下載 Android 完整 3D 版' },
-      'ja': { pill:'無料マーブル抽選メーカー', title:'おまかせ抽選レース！', hint:'候補をカンマ区切りで入力してマーブルを落とそう！', def:'寿司、ラーメン、焼肉、カレー、ピザ', drop:'🏁 スタート！', racing:'レース中...', win:'🏆 優勝：', up:'6つの3Dコース＆最大100名抽選はアプリ版で！', cta:'Google Play で3D版を遊ぶ' },
-      'ko': { pill:'무료 구슬 뽑기 레이스', title:'운명 결정 레이스!', hint:'항목을 쉼표로 입력하고 구슬을 떨어뜨리세요!', def:'삼겹살, 치킨, 떡볶이, 초밥, 피자', drop:'🏁 구슬 출발!', racing:'레이스 중...', win:'🏆 우승: ', up:'3D 장애물 트랙과 최대 100명 추첨을 원하시나요?', cta:'Google Play에서 3D로 플레이' }
+      'en': { pill:'FREE MARBLE RACE PICKER', title:'SETTLE IT! DERBY', hint:'Enter choices separated by commas and drop the marbles!', def:'Pizza, Tacos, Burgers, Wings, BBQ, Sushi', drop:'🏁 DROP MARBLES!', clipBtn:'🎬 EXPORT 9:16 CLIP', clipRendering:'Rendering 9:16 replay clip...', clipReady:'✅ 9:16 winner clip ready!', clipFallback:'📸 Saved 9:16 winner card PNG (video unsupported on this browser).', racing:'Racing...', win:'🏆 WINNER: ', up:'Want 9 wild 3D courses, collectible critters & up to 100 names at once?', cta:'RACE IN 3D ON GOOGLE PLAY' },
+      'zh-CN': { pill:'免费在线弹珠抽签器', title:'命运抽签赛！', hint:'输入选项（支持中文逗号或顿号分隔），让萌宠弹珠帮你做决定！', def:'火锅, 奶茶, 烧烤, 麻辣烫, 小龙虾, 烤鱼', drop:'🏁 发射弹珠！', clipBtn:'🎬 导出 9:16 夺冠短视频', clipRendering:'正在生成 9:16 冠军回放...', clipReady:'✅ 9:16 冠军视频已生成！', clipFallback:'📸 已保存 9:16 冠军战绩图（当前浏览器不支持录屏导出）。', racing:'冲刺中...', win:'🏆 冠军选择：', up:'想要体验 9 大 3D 赛道、各式萌宠与 100 个名字同场抽签？', cta:'下载安卓完整 3D 版' },
+      'zh-TW': { pill:'免費線上彈珠抽籤器', title:'命運抽籤賽！', hint:'輸入選項（支援逗號或頓號分隔），交給彈珠決定今天吃什麼！', def:'火鍋, 珍奶, 滷肉飯, 鹹酥雞, 牛肉麵, 燒肉', drop:'🏁 發射彈珠！', clipBtn:'🎬 匯出 9:16 冠軍短片', clipRendering:'正在生成 9:16 冠軍回放...', clipReady:'✅ 9:16 冠軍短片已匯出！', clipFallback:'📸 已儲存 9:16 冠軍戰績圖（此瀏覽器不支援錄影匯出）。', racing:'衝刺中...', win:'🏆 冠軍選擇：', up:'想玩 9 大 3D 機關賽道、各款萌寵與 100 人名單同場大亂鬥？', cta:'下載 Android 完整 3D 版' },
+      'ja': { pill:'無料マーブル抽選メーカー', title:'おまかせ抽選レース！', hint:'候補をカンマ区切りで入力してマーブルを落とそう！', def:'寿司, ラーメン, 焼肉, カレー, うどん, 唐揚げ', drop:'🏁 スタート！', clipBtn:'🎬 9:16 動画を書き出す', clipRendering:'9:16 優勝クリップ作成中...', clipReady:'✅ 9:16 優勝クリップを保存しました！', clipFallback:'📸 9:16 優勝カード画像を保存しました（動画非対応ブラウザ）。', racing:'レース中...', win:'🏆 優勝：', up:'9つの3Dコース＆多彩な動物マーブル＆最大100名抽選はアプリ版で！', cta:'Google Play で3D版を遊ぶ' },
+      'ko': { pill:'무료 구슬 뽑기 레이스', title:'운명 결정 레이스!', hint:'항목을 쉼표로 입력하고 구슬을 떨어뜨리세요!', def:'삼겹살, 치킨, 떡볶이, 마라탕, 초밥, 김치찌개', drop:'🏁 구슬 출발!', clipBtn:'🎬 9:16 클립 내보내기', clipRendering:'9:16 우승 클립 생성 중...', clipReady:'✅ 9:16 우승 클립 저장 완료!', clipFallback:'📸 9:16 우승 카드 이미지를 저장했습니다 (동영상 미지원 브라우저).', racing:'레이스 중...', win:'🏆 우승: ', up:'9개 3D 트랙, 다양한 동물 구슬, 최대 100명 추첨을 원하시나요?', cta:'Google Play에서 3D로 플레이' },
+      'es': { pill:'DECISOR DE CANICAS GRATIS', title:'¡DECÍDELO! DERBY', hint:'Escribe opciones separadas por comas y lanza las canicas.', def:'Tacos al Pastor, Pozole, Tortas, Quesadillas, Tamales, Sushi', drop:'🏁 ¡LANZAR CANICAS!', clipBtn:'🎬 EXPORTAR CLIP 9:16', clipRendering:'Renderizando clip 9:16...', clipReady:'✅ ¡Clip ganador 9:16 listo!', clipFallback:'📸 Tarjeta ganadora 9:16 guardada en PNG.', racing:'Corriendo...', win:'🏆 GANADOR: ', up:'¿Quieres 9 pistas 3D, mascotas coleccionables y hasta 100 nombres a la vez?', cta:'JUEGA EN 3D EN GOOGLE PLAY' },
+      'pt': { pill:'SORTEADOR DE BOLINHAS GRÁTIS', title:'DECIDA JÁ! DERBY', hint:'Digite opções separadas por vírgula e solte as bolinhas!', def:'Churrasco, Pizza, Açaí, Coxinha, Hambúrguer, Sushi', drop:'🏁 SOLTAR BOLINHAS!', clipBtn:'🎬 EXPORTAR CLIPE 9:16', clipRendering:'Gerando clipe 9:16...', clipReady:'✅ Clipe campeão 9:16 pronto!', clipFallback:'📸 Card campeão 9:16 salvo em PNG.', racing:'Correndo...', win:'🏆 VENCEDOR: ', up:'Quer 9 pistas 3D, pets colecionáveis e até 100 nomes ao mesmo tempo?', cta:'JOGUE EM 3D NO GOOGLE PLAY' },
+      'de': { pill:'GRATIS MURMEL-AUSLOSUNG', title:'ENTSCHEIDE ES! DERBY', hint:'Gib Optionen mit Komma getrennt ein und starte die Murmeln!', def:'Döner, Currywurst, Schnitzel, Pizza, Burger, Ramen', drop:'🏁 MURMELN STARTEN!', clipBtn:'🎬 9:16-CLIP EXPORTIEREN', clipRendering:'9:16-Siegerclip wird gerendert...', clipReady:'✅ 9:16-Siegerclip fertig!', clipFallback:'📸 9:16-Siegerkarte als PNG gespeichert.', racing:'Rennen läuft...', win:'🏆 SIEGER: ', up:'Lust auf 9 3D-Strecken, sammelbare Tiermurmeln und bis zu 100 Namen?', cta:'IN 3D BEI GOOGLE PLAY' },
+      'fr': { pill:'TIRAGE DE BILLES GRATUIT', title:'TRANCHE ! DERBY', hint:'Entre tes choix séparés par des virgules et lâche les billes !', def:'Crêpes, Burgers, Raclette, Galettes, Sushi, Pizza', drop:'🏁 LÂCHER LES BILLES !', clipBtn:'🎬 EXPORTER CLIP 9:16', clipRendering:'Rendu du clip 9:16...', clipReady:'✅ Clip gagnant 9:16 prêt !', clipFallback:'📸 Carte gagnante 9:16 enregistrée en PNG.', racing:'Course en cours...', win:'🏆 GAGNANT : ', up:'Envie de 9 pistes 3D, de billes à collectionner et jusqu’à 100 noms ?', cta:'JOUER EN 3D SUR GOOGLE PLAY' },
+      'nl': { pill:'GRATIS KNIKKERRACE KIEZER', title:'SETTLE IT! DERBY', hint:'Vul keuzes gescheiden door komma’s in en laat de knikkers rollen!', def:'Friet, Pannenkoeken, Kibbeling, Kapsalon, Sushi, Pizza', drop:'🏁 LAAT KNIKKERS ROLLEN!', clipBtn:'🎬 EXPORTEER 9:16 CLIP', clipRendering:'9:16 winnaar-clip renderen...', clipReady:'✅ 9:16 winnaar-clip klaar!', clipFallback:'📸 9:16 winnaarskaart PNG opgeslagen.', racing:'Aan het racen...', win:'🏆 WINNAAR: ', up:'Wil je 9 3D-banen, verzamelbare critters en tot 100 namen tegelijk?', cta:'SPEEL IN 3D OP GOOGLE PLAY' }
     };
+
+    const TZ_TO_ORIGIN = {
+      'Europe/London':'GB','Europe/Belfast':'GB','Europe/Dublin':'IE','Pacific/Auckland':'NZ',
+      'America/Toronto':'CA','America/Vancouver':'CA','America/Montreal':'CA','America/Edmonton':'CA',
+      'Asia/Kolkata':'IN','Asia/Calcutta':'IN','Asia/Singapore':'SG','Asia/Kuala_Lumpur':'MY',
+      'Asia/Manila':'PH','Africa/Johannesburg':'ZA','Asia/Shanghai':'CN','Asia/Chongqing':'CN',
+      'Asia/Taipei':'TW','Asia/Hong_Kong':'HK','Asia/Macau':'HK','Asia/Tokyo':'JP','Asia/Seoul':'KR',
+      'America/Mexico_City':'MX','America/Monterrey':'MX','America/Cancun':'MX','Europe/Madrid':'ES',
+      'America/Buenos_Aires':'AR','America/Montevideo':'UY','America/Bogota':'CO','America/Lima':'PE',
+      'America/Santiago':'CL','America/Sao_Paulo':'BR','Europe/Lisbon':'PT','Europe/Berlin':'DE',
+      'Europe/Vienna':'AT','Europe/Zurich':'CH','Europe/Paris':'FR','Europe/Brussels':'BE',
+      'Europe/Amsterdam':'NL','Europe/Rome':'IT','Asia/Bangkok':'TH','Asia/Ho_Chi_Minh':'VN',
+      'Asia/Saigon':'VN','Asia/Jakarta':'ID','Europe/Istanbul':'TR','Europe/Warsaw':'PL'
+    };
+
+    const ORIGIN_EN_CHOICES = {
+      US:'Pizza, Tacos, Burgers, Wings, BBQ, Sushi',
+      GB:"Fish & Chips, Curry, Nando's, Burgers, Pizza, Thai",
+      IE:"Fish & Chips, Curry, Nando's, Burgers, Pizza, Thai",
+      AU:'Fish & Chips, Thai, Parmy, Sushi, Burgers, Pizza',
+      NZ:'Fish & Chips, Thai, Parmy, Sushi, Burgers, Pizza',
+      CA:'Poutine, Shawarma, Sushi, Pizza, Burgers, Pho',
+      IN:'Biryani, Butter Chicken, Masala Dosa, Momos, Chaat, Pizza',
+      SG:'Chicken Rice, Laksa, Nasi Lemak, Satay, Roti Prata, Mala',
+      MY:'Chicken Rice, Laksa, Nasi Lemak, Satay, Roti Prata, Mala',
+      PH:'Sisig, Chickenjoy, Sinigang, Adobo, Lechon, Ramen',
+      ZA:"Braai, Bunny Chow, Gatsby, Nando's, Burgers, Pizza",
+      JP:'Sushi, Ramen, Yakiniku, Tonkatsu, Japanese Curry, Udon',
+      KR:'Korean BBQ, Fried Chicken, Tteokbokki, Bibimbap, Kimchi Stew, Ramen',
+      TW:'Hotpot, Boba Tea, Braised Pork Rice, Popcorn Chicken, Beef Noodles, Sushi',
+      HK:'Dim Sum, Cha Chaan Teng, Hotpot, Roast Goose, Wonton Noodles, Sushi',
+      MO:'Dim Sum, Cha Chaan Teng, Hotpot, Roast Goose, Wonton Noodles, Sushi',
+      CN:'Hotpot, Milk Tea, BBQ Skewers, Malatang, Dumplings, Roast Duck',
+      MX:'Tacos al Pastor, Pozole, Tortas, Quesadillas, Burritos, Sushi',
+      ES:'Tapas, Paella, Tortilla, Croquetas, Bocadillo, Pizza',
+      AR:'Asado, Empanadas, Milanesa, Pizza, Choripan, Pasta',
+      BR:'Churrasco, Pizza, Acai, Coxinha, Burgers, Sushi',
+      PT:'Francesinha, Bacalhau, Bifana, Peri-Peri Chicken, Sushi, Pizza',
+      DE:'Doner, Currywurst, Schnitzel, Pizza, Burgers, Ramen',
+      AT:'Wiener Schnitzel, Kasespatzle, Doner, Wurstel, Pizza, Sushi',
+      CH:'Fondue, Raclette, Rosti, Doner, Pizza, Sushi',
+      FR:'Crepes, Burgers, Raclette, Bistro Steak, Sushi, Pizza',
+      BE:'Frites, Moules, Waffles, Burgers, Pizza, Sushi',
+      NL:'Fries, Pancakes, Kibbeling, Kapsalon, Sushi, Pizza',
+      IT:'Pizza, Carbonara, Lasagna, Risotto, Panini, Gelato',
+      TH:'Pad Thai, Som Tum, Moo Kratha, Khao Soi, Boat Noodles, Shabu',
+      VN:'Pho, Banh Mi, Bun Cha, Com Tam, Hotpot, Iced Coffee',
+      ID:'Nasi Goreng, Satay, Bakso, Ayam Geprek, Martabak, Ramen',
+      TR:'Kebab, Lahmacun, Doner, Pide, Manti, Burgers',
+      PL:'Pierogi, Schabowy, Zapiekanka, Kebab, Pizza, Ramen'
+    };
+
+    const ORIGIN_NATIVE_CHOICES = {
+      CN:'火锅, 奶茶, 烧烤, 麻辣烫, 小龙虾, 烤鱼',
+      TW:'火鍋, 珍奶, 滷肉飯, 鹹酥雞, 牛肉麵, 燒肉',
+      HK:'點心, 茶餐廳, 打邊爐, 燒味, 車仔麵, 雲吞麵',
+      MO:'點心, 茶餐廳, 打邊爐, 燒味, 車仔麵, 雲吞麵',
+      JP:'寿司, ラーメン, 焼肉, カレー, うどん, 唐揚げ',
+      KR:'삼겹살, 치킨, 떡볶이, 마라탕, 초밥, 김치찌개',
+      MX:'Tacos al Pastor, Pozole, Tortas, Quesadillas, Tamales, Sushi',
+      ES:'Tapas, Paella, Tortilla, Croquetas, Bocadillo, Pizza',
+      AR:'Asado, Empanadas, Milanesa, Pizza, Choripán, Pasta',
+      UY:'Asado, Empanadas, Milanesa, Pizza, Choripán, Pasta',
+      CO:'Empanadas, Ceviche, Arepas, Pollo Asado, Hamburguesas, Pizza',
+      PE:'Empanadas, Ceviche, Arepas, Pollo Asado, Hamburguesas, Pizza',
+      CL:'Empanadas, Ceviche, Arepas, Pollo Asado, Hamburguesas, Pizza',
+      BR:'Churrasco, Pizza, Açaí, Coxinha, Hambúrguer, Sushi',
+      PT:'Francesinha, Bacalhau, Bifana, Frango Assado, Sushi, Pizza',
+      DE:'Döner, Currywurst, Schnitzel, Pizza, Burger, Ramen',
+      AT:'Wiener Schnitzel, Käsespätzle, Döner, Würstel, Pizza, Sushi',
+      CH:'Fondue, Raclette, Rösti, Döner, Pizza, Sushi',
+      FR:'Crêpes, Burgers, Raclette, Galettes, Sushi, Pizza',
+      BE:'Frites, Moules, Gaufres, Burgers, Pizza, Sushi',
+      NL:'Friet, Pannenkoeken, Kibbeling, Kapsalon, Sushi, Pizza'
+    };
+
+    const LANG_PRIMARY_ORIGIN = {
+      'en':'US','zh-CN':'CN','zh-TW':'TW','ja':'JP','ko':'KR',
+      'es':'MX','pt':'BR','de':'DE','fr':'FR','nl':'NL'
+    };
+
+    function normalizeChoicesList(raw) {
+      return String(raw || '').split(/[,，、;；\n]+/).map(x => x.trim()).filter(Boolean).join(', ');
+    }
+
+    const ALL_BUILT_IN_DEFAULTS = new Set([
+      '',
+      'Pizza, Sushi, Tacos, Burgers',
+      'Pizza, Sushi, Tacos, Burgers, Thai, Pasta',
+      ...Object.values(STR).map(s => s.def),
+      ...Object.values(ORIGIN_EN_CHOICES),
+      ...Object.values(ORIGIN_NATIVE_CHOICES)
+    ].map(normalizeChoicesList));
+
+    function isBuiltInDefaultChoices(raw) {
+      return ALL_BUILT_IN_DEFAULTS.has(normalizeChoicesList(raw));
+    }
+
+    function extractRegionFromLocaleTag(tag) {
+      if (!tag) return '';
+      const parts = String(tag).replace(/_/g, '-').split('-');
+      for (let i = 1; i < parts.length; i++) {
+        if (/^[A-Za-z]{2}$/.test(parts[i])) return parts[i].toUpperCase();
+      }
+      return '';
+    }
+
+    function resolveOriginCode(explicitOrigin, navLanguages, timeZone, langCode) {
+      const exp = String(explicitOrigin || '').trim().toUpperCase();
+      if (/^[A-Z]{2}$/.test(exp) && (ORIGIN_EN_CHOICES[exp] || ORIGIN_NATIVE_CHOICES[exp])) return exp;
+
+      const langs = Array.isArray(navLanguages) ? navLanguages : (navLanguages ? [navLanguages] : []);
+      for (const tag of langs) {
+        const reg = extractRegionFromLocaleTag(tag);
+        if (reg && (ORIGIN_EN_CHOICES[reg] || ORIGIN_NATIVE_CHOICES[reg])) return reg;
+      }
+
+      if (timeZone) {
+        if (TZ_TO_ORIGIN[timeZone]) return TZ_TO_ORIGIN[timeZone];
+        if (String(timeZone).startsWith('Australia/')) return 'AU';
+        if (String(timeZone).startsWith('America/Argentina/')) return 'AR';
+      }
+
+      return LANG_PRIMARY_ORIGIN[langCode] || 'US';
+    }
+
+    function resolveOriginChoices(originCode, langCode) {
+      const code = String(originCode || 'US').toUpperCase();
+      if (langCode === 'zh-CN') return ORIGIN_NATIVE_CHOICES.CN;
+      if (langCode === 'zh-TW') return (code === 'HK' || code === 'MO') ? ORIGIN_NATIVE_CHOICES.HK : ORIGIN_NATIVE_CHOICES.TW;
+      if (langCode === 'ja') return ORIGIN_NATIVE_CHOICES.JP;
+      if (langCode === 'ko') return ORIGIN_NATIVE_CHOICES.KR;
+      if (langCode === 'es') return ORIGIN_NATIVE_CHOICES[code] && ['ES','MX','AR','UY','CO','PE','CL'].includes(code) ? ORIGIN_NATIVE_CHOICES[code] : ORIGIN_NATIVE_CHOICES.MX;
+      if (langCode === 'pt') return code === 'PT' ? ORIGIN_NATIVE_CHOICES.PT : ORIGIN_NATIVE_CHOICES.BR;
+      if (langCode === 'de') return ['AT','CH','DE'].includes(code) ? ORIGIN_NATIVE_CHOICES[code] : ORIGIN_NATIVE_CHOICES.DE;
+      if (langCode === 'fr') {
+        if (code === 'CA') return 'Poutine, Crêpes, Tourtière, Smoked Meat, Burgers, Sushi';
+        if (code === 'BE') return ORIGIN_NATIVE_CHOICES.BE;
+        if (code === 'CH') return 'Fondue, Raclette, Crêpes, Burgers, Sushi, Pizza';
+        return ORIGIN_NATIVE_CHOICES.FR;
+      }
+      if (langCode === 'nl') return code === 'BE' ? 'Frieten, Stoofvlees, Wafels, Mosselen, Burgers, Pizza' : ORIGIN_NATIVE_CHOICES.NL;
+      if (ORIGIN_EN_CHOICES[code]) return ORIGIN_EN_CHOICES[code];
+      return STR[langCode] ? STR[langCode].def : ORIGIN_EN_CHOICES.US;
+    }
+
+    function detectLangForOrigin(originCode, rawLang) {
+      const raw = String(rawLang || 'en').toLowerCase();
+      if (raw.includes('zh-tw') || raw.includes('zh-hk') || raw.includes('zh-mo') || raw.includes('hant')) return 'zh-TW';
+      if (raw.startsWith('zh')) return 'zh-CN';
+      if (raw.startsWith('ja')) return 'ja';
+      if (raw.startsWith('ko')) return 'ko';
+      if (raw.startsWith('es')) return 'es';
+      if (raw.startsWith('pt')) return 'pt';
+      if (raw.startsWith('de')) return 'de';
+      if (raw.startsWith('fr')) return 'fr';
+      if (raw.startsWith('nl')) return 'nl';
+      return 'en';
+    }
+
     let curLang = 'en';
+    let curOrigin = 'US';
+    let userPickedOrigin = false;
     const cv = document.getElementById('track'), ctx = cv.getContext('2d');
-    const palette = ['#FF7A45','#47C5FF','#FF6E9F','#56C972','#FFB800','#A78BFA','#F97316','#14B8A6'];
+    const palette = ['#FF7A45','#47C5FF','#FF6E9F','#56C972','#FFB800','#38BDF8','#F97316','#14B8A6'];
+    const SETTLE_CRITTERS = ['capy','marmalade','yuzu','loki','peachy','boba','axolotl','donut','narwhal','mochi','party_duck','unicorn','dragon','yeti','nori','pip'];
+    const critterImgs = {};
+    SETTLE_CRITTERS.forEach(id => {
+      const im = new Image();
+      im.src = `../assets/critters/${id}.webp`;
+      critterImgs[id] = im;
+    });
     const pegs = [];
     for (let r = 0; r < 8; r++) {
       const cols = (r % 2 === 0) ? 6 : 5;
       const startX = (440 - (cols - 1) * 62) / 2;
-      for (let c = 0; c < cols; c++) pegs.push({ x: startX + c * 62, y: 95 + r * 46, r: 7 });
+      for (let c = 0; c < cols; c++) {
+        const isBumper = (r === 2 && c === 2) || (r === 4 && (c === 1 || c === 4)) || (r === 6 && c === 2);
+        pegs.push({ x: startX + c * 62, y: 95 + r * 46, r: isBumper ? 13 : 7, bumper: isBumper, pulse: 0 });
+      }
     }
-    let marbles = [], winner = null, animId = null;
-    function setLang(code) {
+    let marbles = [], winner = null, animId = null, historyFrames = [], clipExporting = false, lastStepMs = 0;
+
+    function syncOriginSelect(code) {
+      const sel = document.getElementById('originSel');
+      if (!sel) return;
+      const hasOpt = Array.from(sel.options || []).some(o => o.value === code);
+      sel.value = hasOpt ? code : 'AUTO';
+    }
+
+    function setOrigin(code) {
+      const choicesEl = document.getElementById('choices');
+      if (code === 'AUTO') {
+        userPickedOrigin = false;
+        const tz = (typeof Intl !== 'undefined' && Intl.DateTimeFormat) ? (Intl.DateTimeFormat().resolvedOptions().timeZone || '') : '';
+        curOrigin = resolveOriginCode('', navigator.languages || [navigator.language], tz, curLang);
+      } else {
+        userPickedOrigin = true;
+        curOrigin = code;
+      }
+      choicesEl.value = resolveOriginChoices(curOrigin, curLang);
+      startRace();
+    }
+
+    function setLang(code, forceOriginSync) {
       curLang = STR[code] ? code : 'en';
+      document.documentElement.lang = curLang;
       const s = STR[curLang];
       document.getElementById('langSel').value = curLang;
       document.getElementById('sPill').textContent = s.pill;
       document.getElementById('sTitle').textContent = s.title;
       document.getElementById('sHint').textContent = s.hint;
       document.getElementById('sDrop').textContent = s.drop;
+      document.getElementById('exportClipBtn').textContent = s.clipBtn;
+      document.getElementById('clipStatus').textContent = '';
       document.getElementById('sUpsell').textContent = s.up;
       document.getElementById('sCta').textContent = s.cta;
-      document.getElementById('choices').value = s.def;
+      const choicesEl = document.getElementById('choices');
+      if (!userPickedOrigin && !forceOriginSync && LANG_PRIMARY_ORIGIN[curLang]) {
+        curOrigin = LANG_PRIMARY_ORIGIN[curLang];
+        syncOriginSelect(curOrigin);
+      }
+      if (forceOriginSync || isBuiltInDefaultChoices(choicesEl.value)) {
+        choicesEl.value = resolveOriginChoices(curOrigin, curLang);
+      }
       startRace();
     }
+
     function startRace() {
       const s = STR[curLang];
       const items = document.getElementById('choices').value.split(/[,，、;；\n]+/).map(x => x.trim()).filter(Boolean).slice(0, 16);
       if (items.length < 2) items.push('A', 'B');
       winner = null;
+      historyFrames = [];
       document.getElementById('winnerBanner').textContent = s.racing;
+      document.getElementById('clipStatus').textContent = '';
       marbles = items.map((label, i) => ({
-        label, color: palette[i % palette.length],
+        label, color: palette[i % palette.length], species: SETTLE_CRITTERS[i % SETTLE_CRITTERS.length],
         x: 60 + (320 / Math.max(1, items.length - 1)) * i + (Math.random() - 0.5) * 10,
-        y: 28 + Math.random() * 10, vx: (Math.random() - 0.5) * 1.6, vy: 0, r: 14
+        y: 28 + Math.random() * 10, vx: (Math.random() - 0.5) * 1.6, vy: 0, r: 17
       }));
       if (animId) cancelAnimationFrame(animId);
+      lastStepMs = 0;
       step();
     }
     function step() {
+      const nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      const dt60 = lastStepMs > 0 ? Math.max(0.25, Math.min(2.0, ((nowMs - lastStepMs) / 1000) * 60)) : 1.0;
+      lastStepMs = nowMs;
       ctx.clearRect(0, 0, 440, 520);
       for (let x = 0; x < 440; x += 22) {
         ctx.fillStyle = ((x / 22) % 2 === 0) ? '#102A52' : '#FAFCFF';
         ctx.fillRect(x, 476, 22, 16);
       }
       for (const p of pegs) {
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = '#2563EB'; ctx.fill();
-        ctx.strokeStyle = '#FAFCFF'; ctx.lineWidth = 2; ctx.stroke();
+        if (p.pulse > 0.01) p.pulse *= Math.pow(0.84, dt60);
+        const pr = p.r + (p.pulse || 0) * 3.5;
+        ctx.beginPath(); ctx.arc(p.x, p.y, pr, 0, Math.PI * 2);
+        ctx.fillStyle = p.bumper ? '#F59E0B' : '#2563EB'; ctx.fill();
+        ctx.strokeStyle = p.bumper ? '#FEF08A' : '#FAFCFF'; ctx.lineWidth = p.bumper ? 3 : 2; ctx.stroke();
       }
       for (const m of marbles) {
-        m.vy += 0.22; m.x += m.vx; m.y += m.vy;
-        if (m.x < m.r + 10) { m.x = m.r + 10; m.vx = Math.abs(m.vx) * 0.75; }
-        if (m.x > 430 - m.r) { m.x = 430 - m.r; m.vx = -Math.abs(m.vx) * 0.75; }
+        m.vy = Math.min(6.2, m.vy + 0.14 * dt60);
+        m.x += m.vx * dt60;
+        m.y += m.vy * dt60;
+        if (m.x < m.r + 10) { m.x = m.r + 10; m.vx = Math.abs(m.vx) * 0.78 + 0.4; }
+        if (m.x > 430 - m.r) { m.x = 430 - m.r; m.vx = -Math.abs(m.vx) * 0.78 - 0.4; }
         for (const p of pegs) {
           const dx = m.x - p.x, dy = m.y - p.y, d = Math.hypot(dx, dy);
           if (d < m.r + p.r && d > 0.01) {
             const nx = dx / d, ny = dy / d;
             m.x = p.x + nx * (m.r + p.r + 0.5); m.y = p.y + ny * (m.r + p.r + 0.5);
-            const dot = m.vx * nx + m.vy * ny;
-            m.vx = (m.vx - 2 * dot * nx) * 0.72 + (Math.random() - 0.5) * 0.9;
-            m.vy = (m.vy - 2 * dot * ny) * 0.72;
+            if (p.bumper) {
+              m.vx = nx * 4.6 + (Math.random() - 0.5) * 1.1;
+              m.vy = ny * 4.2;
+              p.pulse = 1;
+            } else {
+              const dot = m.vx * nx + m.vy * ny;
+              m.vx = (m.vx - 2 * dot * nx) * 0.76 + (Math.random() - 0.5) * 0.95;
+              m.vy = (m.vy - 2 * dot * ny) * 0.76;
+            }
           }
         }
         if (!winner && m.y >= 476) {
           winner = m;
           document.getElementById('winnerBanner').textContent = STR[curLang].win + m.label + '!';
         }
-        ctx.beginPath(); ctx.arc(m.x, Math.min(m.y, 500), m.r, 0, Math.PI * 2);
-        ctx.fillStyle = m.color; ctx.fill();
-        ctx.strokeStyle = '#3E1F09'; ctx.lineWidth = 2.5; ctx.stroke();
-        ctx.beginPath(); ctx.arc(m.x - 4, Math.min(m.y, 500) - 4, 3.5, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fill();
-        ctx.fillStyle = '#3E1F09'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(m.label, m.x, Math.min(m.y, 500) - 19);
+        const my = Math.min(m.y, 496);
+        const im = critterImgs[m.species];
+        if (im && im.complete && im.naturalWidth > 0) {
+          ctx.drawImage(im, m.x - m.r - 2, my - m.r - 2, (m.r + 2) * 2, (m.r + 2) * 2);
+        } else {
+          ctx.beginPath(); ctx.arc(m.x, my, m.r, 0, Math.PI * 2);
+          ctx.fillStyle = m.color; ctx.fill();
+          ctx.strokeStyle = '#0E1A33'; ctx.lineWidth = 2.5; ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(14,26,51,0.88)';
+        const lw = Math.max(38, ctx.measureText(m.label).width + 12);
+        drawRoundedBox(ctx, m.x - lw / 2, my - m.r - 21, lw, 16, 8);
+        ctx.fill();
+        ctx.fillStyle = '#FFFDF7'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(m.label, m.x, my - m.r - 9);
       }
+      historyFrames.push(marbles.map(m => ({ x: m.x, y: Math.min(m.y, 496), color: m.color, species: m.species, label: m.label, r: m.r })));
+      if (historyFrames.length > 72) historyFrames.shift();
       if (marbles.some(m => m.y < 500)) animId = requestAnimationFrame(step);
     }
-    const raw = (navigator.language || 'en').toLowerCase();
-    setLang(raw.includes('zh-tw') || raw.includes('zh-hk') || raw.includes('hant') ? 'zh-TW' : raw.startsWith('zh') ? 'zh-CN' : raw.startsWith('ja') ? 'ja' : raw.startsWith('ko') ? 'ko' : 'en');
+    function drawRoundedBox(ectx, x, y, w, h, rad) {
+      ectx.beginPath();
+      if (typeof ectx.roundRect === 'function') {
+        ectx.roundRect(x, y, w, h, rad);
+      } else {
+        ectx.moveTo(x + rad, y);
+        ectx.lineTo(x + w - rad, y);
+        ectx.lineTo(x + w, y + rad);
+        ectx.lineTo(x + w, y + h - rad);
+        ectx.lineTo(x + w - rad, y + h);
+        ectx.lineTo(x + rad, y + h);
+        ectx.lineTo(x, y + h - rad);
+        ectx.lineTo(x, y + rad);
+        ectx.closePath();
+      }
+    }
+    function renderClipFrame(ectx, frameIdx, totalFrames, snapList, champ) {
+      const W = 540, H = 960;
+      const grad = ectx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, '#0E1A33');
+      grad.addColorStop(0.55, '#132850');
+      grad.addColorStop(1, '#1B2F57');
+      ectx.fillStyle = grad;
+      ectx.fillRect(0, 0, W, H);
+
+      drawRoundedBox(ectx, 36, 36, W - 72, 74, 24);
+      ectx.fillStyle = '#102A52'; ectx.fill();
+      ectx.strokeStyle = '#FFD84D'; ectx.lineWidth = 3; ectx.stroke();
+      ectx.fillStyle = '#FFD84D'; ectx.font = 'bold 24px sans-serif'; ectx.textAlign = 'center';
+      ectx.fillText('CRITTER DERBY • SETTLE IT! 9:16', W / 2, 82);
+
+      const replayCutoff = Math.max(1, snapList.length);
+      if (frameIdx < replayCutoff && snapList.length > 0) {
+        const boardX = 50, boardY = 140, boardW = 440, boardH = 520;
+        drawRoundedBox(ectx, boardX, boardY, boardW, boardH, 22);
+        ectx.fillStyle = '#DCEFFE'; ectx.fill();
+        ectx.strokeStyle = '#3B82F6'; ectx.lineWidth = 4; ectx.stroke();
+        for (let x = 0; x < 440; x += 22) {
+          ectx.fillStyle = ((x / 22) % 2 === 0) ? '#102A52' : '#FAFCFF';
+          ectx.fillRect(boardX + x, boardY + 476, 22, 16);
+        }
+        for (const p of pegs) {
+          ectx.beginPath(); ectx.arc(boardX + p.x, boardY + p.y, p.r, 0, Math.PI * 2);
+          ectx.fillStyle = '#2563EB'; ectx.fill();
+          ectx.strokeStyle = '#FAFCFF'; ectx.lineWidth = 2; ectx.stroke();
+        }
+        const snap = snapList[Math.min(frameIdx, snapList.length - 1)];
+        for (const m of snap) {
+          const im = critterImgs[m.species];
+          if (im && im.complete && im.naturalWidth > 0) {
+            ectx.drawImage(im, boardX + m.x - m.r - 2, boardY + m.y - m.r - 2, (m.r + 2) * 2, (m.r + 2) * 2);
+          } else {
+            ectx.beginPath(); ectx.arc(boardX + m.x, boardY + m.y, m.r, 0, Math.PI * 2);
+            ectx.fillStyle = m.color; ectx.fill();
+            ectx.strokeStyle = '#102A52'; ectx.lineWidth = 2.5; ectx.stroke();
+          }
+          ectx.fillStyle = '#102A52'; ectx.font = 'bold 12px sans-serif'; ectx.textAlign = 'center';
+          ectx.fillText(m.label, boardX + m.x, boardY + m.y - 21);
+        }
+      } else {
+        drawRoundedBox(ectx, 40, 168, W - 80, 510, 30);
+        ectx.fillStyle = '#FAFCFF'; ectx.fill();
+        ectx.strokeStyle = '#FFD84D'; ectx.lineWidth = 5; ectx.stroke();
+
+        const conf = ['#FFA53B', '#47C5FF', '#56C972', '#FFD84D', '#F97316'];
+        for (let i = 0; i < 18; i++) {
+          const cx = 75 + ((i * 67 + frameIdx * 7) % (W - 150));
+          const cy = 200 + ((i * 53 + frameIdx * 11) % 420);
+          ectx.beginPath(); ectx.arc(cx, cy, 6, 0, Math.PI * 2);
+          ectx.fillStyle = conf[i % conf.length]; ectx.fill();
+        }
+        ectx.fillStyle = '#D97706'; ectx.font = 'bold 34px sans-serif'; ectx.textAlign = 'center';
+        ectx.fillText('🏆 WINNER LOCKED!', W / 2, 260);
+        const cim = critterImgs[champ.species];
+        if (cim && cim.complete && cim.naturalWidth > 0) {
+          ectx.drawImage(cim, W / 2 - 90, 320, 180, 180);
+        } else {
+          ectx.beginPath(); ectx.arc(W / 2, 410, 88, 0, Math.PI * 2);
+          ectx.fillStyle = champ.color; ectx.fill();
+          ectx.strokeStyle = '#102A52'; ectx.lineWidth = 6; ectx.stroke();
+        }
+        ectx.fillStyle = '#102A52'; ectx.font = 'bold 42px sans-serif';
+        ectx.fillText(champ.label, W / 2, 560);
+        ectx.fillStyle = '#2563EB'; ectx.font = 'bold 20px sans-serif';
+        ectx.fillText('9 WILD 3D COURSES • 100-MARBLE DERBY', W / 2, 616);
+      }
+
+      drawRoundedBox(ectx, 48, 726, W - 96, 108, 22);
+      ectx.fillStyle = '#132850'; ectx.fill();
+      ectx.strokeStyle = '#FFD84D'; ectx.lineWidth = 3; ectx.stroke();
+      ectx.fillStyle = '#FFFFFF'; ectx.font = 'bold 26px sans-serif'; ectx.textAlign = 'center';
+      ectx.fillText('WINNER: ' + champ.label, W / 2, 772);
+      ectx.fillStyle = '#FFD84D'; ectx.font = 'bold 18px sans-serif';
+      ectx.fillText('dumhawk.com/critter-derby/settle-it/', W / 2, 810);
+
+      drawRoundedBox(ectx, 64, 862, W - 128, 60, 28);
+      ectx.fillStyle = '#EA580C'; ectx.fill();
+      ectx.strokeStyle = '#FAFCFF'; ectx.lineWidth = 2.5; ectx.stroke();
+      ectx.fillStyle = '#FFFFFF'; ectx.font = 'bold 18px sans-serif';
+      const clipCta = (STR[curLang] && STR[curLang].cta) || 'PLAY FREE ON GOOGLE PLAY';
+      ectx.fillText(clipCta.slice(0, 30), W / 2, 899);
+    }
+    function applyPreset(kind) {
+      const choicesEl = document.getElementById('choices');
+      if (!choicesEl) return;
+      if (kind === 'food') {
+        choicesEl.value = resolveOriginChoices(curOrigin, curLang);
+      } else if (kind === 'squad') {
+        const squads = {
+          'zh-CN': '小明, 小红, 阿强, 婷婷, 大伟, 思思',
+          'zh-TW': '冠宇, 宜庭, 家豪, 怡君, 柏翰, 雅婷',
+          'ja': 'ハルト, ユイ, レン, アオイ, ソウタ, ヒナ',
+          'ko': '민준, 서연, 도윤, 지우, 하준, 서아',
+          'es': 'Mateo, Sofía, Santiago, Valentina, Diego, Lucía',
+          'pt': 'Miguel, Helena, Arthur, Alice, Theo, Laura',
+          'de': 'Lukas, Emma, Leon, Mia, Jonas, Hannah',
+          'fr': 'Lucas, Jade, Léo, Louise, Gabriel, Emma',
+          'nl': 'Noah, Emma, Sem, Julia, Liam, Mila'
+        };
+        choicesEl.value = squads[curLang] || (curOrigin === 'GB' ? 'Oliver, Amelia, Harry, Isla, Jack, Ava' : 'Alex, Jordan, Sam, Maya, Chris, Taylor');
+      } else if (kind === 'movie') {
+        choicesEl.value = 'Action, Comedy, Sci-Fi, Anime, Thriller, Mystery';
+      } else {
+        choicesEl.value = 'Critter Derby, Mario Kart, Smash, Valorant, Minecraft, Rocket League';
+      }
+      startRace();
+    }
+    function triggerBlobDownload(url, filename) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild && document.body.appendChild(a);
+      a.click && a.click();
+    }
+    function exportWinnerPngFallback(ectx, exportCanvas, totalFrames, snapList, champ, statusEl, s) {
+      renderClipFrame(ectx, totalFrames - 1, totalFrames, snapList, champ);
+      const dataUrl = exportCanvas.toDataURL('image/png');
+      triggerBlobDownload(dataUrl, 'critter-derby-settle-it-9x16.png');
+      statusEl.textContent = s.clipFallback;
+    }
+    function exportWinnerClip() {
+      if (clipExporting) return;
+      const s = STR[curLang];
+      const statusEl = document.getElementById('clipStatus');
+      const sorted = marbles.slice().sort((a, b) => b.y - a.y);
+      const champ = winner || sorted[0] || { label: 'Winner', color: '#FFB800' };
+      const snapList = historyFrames.length > 0
+        ? historyFrames.slice()
+        : [marbles.map(m => ({ x: m.x, y: Math.min(m.y, 500), color: m.color, label: m.label, r: m.r }))];
+
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = 540;
+      exportCanvas.height = 960;
+      const ectx = exportCanvas.getContext('2d');
+      const totalFrames = Math.max(snapList.length + 36, 48);
+      renderClipFrame(ectx, 0, totalFrames, snapList, champ);
+
+      if (typeof MediaRecorder !== 'undefined' && typeof exportCanvas.captureStream === 'function') {
+        clipExporting = true;
+        statusEl.textContent = s.clipRendering;
+        let finished = false;
+        try {
+          const stream = exportCanvas.captureStream(30);
+          const candidates = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+          let chosenMime = '';
+          if (typeof MediaRecorder.isTypeSupported === 'function') {
+            for (const cand of candidates) {
+              if (MediaRecorder.isTypeSupported(cand)) { chosenMime = cand; break; }
+            }
+          }
+          let recorder;
+          try {
+            recorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+          } catch (_) {
+            chosenMime = '';
+            recorder = new MediaRecorder(stream);
+          }
+          const chunks = [];
+          recorder.ondataavailable = (ev) => {
+            if (ev && ev.data && ev.data.size > 0) chunks.push(ev.data);
+          };
+          recorder.onerror = () => {
+            if (finished) return;
+            finished = true;
+            clipExporting = false;
+            exportWinnerPngFallback(ectx, exportCanvas, totalFrames, snapList, champ, statusEl, s);
+          };
+          recorder.onstop = () => {
+            if (finished) return;
+            finished = true;
+            clipExporting = false;
+            if (chunks.length === 0) {
+              exportWinnerPngFallback(ectx, exportCanvas, totalFrames, snapList, champ, statusEl, s);
+              return;
+            }
+            const outMime = chosenMime || 'video/webm';
+            const ext = outMime.includes('mp4') ? 'mp4' : 'webm';
+            const blob = new Blob(chunks, { type: outMime });
+            const blobUrl = URL.createObjectURL(blob);
+            triggerBlobDownload(blobUrl, 'critter-derby-settle-it-9x16.' + ext);
+            statusEl.textContent = s.clipReady;
+            if (typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof File === 'function') {
+              try {
+                const file = new File([blob], 'critter-derby-settle-it-9x16.' + ext, { type: outMime });
+                navigator.share({ title: 'Critter Derby Winner', files: [file] }).catch(() => {});
+              } catch (_) {}
+            }
+          };
+          recorder.start();
+          let frame = 1;
+          function nextClipFrame() {
+            if (finished) return;
+            if (frame < totalFrames) {
+              renderClipFrame(ectx, frame, totalFrames, snapList, champ);
+              frame++;
+              requestAnimationFrame(nextClipFrame);
+            } else {
+              try {
+                recorder.stop();
+              } catch (_) {
+                if (!finished) {
+                  finished = true;
+                  clipExporting = false;
+                  exportWinnerPngFallback(ectx, exportCanvas, totalFrames, snapList, champ, statusEl, s);
+                }
+              }
+            }
+          }
+          requestAnimationFrame(nextClipFrame);
+        } catch (_) {
+          if (!finished) {
+            finished = true;
+            clipExporting = false;
+            exportWinnerPngFallback(ectx, exportCanvas, totalFrames, snapList, champ, statusEl, s);
+          }
+        }
+      } else {
+        exportWinnerPngFallback(ectx, exportCanvas, totalFrames, snapList, champ, statusEl, s);
+      }
+    }
+
+    function currentChoicesList() {
+      const el = document.getElementById('choices');
+      const raw = (el && el.value) ? el.value : '';
+      return raw.split(/[,，、;；|\n]+/).map(s => s.trim()).filter(Boolean).slice(0, 32);
+    }
+
+    function syncSettleCtaLink() {
+      const cta = document.getElementById('sCta');
+      if (!cta) return;
+      const list = currentChoicesList();
+      const ref = new URLSearchParams();
+      ref.set('utm_source', 'web_settle_it');
+      if (list.length >= 2) {
+        ref.set('choices', list.slice(0, 12).join('|'));
+      }
+      cta.href = 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' + encodeURIComponent(ref.toString());
+    }
+
+    async function shareSettleLink() {
+      const list = currentChoicesList();
+      const statusEl = document.getElementById('clipStatus');
+      const q = new URLSearchParams();
+      if (list.length >= 2) q.set('choices', list.join('|'));
+      if (typeof curLang === 'string' && curLang) q.set('lang', curLang);
+      const url = 'https://dumhawk.com/critter-derby/settle-it/' + (q.toString() ? ('?' + q.toString()) : '');
+      const text = '🎲 Help us decide in Critter Derby Settle It! ' + list.slice(0, 4).join(' vs ') + ' — ' + url;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: 'Critter Derby Settle It!', text, url });
+          if (statusEl) statusEl.textContent = '✅ Share link sent!';
+          return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(url);
+          if (statusEl) statusEl.textContent = '✅ Shareable poll link copied!';
+          return;
+        }
+      } catch (_) {}
+      if (statusEl) statusEl.textContent = url;
+    }
+
+    (function initOriginAndLanguage() {
+      const params = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
+      const paramOrigin = (params.get('origin') || '').trim().toUpperCase();
+      const paramLang = (params.get('lang') || '').trim();
+      const rawChoicesParam = (params.get('choices') || '').trim();
+      const parsedChoices = rawChoicesParam
+        ? rawChoicesParam.split(/[|,，、;；]+/).map(s => s.trim()).filter(Boolean).slice(0, 32)
+        : [];
+      const tz = (typeof Intl !== 'undefined' && Intl.DateTimeFormat) ? (Intl.DateTimeFormat().resolvedOptions().timeZone || '') : '';
+      const navLangs = (typeof navigator !== 'undefined' && navigator.languages && navigator.languages.length)
+        ? navigator.languages
+        : [(typeof navigator !== 'undefined' && navigator.language) || 'en'];
+      const detectedLang = STR[paramLang] ? paramLang : detectLangForOrigin(paramOrigin, navLangs[0]);
+      curOrigin = resolveOriginCode(paramOrigin, navLangs, tz, detectedLang);
+      userPickedOrigin = /^[A-Z]{2}$/.test(paramOrigin);
+      syncOriginSelect(curOrigin);
+      const choicesInput = document.getElementById('choices');
+      if (parsedChoices.length >= 2 && choicesInput) {
+        choicesInput.value = parsedChoices.join(', ');
+      }
+      setLang(detectedLang, parsedChoices.length < 2);
+      if (choicesInput && choicesInput.addEventListener) {
+        choicesInput.addEventListener('input', syncSettleCtaLink);
+      }
+      syncSettleCtaLink();
+    })();
   </script>
 </body>
 </html>

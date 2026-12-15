@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Join My Derby Club — Critter Derby</title>
+  <meta name="description" content="Join a weekly Critter Derby Club to climb Trophy Chest tiers, chat with teammates, and launch club races!" />
+  <link rel="canonical" href="https://dumhawk.com/critter-derby/club/" />
+  <link rel="icon" type="image/png" href="/critter-derby/icon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://dumhawk.com/critter-derby/club/" />
+  <meta property="og:title" content="🛡️ Join My Club — Critter Derby" />
+  <meta property="og:description" content="Join a weekly Critter Derby Club to unlock group chest rewards and race together!" />
+  <meta property="og:image" content="https://dumhawk.com/critter-derby/assets/og-card-1200x630.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="🛡️ Join My Club — Critter Derby" />
+  <meta name="twitter:description" content="Join a weekly Critter Derby Club to unlock group chest rewards and race together!" />
+  <meta name="twitter:image" content="https://dumhawk.com/critter-derby/assets/og-card-1200x630.png" />
+  <style>
+:root { --surface:#15294F; --border:#FFD84D; --gold:#FFD84D; --cta:#EA580C; --cta-dark:#9A3412; --ink:#F4F8FF; --muted:#B6D0F5; --footer:#C4DAFF; }
+* { box-sizing:border-box; font-family: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, sans-serif; }
+body { margin:0; background:linear-gradient(180deg, rgba(9,19,38,0.82), rgba(16,36,72,0.92)), url('../assets/bg_podium_stage.jpg') center/cover fixed no-repeat; color:var(--ink); min-height:100vh; }
+.wrap { max-width:860px; margin:0 auto; padding:28px 18px 64px; text-align:center; }
+.card { background:rgba(21,41,79,0.94); border:2.5px solid var(--border); border-radius:28px; padding:26px 22px; box-shadow:0 20px 44px rgba(4,12,30,0.55); margin-top:20px; text-align:left; }
+.hero { text-align:center; }
+.badge-row { display:flex; justify-content:center; align-items:center; gap:14px; margin:8px 0 10px; }
+.badge-row img { width:76px; height:76px; object-fit:contain; filter:drop-shadow(0 8px 12px rgba(4,12,30,0.55)); }
+h1 { font-size:clamp(2rem,5vw,3.2rem); margin:8px 0; color:#FFFFFF; text-shadow:0 4px 0 #102A52, 0 8px 18px rgba(4,12,30,0.52); paint-order:stroke fill; -webkit-text-stroke:1.5px #102A52; font-weight:900; }
+.pill { display:inline-block; background:#0A1633; color:#FFD84D; border:2px solid var(--gold); border-radius:999px; padding:6px 16px; font-weight:900; font-size:0.86rem; letter-spacing:0.05em; }
+.code-pill { display:inline-block; background:#0A1633; border:2.5px solid var(--gold); border-radius:18px; padding:10px 26px; font-size:2.4rem; font-weight:900; letter-spacing:0.14em; color:#FFD84D; margin:8px 0 18px; }
+.btn { display:inline-block; background:linear-gradient(180deg,#FF8C1A,var(--cta)); color:#fff; text-decoration:none; font-weight:900; font-size:1.06rem; padding:14px 24px; border-radius:999px; border:3px solid #FAFCFF; box-shadow:0 5px 0 var(--cta-dark), 0 10px 22px rgba(4,12,30,0.40); cursor:pointer; margin:8px 6px; }
+p { color:var(--muted); font-weight:700; }
+footer { margin-top:36px; font-size:0.9rem; color:var(--footer); font-weight:700; }
+footer a { color:var(--footer); margin:0 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="pill">🛡️ WEEKLY CLUB CHESTS &amp; RACES</span>
+    <h1>JOIN MY CLUB!</h1>
+    <div class="card hero">
+      <div class="badge-row">
+        <img src="../assets/critters/capy.webp" alt="Capy" />
+        <img src="../assets/critters/donut.webp" alt="Donut" />
+        <img src="../assets/critters/party_duck.webp" alt="Party Duck" />
+      </div>
+      <p style="font-size:1.08rem;font-weight:800;color:#FFFFFF;margin-bottom:4px;">Club Invite Code:</p>
+      <div id="codeBox" class="code-pill">CLUB</div>
+      <p>Open <strong>Critter Derby</strong> to join this club, earn weekly Trophy Chest milestones together, and drop into club-only races!</p>
+      <div>
+        <a id="openAppLink" class="btn" style="background:linear-gradient(180deg,#3B82F6,#1D5BD6);box-shadow:0 5px 0 #103A96;" href="intent://dumhawk.com/critter-derby/club/#Intent;scheme=https;package=com.critterderby.app;end">OPEN IN CRITTER DERBY APP</a>
+        <button id="copyBtn" class="btn" type="button" style="background:linear-gradient(180deg,#2563EB,#1E40AF);box-shadow:0 5px 0 #102A52;">📋 COPY CLUB CODE</button>
+        <a id="playLink" class="btn" href="https://play.google.com/store/apps/details?id=com.critterderby.app">OPEN / INSTALL ON GOOGLE PLAY</a>
+        <a id="webPlayFallback" class="btn" style="background:#0A1633;color:#FFD84D;border-color:#FFD84D;box-shadow:0 5px 0 #050C1C;" href="/critter-derby/play/">TRY FREE 3D BROWSER RACE</a>
+      </div>
+      <p id="copyNote" style="font-size:0.9rem;font-weight:800;color:#FFD84D;min-height:1.2em;margin-top:8px;"></p>
+    </div>
+    <footer>
+      © 2026 DUMHAWK · <a href="/critter-derby/">Critter Derby</a> · <a href="/critter-derby/play/">Play 3D</a> · <a href="/critter-derby/privacy/">Privacy</a>
+    </footer>
+  </div>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const pathSegs = (location.pathname || '').split('/').filter(Boolean);
+    const tailSeg = pathSegs.length ? decodeURIComponent(pathSegs[pathSegs.length - 1]) : '';
+    const ignored = new Set(['club', 'critter-derby', 'index.html']);
+    const pathCode = (!ignored.has(tailSeg.toLowerCase()) && /^[a-z0-9]{4,8}$/i.test(tailSeg)) ? tailSeg : '';
+    const rawCode = (params.get('code') || params.get('club') || pathCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+    const hasRealCode = rawCode.length >= 4;
+    const code = hasRealCode ? rawCode : 'CLUB';
+    document.getElementById('codeBox').textContent = code;
+    const playUrl = hasRealCode
+      ? ('https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' + encodeURIComponent('utm_source=club_invite&club=' + code))
+      : 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=utm_source%3Dclub_invite';
+    document.getElementById('playLink').href = playUrl;
+    const appLink = document.getElementById('openAppLink');
+    if (appLink) {
+      appLink.href = 'intent://dumhawk.com/critter-derby/club/?code=' + encodeURIComponent(code) + '#Intent;scheme=https;package=com.critterderby.app;S.browser_fallback_url=' + encodeURIComponent(playUrl) + ';end';
+      const ua = navigator.userAgent || '';
+      if (ua && !/Android/i.test(ua) && appLink.style) {
+        appLink.style.display = 'none';
+      }
+    }
+    const webPlay = document.getElementById('webPlayFallback');
+    if (webPlay) {
+      webPlay.href = hasRealCode ? ('/critter-derby/play/?club=' + encodeURIComponent(code)) : '/critter-derby/play/';
+    }
+    const copyBtn = document.getElementById('copyBtn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(code);
+          document.getElementById('copyNote').textContent = 'Copied Club ' + code + '!';
+        } catch (_) {
+          document.getElementById('copyNote').textContent = 'Club Code: ' + code;
+        }
+      });
+    }
+  </script>
+</body>
+</html>
