@@ -77,12 +77,16 @@ footer a { color:var(--footer); margin:0 8px; }
     }
     document.getElementById('codeBox').textContent = code;
     const ref = new URLSearchParams();
-    ref.set('utm_source', 'custom_track');
+    ref.set('utm_source', params.get('utm_source') || 'custom_track');
     if (hasRealTrack) {
       ref.set('track', code);
       if (rawTitle) {
         ref.set('n', rawTitle);
       }
+    }
+    for (const uk of ['utm_medium', 'utm_campaign']) {
+      const uv = params.get(uk);
+      if (uv !== null && uv !== '') ref.set(uk, uv);
     }
     const playUrl = 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' + encodeURIComponent(ref.toString());
     document.getElementById('playLink').href = playUrl;

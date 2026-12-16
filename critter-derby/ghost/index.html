@@ -64,8 +64,8 @@ footer a { color:var(--footer); margin:0 8px; }
     const t = hasValidT ? (parsedT / 1000).toFixed(2) + 's' : 'their record';
     document.getElementById('desc').textContent = n + ' challenged you to beat ' + t + ' in Critter Derby!';
     const ref = new URLSearchParams();
-    ref.set('utm_source', 'ghost_challenge');
-    for (const key of ['ghost', 'c', 's', 't', 'k', 'n']) {
+    ref.set('utm_source', p.get('utm_source') || 'ghost_challenge');
+    for (const key of ['ghost', 'c', 's', 't', 'k', 'n', 'utm_medium', 'utm_campaign']) {
       if (key === 't') {
         if (hasValidT) {
           ref.set('t', String(parsedT));

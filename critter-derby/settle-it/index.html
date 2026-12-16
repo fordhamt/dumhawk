@@ -675,11 +675,16 @@ footer a { color:var(--footer); margin:0 8px; }
     function syncSettleCtaLink() {
       const cta = document.getElementById('sCta');
       if (!cta) return;
+      const pageParams = new URLSearchParams(location.search);
       const list = currentChoicesList();
       const ref = new URLSearchParams();
-      ref.set('utm_source', 'web_settle_it');
+      ref.set('utm_source', pageParams.get('utm_source') || 'web_settle_it');
       if (list.length >= 2) {
         ref.set('choices', list.slice(0, 12).join('|'));
+      }
+      for (const uk of ['utm_medium', 'utm_campaign']) {
+        const uv = pageParams.get(uk);
+        if (uv !== null && uv !== '') ref.set(uk, uv);
       }
       cta.href = 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' + encodeURIComponent(ref.toString());
     }

@@ -374,7 +374,9 @@
       // Preserve incoming friend referral, room, ghost, track, club, gift, or creator attribution into Play Store & Home CTAs!
       const refOut = new URLSearchParams();
       refOut.set('utm_source', params.get('utm_source') || 'playable');
-      refOut.set('utm_campaign', 'instant_race');
+      refOut.set('utm_campaign', params.get('utm_campaign') || 'instant_race');
+      const utmMed = params.get('utm_medium');
+      if (utmMed !== null && utmMed !== '') refOut.set('utm_medium', utmMed);
       refOut.set('starter', 'capy');
       for (const k of ['ref', 'room', 'track', 'n', 'ghost', 'c', 's', 't', 'k', 'gift', 'club', 'creator']) {
         const v = params.get(k);

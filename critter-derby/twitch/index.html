@@ -370,10 +370,17 @@
       }
       const playEl = document.getElementById('creatorPlayBtn');
       if (playEl) {
+        const pageParams = new URLSearchParams(location.search);
         const cleanCreator = rawCh.replace(/[^a-z0-9_]/g, '').slice(0, 25);
         const hasRealCreator = cleanCreator.length >= 2 && cleanCreator !== 'yourchannel';
-        const refVal = hasRealCreator ? ('utm_source=twitch&creator=' + cleanCreator) : 'utm_source=twitch';
-        playEl.href = `https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=${encodeURIComponent(refVal)}`;
+        const ref = new URLSearchParams();
+        ref.set('utm_source', pageParams.get('utm_source') || 'twitch');
+        if (hasRealCreator) ref.set('creator', cleanCreator);
+        for (const uk of ['utm_medium', 'utm_campaign']) {
+          const uv = pageParams.get(uk);
+          if (uv !== null && uv !== '') ref.set(uk, uv);
+        }
+        playEl.href = `https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=${encodeURIComponent(ref.toString())}`;
       }
     }
     async function copyCreatorInviteUrl() {

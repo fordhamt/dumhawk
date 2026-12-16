@@ -246,10 +246,16 @@ footer a { color:var(--footer); margin:0 8px; }
       document.getElementById('tHint').textContent = c.hint;
       document.getElementById('tCardName').textContent = parseStickerLabel(validCode);
       document.getElementById('codeDisplay').textContent = validCode || c.empty;
-      const playUrl = validCode
-        ? ('https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' +
-          encodeURIComponent('utm_source=sticker_gift&gift=' + validCode))
-        : 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=utm_source%3Dsticker_gift';
+      const ref = new URLSearchParams();
+      ref.set('utm_source', params.get('utm_source') || 'sticker_gift');
+      if (validCode) ref.set('gift', validCode);
+      for (const uk of ['utm_medium', 'utm_campaign']) {
+        const uv = params.get(uk);
+        if (uv !== null && uv !== '') ref.set(uk, uv);
+      }
+      const playUrl =
+        'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' +
+        encodeURIComponent(ref.toString());
       const ua = navigator.userAgent || '';
       if (validCode && (!ua || /android/i.test(ua))) {
         document.getElementById('claimBtn').href =
@@ -261,8 +267,8 @@ footer a { color:var(--footer); margin:0 8px; }
       }
       const webPlay = document.getElementById('webPlayFallback');
       if (webPlay) {
-        webPlay.href = validCode
-          ? ('/critter-derby/play/?gift=' + encodeURIComponent(validCode))
+        webPlay.href = (validCode || params.get('utm_source') || params.get('utm_campaign'))
+          ? ('/critter-derby/play/?' + ref.toString())
           : '/critter-derby/play/';
       }
     }

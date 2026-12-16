@@ -71,9 +71,14 @@ footer a { color:var(--footer); margin:0 8px; }
     const hasRealCode = rawCode.length >= 4;
     const code = hasRealCode ? rawCode : 'CLUB';
     document.getElementById('codeBox').textContent = code;
-    const playUrl = hasRealCode
-      ? ('https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' + encodeURIComponent('utm_source=club_invite&club=' + code))
-      : 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=utm_source%3Dclub_invite';
+    const ref = new URLSearchParams();
+    ref.set('utm_source', params.get('utm_source') || 'club_invite');
+    if (hasRealCode) ref.set('club', code);
+    for (const uk of ['utm_medium', 'utm_campaign']) {
+      const uv = params.get(uk);
+      if (uv !== null && uv !== '') ref.set(uk, uv);
+    }
+    const playUrl = 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' + encodeURIComponent(ref.toString());
     document.getElementById('playLink').href = playUrl;
     const appLink = document.getElementById('openAppLink');
     if (appLink) {
@@ -85,7 +90,7 @@ footer a { color:var(--footer); margin:0 8px; }
     }
     const webPlay = document.getElementById('webPlayFallback');
     if (webPlay) {
-      webPlay.href = hasRealCode ? ('/critter-derby/play/?club=' + encodeURIComponent(code)) : '/critter-derby/play/';
+      webPlay.href = (hasRealCode || params.get('utm_source') || params.get('utm_campaign')) ? ('/critter-derby/play/?' + ref.toString()) : '/critter-derby/play/';
     }
     const copyBtn = document.getElementById('copyBtn');
     if (copyBtn) {
