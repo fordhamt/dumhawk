@@ -222,8 +222,8 @@ function page(post, canonical, related = [], rawOg = false) {
   // first. Two badges is cache-safe and correct for desktop too.
   const PLAY = "https://play.google.com/store/apps/details?id=com.onlyfloofs.app";
   const PLAY_BADGE = "https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png";
-  const store = `<a class="store" href="${esc(APPSTORE)}" aria-label="Download Only Floofs on the App Store"><img src="${BADGE}" alt="Download on the App Store"></a>`
-    + `<a class="store" href="${PLAY}" aria-label="Get Only Floofs on Google Play"><img src="${PLAY_BADGE}" alt="Get it on Google Play" style="height:60px;margin:-10px 0"></a>`;
+  const store = `<a class="store" id="app-store-link" href="${esc(APPSTORE)}" aria-label="Download Only Floofs on the App Store"><img src="${BADGE}" alt="Download on the App Store"></a>`
+    + `<a class="store" id="play-store-link" href="${PLAY}" aria-label="Get Only Floofs on Google Play"><img src="${PLAY_BADGE}" alt="Get it on Google Play" style="height:60px;margin:-10px 0"></a>`;
 
   // ---- The substance Google was missing -------------------------------------
   // A real <h1>, the owner's caption, and a plain-English factual line. All built
@@ -307,7 +307,7 @@ function page(post, canonical, related = [], rawOg = false) {
 <meta name="author" content="Paul Fordham">
 <meta name="robots" content="${robots}">
 <link rel="canonical" href="${esc(canonical)}">
-<meta name="apple-itunes-app" content="app-id=${APP_ID}, app-clip-bundle-id=com.onlyfloofs.app.Clip">
+<meta name="apple-itunes-app" content="app-id=${APP_ID}, app-clip-bundle-id=com.onlyfloofs.app.Clip, app-argument=${esc(canonical)}">
 <meta property="og:site_name" content="Only Floofs">
 <meta property="og:title" content="${esc(cardTitle)}">
 <meta property="og:description" content="${esc(desc)}">
@@ -368,7 +368,7 @@ a{color:#b9a3ff;text-decoration:none}
 .facts{margin:0 0 6px;color:#b9b3c7;font-size:13.5px}
 .bio{margin:0 0 6px;color:#b9b3c7;font-size:13.5px}
 .love{margin:0;color:#9a93ad;font-size:12.5px}
-</style></head><body><main class="col">${card}${about}${more}</main></body></html>`;
+</style></head><body><main class="col">${card}${about}${more}</main><script>(function(){var ref=new URLSearchParams(location.search).get("ref");if(!ref||!/^[A-Z0-9]{4,12}$/i.test(ref))return;ref=ref.toUpperCase();var play=document.getElementById("play-store-link");if(play)play.href+="&referrer="+encodeURIComponent("ref="+ref);var ios=document.getElementById("app-store-link");if(ios)ios.href+=(ios.href.indexOf("?")===-1?"?":"&")+"ct=ref_"+encodeURIComponent(ref)+"&mt=8";var meta=document.querySelector('meta[name="apple-itunes-app"]');if(meta){var c=meta.getAttribute("content")||"";var arg=location.href;if(c.indexOf("app-argument=")!==-1)meta.setAttribute("content",c.replace(/app-argument=[^,]*/,"app-argument="+arg));else meta.setAttribute("content",c+", app-argument="+arg);}})();</script></body></html>`;
 }
 
 async function fetchPost(id) {

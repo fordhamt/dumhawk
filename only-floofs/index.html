@@ -11,7 +11,7 @@
 <meta name="description" content="Only Floofs is a never-ending feed of the internet's cutest pets. Heart your favorites, follow the floofs you love, and make your own pet famous." />
 <meta name="author" content="Paul Fordham" />
   <link rel="canonical" href="https://dumhawk.com/only-floofs/" />
-<meta name="apple-itunes-app" content="app-id=6781334218, app-clip-bundle-id=com.onlyfloofs.app.Clip" />
+<meta name="apple-itunes-app" content="app-id=6781334218, app-clip-bundle-id=com.onlyfloofs.app.Clip, app-argument=https://dumhawk.com/only-floofs/" />
 <meta name="keywords" content="Only Floofs, only paws, not only paws, cute cats, cute cat pictures, cute dogs, dog pics, cute pets, pet photos, kittens, puppies, reptiles, birds, make your pet famous" />
 <link rel="alternate" href="https://dumhawk.com/only-floofs/cats" title="Cute cat pictures" />
 <link rel="alternate" href="https://dumhawk.com/only-floofs/dogs" title="Cute dog pictures" />
@@ -40,6 +40,7 @@
       "founder": { "@type": "Person", "name": "Paul Fordham" },
       "sameAs": [
         "https://apps.apple.com/app/only-floofs/id6781334218",
+        "https://play.google.com/store/apps/details?id=com.onlyfloofs.app",
         "https://www.youtube.com/@onlyfloofsapp",
         "https://www.reddit.com/r/onlyfloofs",
         "https://www.tiktok.com/@onlyfloofsapp",
@@ -53,14 +54,14 @@
       "@type": "MobileApplication",
       "@id": "https://dumhawk.com/only-floofs/#app",
       "name": "Only Floofs",
-      "operatingSystem": "iOS",
+      "operatingSystem": "iOS, Android",
       "applicationCategory": "PhotoApplication",
-      "description": "An endless feed of the internet's cutest cats and dogs. Swipe, heart your favorites, follow the floofs you love, climb the leaderboards, and make your own pet famous.",
+      "description": "An endless feed of real cats, dogs, and adorable pets. Watch 7-second Zoomies clips, vote in daily This or That matchups, enter weekly Theme Challenges and Floof Madness brackets, and make your pet a star.",
       "url": "https://dumhawk.com/only-floofs/",
       "downloadUrl": "https://apps.apple.com/app/only-floofs/id6781334218",
       "installUrl": "https://apps.apple.com/app/only-floofs/id6781334218",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-      "aggregateRating": { "@type": "AggregateRating", "ratingValue": "4.9", "ratingCount": "14", "bestRating": "5", "worstRating": "1" },
+      "aggregateRating": { "@type": "AggregateRating", "ratingValue": "5", "ratingCount": "7", "bestRating": "5", "worstRating": "1" },
       "author": { "@type": "Person", "name": "Paul Fordham" },
       "creator": { "@type": "Person", "name": "Paul Fordham" },
       "brand": { "@id": "https://dumhawk.com/only-floofs/#brand" },
@@ -71,7 +72,7 @@
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"What is Only Floofs?","acceptedAnswer":{"@type":"Answer","text":"Only Floofs is a free iOS app for discovering the internet's cutest pets. You scroll an endless feed of cats and dogs, heart your favorites, follow the pets you love, and can post your own pet to climb the leaderboards."}},
+{"@type":"Question","name":"What is Only Floofs?","acceptedAnswer":{"@type":"Answer","text":"Only Floofs is a free iOS and Android app for discovering real pets. Scroll endless photos and 7-second Zoomies clips, vote in daily This or That matchups, join weekly Theme Challenges and Floof Madness brackets, and post your own pet to climb the leaderboards."}},
 {"@type":"Question","name":"Is Only Floofs free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Browsing is completely free and needs no account. You sign in only if you want to post a pet or follow your favorites."}},
 {"@type":"Question","name":"What animals are on Only Floofs?","acceptedAnswer":{"@type":"Answer","text":"Mostly cats and dogs, but it is not only paws. The community also shares reptiles, birds, bunnies, and other animals. Every photo passes automatic safety checks before it goes live."}},
 {"@type":"Question","name":"How do I make my pet famous?","acceptedAnswer":{"@type":"Answer","text":"Download the app, post a photo of your pet, and share it. Likes and hearts from people around the world push your pet up the daily, weekly, and all-time leaderboards, and one lucky floof is featured every day."}},
@@ -174,18 +175,30 @@ footer a{color:#a9a9b8}
 </div>
 <p class="trust">Free on the App Store and Google Play. No account needed to browse.</p>
 <script>
-/* Referral attribution (the whole reason this script exists): an invite link is
-   dumhawk.com/only-floofs/?ref=CODE. Android has no ?ref capture in the app;
-   what it has is the Play Install Referrer, which Play preserves from the store
-   URL's `referrer` parameter through install to first launch, where
-   ReferralAttribution.kt reads it. So when a ref code is present, thread it
-   into the Play link. Without this the entire Android referral loop only
-   worked if the invitee hand-typed the code. */
+/* Referral attribution: thread ?ref=CODE into ALL Play Store links (Install
+   Referrer), ALL App Store links (Campaign Token), and the Smart App Banner
+   app-argument once the DOM is ready so both hero and footer CTAs keep it. */
 (function () {
-  var ref = new URLSearchParams(location.search).get("ref");
-  if (!ref || !/^[A-Z0-9]{4,12}$/i.test(ref)) return;
-  var a = document.getElementById("play-badge");
-  if (a) a.href += "&referrer=" + encodeURIComponent("ref=" + ref);
+  function applyRef() {
+    var ref = new URLSearchParams(location.search).get("ref");
+    if (!ref || !/^[A-Z0-9]{4,12}$/i.test(ref)) return;
+    ref = ref.toUpperCase();
+    document.querySelectorAll('a[href*="play.google.com/store/apps/details"]').forEach(function (a) {
+      if (a.href.indexOf("referrer=") === -1) a.href += "&referrer=" + encodeURIComponent("ref=" + ref);
+    });
+    document.querySelectorAll('a[href*="apps.apple.com/app/only-floofs"]').forEach(function (a) {
+      if (a.href.indexOf("ct=") === -1) a.href += (a.href.indexOf("?") === -1 ? "?" : "&") + "ct=ref_" + encodeURIComponent(ref) + "&mt=8";
+    });
+    var meta = document.querySelector('meta[name="apple-itunes-app"]');
+    if (meta) {
+      var c = meta.getAttribute("content") || "";
+      var arg = location.href;
+      if (c.indexOf("app-argument=") !== -1) meta.setAttribute("content", c.replace(/app-argument=[^,]*/, "app-argument=" + arg));
+      else meta.setAttribute("content", c + ", app-argument=" + arg);
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", applyRef);
+  else applyRef();
 })();
 </script>
 <!-- One compact line: the browse links keep their descriptive anchor text (the
@@ -210,12 +223,12 @@ footer a{color:#a9a9b8}
 <div class="kicker">What is Only Floofs?</div>
 <h2>The home for the internet's cutest pets.</h2>
 <div class="grid">
-<div class="feat"><span class="ic">📱</span><h3>Scroll the cutest feed around</h3><p>A full-screen stream of real pets that never runs out.</p></div>
-<div class="feat"><span class="ic">❤️</span><h3>Give them all the love</h3><p>Every like and heart lifts your favorites higher up the charts.</p></div>
-<div class="feat"><span class="ic">⭐</span><h3>Make your pet famous</h3><p>Post in seconds and rack up fans from around the world.</p></div>
-<div class="feat"><span class="ic">🏆</span><h3>Climb the leaderboards</h3><p>Daily, weekly, and all-time charts, including your own city.</p></div>
-<div class="feat"><span class="ic">🛡️</span><h3>Safe by design</h3><p>Every photo clears automatic safety checks before it is ever public.</p></div>
-<div class="feat"><span class="ic">👀</span><h3>No account needed to look</h3><p>Browse, swipe, and heart freely. Sign in only to post or follow.</p></div>
+<div class="feat"><span class="ic">📱</span><h3>Scroll real pets &amp; Zoomies</h3><p>A full-screen stream of real pet photos and 7-second Zoomies clips that never runs out.</p></div>
+<div class="feat"><span class="ic">⚔️</span><h3>Vote in daily Arena games</h3><p>Play This or That matchups, back favorites in weekly Theme Challenges, and vote in Floof Madness brackets.</p></div>
+<div class="feat"><span class="ic">⭐</span><h3>Make your pet famous</h3><p>Post in seconds, unlock collectible Feed-Pop Borders, and rack up fans from around the world.</p></div>
+<div class="feat"><span class="ic">🏆</span><h3>Climb the leaderboards</h3><p>Daily, weekly, seasonal, and all-time charts, including your own city and Pet of the Day.</p></div>
+<div class="feat"><span class="ic">🛡️</span><h3>Safe by design</h3><p>Every photo and clip clears automatic safety checks before it is ever public. Zero AI slop.</p></div>
+<div class="feat"><span class="ic">👀</span><h3>No account needed to look</h3><p>Browse, swipe, vote, and heart freely on iOS and Android. Sign in only to post or follow.</p></div>
 </div>
 </section>
 
@@ -223,7 +236,7 @@ footer a{color:#a9a9b8}
 <div class="kicker">FAQ</div>
 <h2>Questions, answered.</h2>
 <h3>What is Only Floofs?</h3>
-<p>Only Floofs is a free iOS app for discovering the internet's cutest pets. You scroll an endless feed of cats and dogs, heart your favorites, follow the pets you love, and can post your own pet to climb the leaderboards.</p>
+<p>Only Floofs is a free iOS and Android app for discovering real pets. Scroll an endless feed of photos and 7-second Zoomies clips, vote in daily This or That matchups, enter weekly Theme Challenges and Floof Madness brackets, and post your own pet to climb the leaderboards.</p>
 <h3>What is a floof?</h3>
 <p>Floof is internet slang for any adorably cute animal. Cats, dogs, bunnies, birds, reptiles, if it is cute, it is a floof. And every one of them belongs on Only Floofs.</p>
 <h3>Is Only Floofs free?</h3>
