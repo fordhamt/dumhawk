@@ -415,9 +415,51 @@ async function fetchRelated(post, excludeId, want = 6) {
   } catch { return []; }
 }
 
+// Same verified /p/ URL as a normal share. Older clients can still open photo A.
+async function dailyPage(post, key, canonical, ref) {
+  let pair;
+  if (key.length <= 300 && key.startsWith("battle#bw-")) {
+    try {
+      const response = await fetch(API + "/battles?shared=" + encodeURIComponent(key), { cache: "no-store" });
+      if (response.ok) pair = await response.json();
+    } catch {}
+  }
+  const valid = !!(pair && pair.matchupId === key && pair.a?.id === post && pair.b?.id);
+  const link = new URL(canonical);
+  link.searchParams.set("matchup", key);
+  if (ref && /^[\w-]{1,64}$/.test(ref)) link.searchParams.set("ref", ref);
+  const name = side => esc(side.pet?.name || "Floof");
+  const tile = (side, votes) => {
+    const photo = side.imageURL || side.thumbURL || "";
+    const img = /^https:\/\//.test(photo) ? '<img src="' + esc(photo) + '" alt="' + name(side) + '">' : "";
+    return "<article>" + img + "<h2>" + name(side) + "</h2>" +
+      (pair.closed ? "<strong>" + esc(votes) + (votes === 1 ? " vote" : " votes") + "</strong>" : "") + "</article>";
+  };
+  const title = valid ? name(pair.a) + " vs " + name(pair.b) : "This matchup is unavailable";
+  const prompt = !valid ? "The link may have expired or a photo is no longer public."
+    : !pair.closed ? "Open this link in Only Floofs to vote. Guests can play too."
+    : pair.aVotes === pair.bVotes ? "Final result · A draw"
+    : "Winner · " + name(pair.aVotes > pair.bVotes ? pair.a : pair.b);
+  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">' +
+    '<meta name="apple-itunes-app" content="app-id=' + APP_ID + ', app-argument=' + esc(link.href) + '">' +
+    '<title>' + title + ' · Only Floofs</title><meta property="og:title" content="' + title + ' · Only Floofs">' +
+    '<style>body{margin:0;background:#fff5ed;font:17px/1.5 system-ui;color:#35172c;text-align:center}' +
+    'main{max-width:600px;margin:6vh auto;padding:18px}section{display:flex;gap:14px}article{flex:1;min-width:0;background:white;border-radius:24px;padding:8px 8px 16px}img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:18px}h2{font-size:20px;margin:8px 0}h1,h2{overflow-wrap:anywhere}b{color:#ad135c}a{background:#941050;color:white;padding:12px 20px;margin:5px;border-radius:40px;text-decoration:none;display:inline-block;font-weight:700}</style></head>' +
+    '<body><main><b>Only Floofs · Daily Matchup</b><h1>' + title + '</h1>' +
+    (valid ? '<section>' + tile(pair.a, pair.aVotes) + tile(pair.b, pair.bVotes) + '</section>' : '') +
+    '<p>' + prompt + '</p><a href="' + APPSTORE + '">App Store</a><a href="https://play.google.com/store/apps/details?id=com.onlyfloofs.app">Google Play</a></main></body></html>';
+  return new Response(html, { status: valid ? 200 : 404, headers: {
+    "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store",
+    "referrer-policy": "no-referrer",
+  } });
+}
+
 export const onRequestGet = async ({ params, request }) => {
   const id = params?.id ? decodeURIComponent(params.id) : null;
   const canonical = `${SITE}/only-floofs/p/${encodeURIComponent(id || "")}`;
+  const query = request?.url && new URL(request.url).searchParams;
+  if (id && query?.has("matchup")) return dailyPage(id, query.get("matchup"), canonical, query.get("ref"));
   const post = id ? await fetchPost(id) : null;
   const related = post ? await fetchRelated(post, id) : [];
   // The app appends ?og=raw only on r/onlyfloofs shares, so the unfurl uses the plain
