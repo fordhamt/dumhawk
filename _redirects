@@ -32,3 +32,13 @@
 # Previously indexed Paws links.
 /paws-vs-claws/privacy-policy/ /paws-vs-claws/privacy 301
 /paws-vs-claws/privacy-policy /paws-vs-claws/privacy 301
+
+# Chat Cup uses the existing race engine. A cold result URL starts a fresh cup.
+/cup /critter-derby/cup/ 302
+/cup/ /critter-derby/cup/ 302
+/critter-derby/cup/ /critter-derby/play/ 200
+/critter-derby/cup-run/ /critter-derby/cup/ 302
+/critter-derby/cup-rematch/ /critter-derby/cup/ 302
+/critter-derby/cup-coast/ /critter-derby/cup/ 302
+/critter-derby/cup-score/ /critter-derby/cup/ 302
+/critter-derby/cup-final/ /critter-derby/cup/ 302
