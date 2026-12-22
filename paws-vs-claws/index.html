@@ -16,6 +16,18 @@
   <meta property="og:image" content="https://dumhawk.com/assets/app-icon.png">
   <meta property="og:image:alt" content="Paws vs Claws app icon">
   <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"MobileApplication",
+    "name":"Paws vs Claws",
+    "applicationCategory":"GameApplication",
+    "operatingSystem":"iOS, iPadOS",
+    "url":"https://dumhawk.com/paws-vs-claws/",
+    "downloadUrl":"https://apps.apple.com/app/id6759199023",
+    "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}
+  }
+  </script>
   <style>
     :root { --ink:#191934; --paper:#fff9ed; --blue:#95caff; --orange:#ffb444; --violet:#5434cb; }
     * { box-sizing:border-box }
@@ -61,6 +73,7 @@
     .cta:active, .share:active { transform:translateY(3px); box-shadow:0 1px 0 var(--ink) }
     .cta svg, .share svg { width:19px; height:19px; flex:none; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round }
     small { display:block; font-size:13px; color:#55536b; margin:16px 0 0 }
+    .practice { display:inline-block; color:var(--violet); font-weight:800; padding:12px 0 2px; text-underline-offset:.23em }
     #status { font-size:15px; font-weight:650; margin:0; color:#463294 }
     #status:not(:empty) { margin-top:16px }
     #manual { display:block; width:100%; margin:10px 0; border:2px solid; padding:12px; border-radius:10px; background:white; font:inherit; color:inherit; resize:vertical }
@@ -147,6 +160,7 @@
           </button>
         </div>
         <small>Free on iPhone and iPad · Offers in-app purchases</small>
+        <a class="practice" href="/paws-vs-claws/play/">Practice 10 jumps in your browser →</a>
         <p id="status" role="status"></p>
         <textarea id="manual" readonly rows="5" aria-label="Invitation to copy" hidden></textarea>
       </div>

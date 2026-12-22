@@ -22,6 +22,7 @@ const STATIC = [
   // The brand/root page: thin but real, and the crawl entry point.
   { loc: `${SITE}/`, priority: "0.5", changefreq: "monthly" },
   { loc: `${SITE}/paws-vs-claws/`, priority: "0.8", changefreq: "monthly" },
+  { loc: `${SITE}/paws-vs-claws/play/`, priority: "0.8", changefreq: "monthly" },
   { loc: `${SITE}/only-floofs/`, priority: "1.0", changefreq: "daily" },
   { loc: `${SITE}/only-floofs/cats`, priority: "0.9", changefreq: "daily" },
   { loc: `${SITE}/only-floofs/dogs`, priority: "0.9", changefreq: "daily" },
@@ -41,6 +42,7 @@ const STATIC = [
   { loc: `${SITE}/only-floofs/child-safety`, priority: "0.2", changefreq: "yearly" },
   // Critter Derby: Pet Marble Run marketing, Twitch OBS Studio, Settle It! picker & privacy.
   { loc: `${SITE}/critter-derby/`, priority: "0.9", changefreq: "weekly" },
+  { loc: `${SITE}/critter-derby/play/`, priority: "0.9", changefreq: "weekly" },
   { loc: `${SITE}/critter-derby/zh-cn/`, priority: "0.8", changefreq: "weekly" },
   { loc: `${SITE}/critter-derby/zh-tw/`, priority: "0.8", changefreq: "weekly" },
   { loc: `${SITE}/critter-derby/ja/`, priority: "0.8", changefreq: "weekly" },
@@ -62,7 +64,7 @@ const slugify = (s) => String(s ?? "").toLowerCase().trim().replace(/[^a-z0-9]+/
 async function fetchPosts(limit = 2000) {
   // Page through the public feed until we run out or hit the cap. Keeps the
   // sitemap bounded so the function never runs long.
-  const out = [];
+  const out = new Map();
   const PAGE = 100;
   for (let offset = 0; offset < limit; offset += PAGE) {
     let batch;
@@ -72,10 +74,12 @@ async function fetchPosts(limit = 2000) {
       batch = await r.json();
     } catch { break; }
     if (!Array.isArray(batch) || batch.length === 0) break;
-    for (const p of batch) if (p?.id) out.push(p);
+    for (const p of batch) {
+      if (p?.id && !p.isPrivate && !p.pet?.isPrivate) out.set(String(p.id), p);
+    }
     if (batch.length < PAGE) break;
   }
-  return out;
+  return out.values();
 }
 
 export const onRequestGet = async () => {
@@ -89,7 +93,8 @@ export const onRequestGet = async () => {
   const speciesCount = new Map();
   for (const p of posts) {
     const loc = `${SITE}/only-floofs/p/${encodeURIComponent(p.id)}`;
-    const lastmod = p.createdAt ? new Date(p.createdAt).toISOString().slice(0, 10) : null;
+    const date = p.createdAt ? new Date(p.createdAt) : null;
+    const lastmod = date && Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 10) : null;
     // Image extension: hand Google the actual pet photo for each page so the
     // cute cats/dogs surface in Image search, not just the web page.
     // Full-size first: Google Images prefers large images; thumb is the fallback.
@@ -98,7 +103,9 @@ export const onRequestGet = async () => {
     const imgXml = img
       ? `<image:image><image:loc>${esc(img)}</image:loc>${petName ? `<image:title>${esc(petName)} on Only Floofs</image:title>` : ""}</image:image>`
       : "";
-    urls.push(
+    // Match the public profile page's indexability check. A photo with no
+    // caption, breed or bio can still contribute to an eligible gallery.
+    if (String(p.caption || "").trim() || p.pet?.breed || String(p.pet?.bio || "").trim()) urls.push(
       `<url><loc>${esc(loc)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}<changefreq>weekly</changefreq><priority>0.6</priority>${imgXml}</url>`
     );
     const breed = p.pet?.breed || p.breed;
@@ -124,10 +131,13 @@ export const onRequestGet = async () => {
     const r = await fetch(`${API}/leaderboards?index=1`, { cf: { cacheTtl: 3600 } });
     if (r.ok) {
       const places = (await r.json()).places || [];
+      const seenPlaces = new Set();
       for (const pl of places) {
         if ((pl.count || 0) < 3) continue;
         const s2 = slugify(pl.name);
-        if (s2) urls.push(`<url><loc>${esc(`${SITE}/only-floofs/in/${s2}`)}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`);
+        if (!s2 || seenPlaces.has(s2)) continue;
+        seenPlaces.add(s2);
+        urls.push(`<url><loc>${esc(`${SITE}/only-floofs/in/${s2}`)}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`);
       }
     }
   } catch {}

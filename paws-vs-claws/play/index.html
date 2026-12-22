@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paws vs Claws · Jump to 10</title>
+  <meta name="description" content="Try a short Paws vs Claws practice run in your browser. Tap for short gaps, hold to glide, then challenge a friend to reach 10.">
+  <meta name="theme-color" content="#fff9ed">
+  <link rel="canonical" href="https://dumhawk.com/paws-vs-claws/play/">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="course.js"></script>
+  <script defer src="pets.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<header>
+  <a href="../" class="brand"><svg viewBox="0 0 35 37" aria-hidden="true"><ellipse cx="5" cy="15" rx="4" ry="5.5"/><ellipse cx="13" cy="7" rx="4.2" ry="6"/><ellipse cx="23" cy="7" rx="4.2" ry="6"/><ellipse cx="31" cy="16" rx="3.8" ry="5.5"/><path d="M8 22Q18 10 27 22C40 38 24 35 20 34Q17 33 12 35C1 37 0 29 8 22"/></svg>Paws vs Claws</a>
+  <a href="../../" class="studio">DUMHAWK ↗</a>
+</header>
+<main>
+  <section class="title">
+    <p class="label" id="rival">Browser practice</p>
+    <h1>Jump to <em>10.</em></h1>
+    <p id="guide"><strong>Tap</strong> for a short hop. <strong>Hold</strong> to glide over a wide gap. Land on 10 new platforms in a row.</p>
+  </section>
+  <section class="arcade" id="arcade" aria-label="Practice course" hidden>
+    <div class="bar">
+      <button id="team" aria-label="Switch teams" title="Switch teams">Team Paws ⇄</button>
+      <span id="count">0 / 10</span>
+      <label><input type="checkbox" id="calm">No rush</label>
+    </div>
+    <button class="field" id="field" aria-describedby="guide tip" aria-label="Jump. Press briefly or hold for a glide.">
+      <canvas width="1040" height="990" id="scene" aria-hidden="true"></canvas>
+      <span class="signal" id="signal">Tap to start</span>
+      <span class="dots" id="dots" aria-hidden="true"></span>
+    </button>
+    <div class="foot">
+      <p id="tip" role="status" aria-atomic="true">Tap the park or use Space to start.</p>
+      <button class="restart" id="again" aria-label="Restart practice">↻ Retry</button>
+    </div>
+  </section>
+  <section class="links">
+    <div id="fallback"><p>Follow the platform labels for each jump. A longer press gives you more time in the air. Browser practice needs JavaScript and Canvas. You can also <a href="../">try the challenge in the app</a>.</p></div>
+    <div class="actions">
+      <button class="share" id="share" hidden>Challenge a friend ↗</button>
+      <a id="install" href="https://apps.apple.com/app/apple-store/id6759199023?pt=126899949&amp;ct=paws_practice&amp;mt=8">Get the full iOS game ↗</a>
+    </div>
+    <div role="status" id="notice"></div>
+    <textarea readonly hidden id="manual" aria-label="Practice invite to copy"></textarea>
+    <p class="fine">This short course has its own score. The full iPhone and iPad game includes Levels and Marathon.</p>
+    <details>
+      <summary>Controls &amp; no-rush mode</summary>
+      <p>Tap the park or press Space or Enter. Hold for about a third of a second to glide. Lift your finger or release the key before the next jump. Select No rush before starting to stop the platforms between jumps. With a screen reader, enable No rush and use the two buttons below.</p>
+      <div class="assist" id="assist" hidden><button id="quick">Short jump</button><button id="long">Long glide</button></div>
+    </details>
+  </section>
+</main>
+</body>
+</html>

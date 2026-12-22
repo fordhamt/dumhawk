@@ -42,6 +42,21 @@ const API = "https://d36iyq17my087a.cloudfront.net";
 const APP_ID = "6781334218";
 const APPSTORE = `https://apps.apple.com/app/only-floofs/id${APP_ID}`;
 const SITE = "https://dumhawk.com";
+
+// Fixed public campaign labels. Post and matchup IDs stay on this site.
+function storeUrls(campaign) {
+  const tags = new URLSearchParams({
+    utm_source: "dumhawk", utm_medium: "referral", utm_campaign: campaign,
+  });
+  const play = new URL("https://play.google.com/store/apps/details?id=com.onlyfloofs.app");
+  for (const [key, value] of tags) play.searchParams.set(key, value);
+  play.searchParams.set("referrer", tags.toString());
+  return {
+    ios: "https://apps.apple.com/app/apple-store/id" + APP_ID + "?pt=126899949&ct=" + campaign + "&mt=8",
+    android: play.href,
+  };
+}
+
 // The actual Only Floofs app icon (App Store artwork), not the DUMHAWK site icon.
 const ICON = "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/1f/13/e1/1f13e100-24bd-728e-a871-36814f0c9526/AppIcon-0-0-1x_U007epad-0-1-85-220.png/120x120bb.jpg";
 // Official Apple "Download on the App Store" badge.
@@ -220,10 +235,10 @@ function page(post, canonical, related = [], rawOg = false) {
   // purpose: this response edge-caches for 5 minutes per URL with no Vary, so
   // a UA-picked badge would be frozen for whichever platform hit the URL
   // first. Two badges is cache-safe and correct for desktop too.
-  const PLAY = "https://play.google.com/store/apps/details?id=com.onlyfloofs.app";
+  const stores = storeUrls("of_post");
   const PLAY_BADGE = "https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png";
-  const store = `<a class="store" id="app-store-link" href="${esc(APPSTORE)}" aria-label="Download Only Floofs on the App Store"><img src="${BADGE}" alt="Download on the App Store"></a>`
-    + `<a class="store" id="play-store-link" href="${PLAY}" aria-label="Get Only Floofs on Google Play"><img src="${PLAY_BADGE}" alt="Get it on Google Play" style="height:60px;margin:-10px 0"></a>`;
+  const store = `<a class="store" id="app-store-link" href="${esc(stores.ios)}" aria-label="Download Only Floofs on the App Store"><img src="${BADGE}" alt="Download on the App Store"></a>`
+    + `<a class="store" id="play-store-link" href="${esc(stores.android)}" aria-label="Get Only Floofs on Google Play"><img src="${PLAY_BADGE}" alt="Get it on Google Play" style="height:60px;margin:-10px 0"></a>`;
 
   // ---- The substance Google was missing -------------------------------------
   // A real <h1>, the owner's caption, and a plain-English factual line. All built
@@ -368,7 +383,31 @@ a{color:#b9a3ff;text-decoration:none}
 .facts{margin:0 0 6px;color:#b9b3c7;font-size:13.5px}
 .bio{margin:0 0 6px;color:#b9b3c7;font-size:13.5px}
 .love{margin:0;color:#9a93ad;font-size:12.5px}
-</style></head><body><main class="col">${card}${about}${more}</main><script>(function(){var ref=new URLSearchParams(location.search).get("ref");if(!ref||!/^[A-Z0-9]{4,12}$/i.test(ref))return;ref=ref.toUpperCase();var play=document.getElementById("play-store-link");if(play)play.href+="&referrer="+encodeURIComponent("ref="+ref);var ios=document.getElementById("app-store-link");if(ios)ios.href+=(ios.href.indexOf("?")===-1?"?":"&")+"ct=ref_"+encodeURIComponent(ref)+"&mt=8";var meta=document.querySelector('meta[name="apple-itunes-app"]');if(meta){var c=meta.getAttribute("content")||"";var arg=location.href;if(c.indexOf("app-argument=")!==-1)meta.setAttribute("content",c.replace(/app-argument=[^,]*/,"app-argument="+arg));else meta.setAttribute("content",c+", app-argument="+arg);}})();</script></body></html>`;
+</style></head><body><main class="col">${card}${about}${more}</main><script>(function(){var ref=new URLSearchParams(location.search).get("ref");if(!ref||!/^[A-Z0-9]{4,12}$/i.test(ref))return;ref=ref.toUpperCase();
+  var play = document.getElementById("play-store-link");
+  if (play) {
+    var url = new URL(play.href);
+    var data = new URLSearchParams(url.searchParams.get("referrer") || "");
+    data.set("ref", ref);
+    url.searchParams.set("referrer", data.toString());
+    play.href = url.href;
+  }
+  var ios = document.getElementById("app-store-link");
+  if (ios) {
+    var target = new URL(ios.href);
+    target.searchParams.set("ct", "ref_" + ref);
+    ios.href = target.href;
+  }
+  var meta = document.querySelector('meta[name="apple-itunes-app"]');
+  if (meta) {
+    var c = meta.getAttribute("content") || "";
+    var arg = new URL(location.href);
+    arg.search = ""; arg.hash = ""; arg.searchParams.set("ref", ref);
+    meta.setAttribute("content", c.indexOf("app-argument=") === -1
+      ? c + ", app-argument=" + arg.href
+      : c.replace(/app-argument=[^,]*/, "app-argument=" + arg.href));
+  }
+})();</script></body></html>`;
 }
 
 async function fetchPost(id) {
@@ -424,6 +463,7 @@ async function dailyPage(post, key, canonical, ref) {
       if (response.ok) pair = await response.json();
     } catch {}
   }
+  const stores = storeUrls("of_matchup");
   const valid = !!(pair && pair.matchupId === key && pair.a?.id === post && pair.b?.id);
   const link = new URL(canonical);
   link.searchParams.set("matchup", key);
@@ -448,7 +488,7 @@ async function dailyPage(post, key, canonical, ref) {
     'main{max-width:600px;margin:6vh auto;padding:18px}section{display:flex;gap:14px}article{flex:1;min-width:0;background:white;border-radius:24px;padding:8px 8px 16px}img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:18px}h2{font-size:20px;margin:8px 0}h1,h2{overflow-wrap:anywhere}b{color:#ad135c}a{background:#941050;color:white;padding:12px 20px;margin:5px;border-radius:40px;text-decoration:none;display:inline-block;font-weight:700}</style></head>' +
     '<body><main><b>Only Floofs · Daily Matchup</b><h1>' + title + '</h1>' +
     (valid ? '<section>' + tile(pair.a, pair.aVotes) + tile(pair.b, pair.bVotes) + '</section>' : '') +
-    '<p>' + prompt + '</p><a href="' + APPSTORE + '">App Store</a><a href="https://play.google.com/store/apps/details?id=com.onlyfloofs.app">Google Play</a></main></body></html>';
+    '<p>' + prompt + '</p><a href="' + esc(stores.ios) + '">App Store</a><a href="' + esc(stores.android) + '">Google Play</a></main></body></html>';
   return new Response(html, { status: valid ? 200 : 404, headers: {
     "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store",
     "referrer-policy": "no-referrer",
@@ -471,6 +511,6 @@ export const onRequestGet = async ({ params, request }) => {
   // transient API blip can never freeze a shared pet on the no-pet page.
   const cache = post ? "public, max-age=60, s-maxage=300" : "public, max-age=10, s-maxage=10";
   return new Response(page(post, canonical, related, rawOg), {
-    headers: { "content-type": "text/html; charset=utf-8", "cache-control": cache },
+    headers: { "content-type": "text/html; charset=utf-8", "cache-control": cache, "referrer-policy": "no-referrer" },
   });
 };

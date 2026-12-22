@@ -6,6 +6,17 @@
   <title>Critter Derby: Pet Marble Run — 萌宠弹珠 / 萌寵彈珠大亂鬥 | DUMHAWK</title>
   <meta name="description" content="Race up to 100 critter marbles down 9 handcrafted 3D outdoor biome courses! Supports English, 简体中文, 繁體中文, 日本語, 한국어, Español, Português, Deutsch, Français &amp; Nederlands." />
   <link rel="canonical" href="https://dumhawk.com/critter-derby/" />
+  <link rel="alternate" hreflang="en" href="https://dumhawk.com/critter-derby/">
+  <link rel="alternate" hreflang="zh-CN" href="https://dumhawk.com/critter-derby/zh-cn/">
+  <link rel="alternate" hreflang="zh-TW" href="https://dumhawk.com/critter-derby/zh-tw/">
+  <link rel="alternate" hreflang="ja" href="https://dumhawk.com/critter-derby/ja/">
+  <link rel="alternate" hreflang="ko" href="https://dumhawk.com/critter-derby/ko/">
+  <link rel="alternate" hreflang="es" href="https://dumhawk.com/critter-derby/es/">
+  <link rel="alternate" hreflang="pt-BR" href="https://dumhawk.com/critter-derby/pt-br/">
+  <link rel="alternate" hreflang="de" href="https://dumhawk.com/critter-derby/de/">
+  <link rel="alternate" hreflang="fr" href="https://dumhawk.com/critter-derby/fr/">
+  <link rel="alternate" hreflang="nl" href="https://dumhawk.com/critter-derby/nl/">
+  <link rel="alternate" hreflang="x-default" href="https://dumhawk.com/critter-derby/">
   <link rel="icon" type="image/png" href="/critter-derby/icon.png" />
   <meta property="og:title" content="Critter Derby: Pet Marble Run (萌宠弹珠 / 萌寵彈珠大亂鬥)" />
   <meta property="og:description" content="Chaotic 100-marble 3D biome derbies across 9 courses, collectible critter spheres, Sumo Royale, Free Track Studio &amp; live Twitch !play!" />
@@ -19,7 +30,7 @@
   <meta name="twitter:description" content="Race up to 100 critter marbles across 9 handcrafted 3D courses, Sumo Royale, Tilt &amp; Tumble, and live Twitch !play!" />
   <meta name="twitter:image" content="https://dumhawk.com/critter-derby/assets/og-card-1200x630.png" />
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"MobileApplication","name":"Critter Derby: Pet Marble Run","alternateName":["萌宠弹珠冲冲冲","萌寵彈珠大亂鬥","ころころアニマルダービー"],"operatingSystem":"Android","applicationCategory":"GameApplication","softwareVersion":"1.1.0","screenshot":"https://dumhawk.com/critter-derby/assets/og-card-1200x630.png","featureList":["100-marble 3D physics derby races across 9 courses","Collectible critter spheres & custom apparel items","Sumo Royale & Tilt & Tumble modes","Free Modular Track Studio (CD-TRK)","Live Twitch, YouTube Live & Kick !play streamer mode & OBS overlay"],"inLanguage":["en","zh-CN","zh-TW","zh-HK","ja","ko","es","pt-BR","de","fr","nl"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"DUMHAWK","url":"https://dumhawk.com"}}
+  {"@context":"https://schema.org","@type":"MobileApplication","name":"Critter Derby: Pet Marble Run","alternateName":["萌宠弹珠冲冲冲","萌寵彈珠大亂鬥","ころころアニマルダービー"],"operatingSystem":"Android","applicationCategory":"GameApplication","screenshot":"https://dumhawk.com/critter-derby/assets/og-card-1200x630.png","featureList":["100-marble 3D physics derby races across 9 courses","Collectible critter spheres & custom apparel items","Sumo Royale & Tilt & Tumble modes","Free Modular Track Studio (CD-TRK)","Live Twitch, YouTube Live & Kick !play streamer mode & OBS overlay"],"inLanguage":["en","zh-CN","zh-TW","zh-HK","ja","ko","es","pt-BR","de","fr","nl"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"DUMHAWK","url":"https://dumhawk.com"}}
   </script>
   <style>
     :root {
@@ -58,11 +69,12 @@
       padding: 6px 14px; font-weight: 900; font-size: 0.82rem; letter-spacing: 0.04em;
     }
     .pill-cyan { border-color: var(--cyan); color: #E0F2FE; }
-    select {
-      background: var(--surface); color: var(--ink);
-      border: 2px solid var(--border); border-radius: 999px;
-      padding: 7px 14px; font-weight: 800; cursor: pointer;
-    }
+.languages{margin-left:auto;position:relative;z-index:2;font-size:.9rem;text-align:start}
+.languages summary{color:#eef6ff;background:#102952;border:1px solid #7097d2;border-radius:22px;padding:10px 16px;cursor:pointer;font-weight:740}
+.languages nav{position:absolute;top:calc(100% + 8px);right:0;width:min(232px,85vw);max-height:65vh;overflow:auto;background:#102952;border:1px solid #79a2d8;box-shadow:0 10px 36px #020b22aa;border-radius:18px;padding:6px}
+.languages a{display:block;color:#edf6ff;padding:10px 14px;border-radius:12px;text-decoration:none}
+.languages a:is([aria-current],:hover,:focus-visible){background:#274879;color:#ffe077}
+:focus-visible{outline:3px solid #8af8fc;outline-offset:3px}
 
     /* Home Sanctuary Hero matching Android bg_home_pedestal.jpg */
     .hero-stage {
@@ -260,18 +272,18 @@
         <span class="pill">DUMHAWK GAMES • ANDROID &amp; WEB 3D</span>
         <span class="pill pill-cyan">🌊 OCEAN REEF &amp; ❄️ GLACIER SLIDE LIVE</span>
       </div>
-      <select id="langSel" aria-label="Language" onchange="applyLang(this.value)">
-        <option value="en">🌐 English</option>
-        <option value="zh-CN">🇨🇳 简体中文</option>
-        <option value="zh-TW">🇹🇼 繁體中文</option>
-        <option value="ja">🇯🇵 日本語</option>
-        <option value="ko">🇰🇷 한국어</option>
-        <option value="es">🇪🇸 Español</option>
-        <option value="pt">🇧🇷 Português</option>
-        <option value="de">🇩🇪 Deutsch</option>
-        <option value="fr">🇫🇷 Français</option>
-        <option value="nl">🇳🇱 Nederlands</option>
-      </select>
+      <details class="languages"><summary>English</summary><nav aria-label="Language">
+  <a data-language href="/critter-derby/" lang="en" hreflang="en" aria-current="page">English</a>
+  <a data-language href="/critter-derby/zh-cn/" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+  <a data-language href="/critter-derby/zh-tw/" lang="zh-TW" hreflang="zh-TW">繁體中文</a>
+  <a data-language href="/critter-derby/ja/" lang="ja" hreflang="ja">日本語</a>
+  <a data-language href="/critter-derby/ko/" lang="ko" hreflang="ko">한국어</a>
+  <a data-language href="/critter-derby/es/" lang="es" hreflang="es">Español</a>
+  <a data-language href="/critter-derby/pt-br/" lang="pt-BR" hreflang="pt-BR">Português do Brasil</a>
+  <a data-language href="/critter-derby/de/" lang="de" hreflang="de">Deutsch</a>
+  <a data-language href="/critter-derby/fr/" lang="fr" hreflang="fr">Français</a>
+  <a data-language href="/critter-derby/nl/" lang="nl" hreflang="nl">Nederlands</a>
+  </nav></details>
     </div>
 
     <!-- Home Sanctuary Hero (matches Android Rival-Chase Home Pedestal) -->
@@ -297,11 +309,12 @@
         </div>
 
         <div class="cta-row">
-          <a class="btn btn-play-live" href="/critter-derby/play/?biome=ocean_reef">▶ PLAY FREE 3D (OCEAN &amp; SNOW!)</a>
-          <a id="tPlayBtn" class="btn btn-sec" href="https://play.google.com/store/apps/details?id=com.critterderby.app">GET IT ON GOOGLE PLAY</a>
+          <a class="btn btn-play-live" data-practice href="/critter-derby/play/?biome=glacier_slide&amp;beat=2400&amp;grid=42&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=glacier_24s_v1">▶ BEAT 24 SECONDS ON GLACIER SLIDE</a>
+          <a id="tPlayBtn" class="btn btn-sec" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;referrer=utm_source%3Dweb_home%26utm_medium%3Dorganic%26utm_campaign%3Dderby_home_v1">GET IT ON GOOGLE PLAY</a>
           <a id="tWebBtn" class="btn btn-sec" href="/critter-derby/settle-it/">🎲 TRY WEB SETTLE IT! PICKER</a>
           <a class="btn btn-gold" href="/critter-derby/twitch/">🎙️ STREAMERS &amp; 3D OBS (TWITCH · YOUTUBE · KICK)</a>
         </div>
+        <p class="hero-sub">Play free with 11 rivals in your browser. The Android game is free to download with ads and in-app purchases. iOS is not available yet.</p>
       </div>
     </section>
 
@@ -309,68 +322,68 @@
     <section class="card">
       <div class="sec-head">
         <h2 class="sec-title">🗺️ 9 Handcrafted 3D Courses</h2>
-        <span class="sec-badge">Tap any of the 9 courses to race live in WebGL 3D!</span>
+        <span class="sec-badge">Pick a course to try a free browser race.</span>
       </div>
       <div class="course-grid">
-        <a class="course-tile featured" href="/critter-derby/play/?biome=ocean_reef">
+        <a class="course-tile featured" data-practice href="/critter-derby/play/?biome=ocean_reef&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=derby_practice_v1">
           <img src="assets/courses/ocean.jpg" alt="Ocean Reef 3D Course" />
-          <span class="course-tag live">▶ PLAY 3D NOW</span>
+          <span class="course-tag live">▶ PLAY NOW</span>
           <div class="course-meta">
             <div><div class="course-name">🌊 Ocean Reef</div><div class="course-sub">Whirlpool vortices &amp; coral chutes</div></div>
           </div>
         </a>
-        <a class="course-tile featured" href="/critter-derby/play/?biome=glacier_slide">
+        <a class="course-tile featured" data-practice href="/critter-derby/play/?biome=glacier_slide&amp;beat=2400&amp;grid=42&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=glacier_24s_v1">
           <img src="assets/courses/glacier.jpg" alt="Glacier Slide Snow 3D Course" />
-          <span class="course-tag live">▶ PLAY 3D NOW</span>
+          <span class="course-tag live">▶ PLAY NOW</span>
           <div class="course-meta">
             <div><div class="course-name">❄️ Glacier Slide</div><div class="course-sub">Aurora ice coaster &amp; avalanche funnel</div></div>
           </div>
         </a>
-        <a class="course-tile" href="/critter-derby/play/?biome=carnival_pier">
+        <a class="course-tile" data-practice href="/critter-derby/play/?biome=carnival_pier&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=derby_practice_v1">
           <img src="assets/courses/carnival.jpg" alt="Helter-Skelter Pier 3D Course" />
-          <span class="course-tag">▶ PLAY 3D</span>
+          <span class="course-tag">▶ PLAY</span>
           <div class="course-meta">
             <div><div class="course-name">🎡 Helter-Skelter Pier</div><div class="course-sub">Boardwalk spirals &amp; bumper gauntlets</div></div>
           </div>
         </a>
-        <a class="course-tile" href="/critter-derby/play/?biome=sunlit_maple">
+        <a class="course-tile" data-practice href="/critter-derby/play/?biome=sunlit_maple&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=derby_practice_v1">
           <img src="assets/courses/maple.jpg" alt="Sunlit Maple 3D Course" />
-          <span class="course-tag">▶ PLAY 3D</span>
+          <span class="course-tag">▶ PLAY</span>
           <div class="course-meta">
             <div><div class="course-name">🍁 Sunlit Maple</div><div class="course-sub">Torii shrines &amp; sky-high split jumps</div></div>
           </div>
         </a>
-        <a class="course-tile" href="/critter-derby/play/?biome=volcano_gauntlet">
+        <a class="course-tile" data-practice href="/critter-derby/play/?biome=volcano_gauntlet&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=derby_practice_v1">
           <img src="assets/courses/volcano.jpg" alt="Volcano Gauntlet 3D Course" />
-          <span class="course-tag">▶ PLAY 3D</span>
+          <span class="course-tag">▶ PLAY</span>
           <div class="course-meta">
             <div><div class="course-name">🌋 Volcano Gauntlet</div><div class="course-sub">Magma geysers &amp; obsidian splits</div></div>
           </div>
         </a>
-        <a class="course-tile" href="/critter-derby/play/?biome=waterfall_canyon">
+        <a class="course-tile" data-practice href="/critter-derby/play/?biome=waterfall_canyon&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=derby_practice_v1">
           <img src="assets/courses/waterfall.jpg" alt="Waterfall Canyon 3D Course" />
-          <span class="course-tag">▶ PLAY 3D</span>
+          <span class="course-tag">▶ PLAY</span>
           <div class="course-meta">
             <div><div class="course-name">💧 Waterfall Canyon</div><div class="course-sub">Rapids cascades &amp; mossy rock drops</div></div>
           </div>
         </a>
-        <a class="course-tile" href="/critter-derby/play/?biome=forest_canopy">
+        <a class="course-tile" data-practice href="/critter-derby/play/?biome=forest_canopy&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=derby_practice_v1">
           <img src="assets/courses/forest.jpg" alt="Forest Canopy 3D Course" />
-          <span class="course-tag">▶ PLAY 3D</span>
+          <span class="course-tag">▶ PLAY</span>
           <div class="course-meta">
             <div><div class="course-name">🌲 Forest Canopy</div><div class="course-sub">Hollow-log pendulums &amp; timber bridges</div></div>
           </div>
         </a>
-        <a class="course-tile" href="/critter-derby/play/?biome=honeycomb_hive">
+        <a class="course-tile" data-practice href="/critter-derby/play/?biome=honeycomb_hive&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=derby_practice_v1">
           <img src="assets/courses/hive.jpg" alt="Honeycomb Hive 3D Course" />
-          <span class="course-tag">▶ PLAY 3D</span>
+          <span class="course-tag">▶ PLAY</span>
           <div class="course-meta">
             <div><div class="course-name">🍯 Honeycomb Hive</div><div class="course-sub">Sticky nectar turns &amp; golden bumpers</div></div>
           </div>
         </a>
-        <a class="course-tile" href="/critter-derby/play/?biome=christmas_workshop">
+        <a class="course-tile" data-practice href="/critter-derby/play/?biome=christmas_workshop&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=derby_practice_v1">
           <img src="assets/courses/christmas.jpg" alt="North Pole Run 3D Course" />
-          <span class="course-tag">▶ PLAY 3D</span>
+          <span class="course-tag">▶ PLAY</span>
           <div class="course-meta">
             <div><div class="course-name">🎄 North Pole Run</div><div class="course-sub">Festive candy rails &amp; sleigh jumps</div></div>
           </div>
@@ -408,131 +421,27 @@
     </section>
 
     <footer>
-      © 2026 DUMHAWK · <a href="/critter-derby/play/">Play 3D Demo</a> · <a href="/critter-derby/obs/">3D OBS Showcase</a> · <a href="/critter-derby/twitch/">Twitch Streamer Overlay</a> · <a href="/critter-derby/settle-it/">Settle It!</a> · <a href="/critter-derby/privacy/">Privacy Policy</a> · <a href="/critter-derby/terms/">Terms of Service</a> · <a href="/critter-derby/delete-account/">Delete Account</a> · <a href="https://dumhawk.com">dumhawk.com</a>
+      © 2026 DUMHAWK · <a href="/critter-derby/play/">Play Browser Demo</a> · <a href="/critter-derby/obs/">3D OBS Showcase</a> · <a href="/critter-derby/twitch/">Twitch Streamer Overlay</a> · <a href="/critter-derby/settle-it/">Settle It!</a> · <a href="/critter-derby/privacy/">Privacy Policy</a> · <a href="/critter-derby/terms/">Terms of Service</a> · <a href="/critter-derby/delete-account/">Delete Account</a> · <a href="https://dumhawk.com">dumhawk.com</a>
     </footer>
   </div>
   <script>
-    const COPY = {
-      'en': {
-        title: 'CRITTER DERBY',
-        sub: 'Lock in your favorite critter marble and drop into 100-marble 3D outdoor biome courses, Sumo Royale & Tilt & Tumble!',
-        play: 'GET IT ON GOOGLE PLAY', web: '🎲 TRY WEB SETTLE IT! PICKER',
-        f1h: '🏁 100-Marble Biomes + Track Studio', f1p: 'Bash bumpers, dodge swinging log pendulums & launch off magma geysers across 9 handcrafted 3D courses, or share custom tracks (CD-TRK)!',
-        f2h: '👑 Collectible Critters & Snap-On Drip', f2p: 'Start free with 10 Day-1 starters (Capy, Marmalade, Peachy & Loki) — collect smooth 3D vinyl critter marbles, 24K Crowns, Trail Visors & Gold Chains!',
-        f3h: '🎙️ Friend Rooms & Live Stream !play', f3p: 'Host 4-letter friend rooms, run hands-free Twitch, YouTube Live & Kick !play stream races with !vote 1/2/3, or settle group choices!'
-      },
-      'zh-CN': {
-        title: '萌宠弹珠冲冲冲',
-        sub: '挑选你最爱的卡皮巴拉等Q萌动物弹珠，跳进百球同场的 3D 机关赛道、相扑大逃杀与重力倾斜模式！',
-        play: '前往 Google Play 下载', web: '🎲 网页版「命运抽签赛」在线玩',
-        f1h: '🏁 百球乱斗 + 免费赛道工坊', f1p: '畅玩 9 大精美 3D 主题赛道，更可免费拼装模块化赛道并生成 CD-TRK 分享码！',
-        f2h: '👑 萌宠收藏与潮流装扮', f2p: '开局免费解锁卡皮巴拉等 10 只萌宠，收集各式圆润萌宠与 24K 纯金装扮，零数值纯公平竞技！',
-        f3h: '🎙️ 好友房间与直播弹幕参赛', f3p: '一键开启 4 字母好友联机房、支持 Twitch !play 弹幕全自动托管竞速，还能抽签定胜负！'
-      },
-      'zh-TW': {
-        title: '萌寵彈珠大亂鬥',
-        sub: '挑選超人氣卡皮巴拉等圓滾滾萌寵彈珠，衝進百球同場的 3D 機關派對、相撲生存戰與體感傾斜賽道！',
-        play: '前往 Google Play 下載', web: '🎲 網頁版「命運抽籤賽」立即玩',
-        f1h: '🏁 百球競速 + 免費賽道工坊', f1p: '挑戰 9 大精緻 3D 奇幻賽道，還能免費打造自訂賽道並透過 CD-TRK 代碼一鍵分享！',
-        f2h: '👑 萌寵收藏與華麗造型', f2p: '開局免費擁有卡皮巴拉等 10 隻萌寵，收集各款療癒萌寵與 24K 純金造型，100% 公平競技！',
-        f3h: '🎙️ 好友開房與直播互動', f3p: '秒開 4 字母好友連線房、支援 Twitch !play 聊天室自動巡航賽，聚餐喝珍奶直接交給彈珠決定！'
-      },
-      'ja': {
-        title: 'ころころアニマルダービー',
-        sub: '大人気カピバラなどかわいい動物マーブルを選んで、最大100体の3D障害物レースやスモウロワイヤルへ飛び込もう！',
-        play: 'Google Play で手に入れよう', web: '🎲 Web版「おまかせ抽選レース」',
-        f1h: '🏁 100体レース＆無料コース作成', f1p: '9つの3Dコースに加え、無料トラックスタジオで自作コース（CD-TRK）を共有可能！',
-        f2h: '👑 多彩なペット＆コーデ', f2p: '10種で無料スタート！多彩な動物マーブルと24K質感・キラキラ軌跡を収集！',
-        f3h: '🎙️ フレンド対戦＆Twitch連動', f3p: '4文字コード対戦、Twitchチャット !play 自動レース、ランチ決め抽選にも大活躍！'
-      },
-      'ko': {
-        title: '말랑 펫 구슬 레이스',
-        sub: '인기 만점 카피바라 등 귀여운 동물 구슬을 골라 최대 100마리가 부딪히는 3D 장애물 레이스에 도전하세요!',
-        play: 'Google Play 다운로드', web: '🎲 웹 버전 운명 결정 레이스',
-        f1h: '🏁 100마리 대난투 & 무료 트랙 제작', f1p: '9가지 3D 코스와 무료 모듈형 트랙 스튜디오(CD-TRK 공유 코드)를 즐기세요!',
-        f2h: '👑 다양한 펫 & 스타일', f2p: '10종 무료 지급! 다양한 펫과 24K 골드 재질, 왕관 코스튬 수집 — 100% 공정 경쟁!',
-        f3h: '🎙️ 친구 방 & 트위치 !play', f3p: '4글자 방 코드 대전, 트위치 채팅 !play 자동 레이스, 9:16 하이라이트 공유 지원!'
-      },
-      'es': {
-        title: 'CRITTER DERBY',
-        sub: '¡Elige tu capibara o mascota canica favorita y compite contra 100 canicas en pistas 3D y Sumo Royale!',
-        play: 'DISPONIBLE EN GOOGLE PLAY', web: '🎲 PROBAR DECISOR WEB ¡DECÍDELO!',
-        f1h: '🏁 100 Canicas + Editor Gratis', f1p: 'Corre en 9 pistas 3D o crea y comparte pistas gratis con códigos CD-TRK.',
-        f2h: '👑 Mascotas & Cosméticos', f2p: 'Empieza gratis con 10 mascotas iniciales — colecciona mascotas 3D y accesorios.',
-        f3h: '🎙️ Salas y Twitch !play', f3p: 'Salas de 4 letras, carreras en vivo por chat de Twitch (!play) y clips 9:16.'
-      },
-      'pt': {
-        title: 'CRITTER DERBY',
-        sub: 'Escolha sua capivara ou pet bolinha fofo e corra contra 100 bolinhas em pistas 3D e Sumo Royale!',
-        play: 'BAIXAR NO GOOGLE PLAY', web: '🎲 TESTAR SORTEADOR NA WEB',
-        f1h: '🏁 100 Pets + Criador de Pistas', f1p: 'Corra em 9 pistas 3D ou crie pistas grátis com códigos CD-TRK.',
-        f2h: '👑 Pets Colecionáveis', f2p: 'Comece grátis com 10 pets iniciais — colecione pets fofos, ouro 24K e coroas!',
-        f3h: '🎙️ Salas e Twitch !play', f3p: 'Salas de 4 letras, corridas automáticas na Twitch (!play) e vídeos 9:16!'
-      },
-      'de': {
-        title: 'CRITTER DERBY',
-        sub: 'Wähle deine Lieblings-Tiermurmel und stürze dich mit bis zu 100 Murmeln in 3D-Welten, Sumo Royale & Tilt & Tumble!',
-        play: 'BEI GOOGLE PLAY HOLEN', web: '🎲 WEB-AUSLOSUNG TESTEN',
-        f1h: '🏁 100-Murmel-Rennen + Strecken-Studio', f1p: '9 handgefertigte 3D-Strecken plus kostenloser Strecken-Editor mit CD-TRK-Codes!',
-        f2h: '👑 Tiermurmeln & Accessoires', f2p: 'Starte kostenlos mit 10 Startern und sammle 3D-Murmeln, 24K-Kronen & Trails!',
-        f3h: '🎙️ Freundesräume & Twitch !play', f3p: '4-Buchstaben-Räume, automatische Twitch-!play-Rennen und 9:16-Highlight-Clips!'
-      },
-      'fr': {
-        title: 'CRITTER DERBY',
-        sub: 'Choisis ta bille animalière préférée et fonce avec jusqu’à 100 billes dans 9 mondes 3D, Sumo Royale & Tilt & Tumble !',
-        play: 'DISPONIBLE SUR GOOGLE PLAY', web: '🎲 ESSAYER LE TIRAGE WEB',
-        f1h: '🏁 Courses à 100 Billes + Studio Gratuit', f1p: '9 circuits 3D faits main et un éditeur de circuits gratuit à partager via CD-TRK !',
-        f2h: '👑 Billes & Cosmétiques', f2p: 'Démarre gratuitement avec 10 billes et collectionne des billes 3D, couronnes 24K et traînées !',
-        f3h: '🎙️ Salons & Twitch !play', f3p: 'Salons à 4 lettres, courses Twitch !play automatisées et clips 9:16 !'
-      },
-      'nl': {
-        title: 'CRITTER DERBY',
-        sub: 'Kies je favoriete dierenknikker en race met tot 100 knikkers over 9 3D-banen, Sumo Royale & Tilt & Tumble!',
-        play: 'DOWNLOAD OP GOOGLE PLAY', web: '🎲 PROBEER WEB-LOOTJESKIKKER',
-        f1h: '🏁 100-Knikker Races + Track Studio', f1p: 'Race over 9 handgemaakte 3D-banen of bouw en deel eigen banen met CD-TRK-codes!',
-        f2h: '👑 Critters & Accessoires', f2p: 'Start gratis met 10 starters (Capy, Marmalade, Peachy & Loki) en verzamel 3D-knikkers!',
-        f3h: '🎙️ Vriendenkamers & Twitch !play', f3p: 'Open 4-letterkamers, speel Twitch !play-races met !vote 1/2/3 of beslis keuzes met Settle It!'
-      }
-    };
-    function detectDefault() {
-      const raw = (navigator.language || 'en').toLowerCase();
-      if (raw.includes('zh-tw') || raw.includes('zh-hk') || raw.includes('hant')) return 'zh-TW';
-      if (raw.startsWith('zh')) return 'zh-CN';
-      if (raw.startsWith('ja')) return 'ja';
-      if (raw.startsWith('ko')) return 'ko';
-      if (raw.startsWith('es')) return 'es';
-      if (raw.startsWith('pt')) return 'pt';
-      if (raw.startsWith('de')) return 'de';
-      if (raw.startsWith('fr')) return 'fr';
-      if (raw.startsWith('nl')) return 'nl';
-      return 'en';
+(() => {
+  const input = new URLSearchParams(location.search);
+  if (!input.size && !input.toString()) return;
+  const context = ['starter','ref','room','track','n','ghost','c','s','t','k','gift','club','creator'];
+  const campaign = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
+  for (const a of document.querySelectorAll('[data-store],[data-language],[data-practice]')) {
+    const url = new URL(a.href);
+    const store = a.hasAttribute('data-store');
+    const out = store ? new URLSearchParams(url.searchParams.get('referrer')) : url.searchParams;
+    for (const key of a.hasAttribute('data-practice') ? context : [...context,...campaign]) {
+      const value = input.get(key);
+      if (value) out.set(key, value);
     }
-    function applyLang(code) {
-      const c = COPY[code] || COPY['en'];
-      document.documentElement.lang = code;
-      document.getElementById('langSel').value = code;
-      document.getElementById('tTitle').textContent = c.title;
-      document.getElementById('tSub').textContent = c.sub;
-      document.getElementById('tPlayBtn').textContent = c.play;
-      document.getElementById('tWebBtn').textContent = c.web;
-      document.getElementById('f1h').textContent = c.f1h; document.getElementById('f1p').textContent = c.f1p;
-      document.getElementById('f2h').textContent = c.f2h; document.getElementById('f2p').textContent = c.f2p;
-      document.getElementById('f3h').textContent = c.f3h; document.getElementById('f3p').textContent = c.f3p;
-    }
-    applyLang(detectDefault());
-    (function preserveHomeAttribution() {
-      const p = new URLSearchParams(location.search);
-      const ref = new URLSearchParams();
-      ref.set('utm_source', p.get('utm_source') || 'web_home');
-      for (const k of ['utm_campaign', 'starter', 'ref', 'room', 'track', 'n', 'ghost', 'c', 's', 't', 'k', 'gift', 'club', 'creator']) {
-        const v = p.get(k);
-        if (v !== null && v !== '') ref.set(k, v);
-      }
-      const btn = document.getElementById('tPlayBtn');
-      if (btn) {
-        btn.href = 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' + encodeURIComponent(ref.toString());
-      }
-    })();
-  </script>
+    if (store) url.searchParams.set('referrer', out.toString());
+    a.href = url.href;
+  }
+})();
+</script>
 </body>
 </html>

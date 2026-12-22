@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Sync the Only Floofs App Store rating shown on only-floofs/index.html with the
-// live App Store numbers for app id 6781334218 (both the visible badge and the
-// JSON-LD aggregateRating, so they always match).
+// US App Store numbers for app id 6781334218. Store ratings are attributed
+// visibly and are never marked up as reviews independently collected here.
 //
 // Data source: Apple's public iTunes lookup API (clean JSON). For a very new app
 // that API can lag, so if it has not yet propagated a rating we fall back to a
@@ -69,8 +69,6 @@ export function applyToHtml(html, r) {
     /aria-label="Rated [\d.]+ out of 5 stars from \d+ App Store ratings"/,
     `aria-label="Rated ${value} out of 5 stars from ${count} App Store ratings"`
   );
-  out = out.replace(/("ratingValue"\s*:\s*")[^"]*(")/, `$1${value}$2`);
-  out = out.replace(/("ratingCount"\s*:\s*")[^"]*(")/, `$1${count}$2`);
   return out;
 }
 
