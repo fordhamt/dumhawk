@@ -23,6 +23,8 @@ const STATIC = [
   { loc: `${SITE}/`, priority: "0.5", changefreq: "monthly" },
   { loc: `${SITE}/paws-vs-claws/`, priority: "0.8", changefreq: "monthly" },
   { loc: `${SITE}/paws-vs-claws/play/`, priority: "0.8", changefreq: "monthly" },
+  { loc: `${SITE}/paws-vs-claws/privacy`, priority: "0.2", changefreq: "monthly" },
+  { loc: `${SITE}/support`, priority: "0.4", changefreq: "monthly" },
   { loc: `${SITE}/only-floofs/`, priority: "1.0", changefreq: "daily" },
   { loc: `${SITE}/only-floofs/cats`, priority: "0.9", changefreq: "daily" },
   { loc: `${SITE}/only-floofs/dogs`, priority: "0.9", changefreq: "daily" },

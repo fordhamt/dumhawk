@@ -233,13 +233,16 @@ async function pageFeed(onBatch) {
     let batch;
     try {
       const r = await fetch(`${API}/feed?limit=${PAGE}&offset=${offset}`, { cf: { cacheTtl: 600 } });
-      if (!r.ok) break;
+      if (!r.ok) return false;
       batch = await r.json();
-    } catch { break; }
-    if (!Array.isArray(batch) || batch.length === 0) break;
-    if (onBatch(batch) === false) break;
+    } catch { return false; }
+    if (!Array.isArray(batch)) return false;
+    if (!batch.length) break;
+    const visible = batch.filter(p => (p?.id || p?.postId) && !p.isPrivate && !p.pet?.isPrivate);
+    if (onBatch(visible) === false) break;
     if (batch.length < PAGE) break;
   }
+  return true;
 }
 
 // All pets of a species (up to CAP) + a breed tally for the chip row.
@@ -260,7 +263,7 @@ async function fetchSpeciesAll(species) {
 async function fetchBreedAll(slug) {
   const pets = [], seen = new Set();
   let display = "", species = "";
-  await pageFeed((batch) => {
+  const complete = await pageFeed((batch) => {
     for (const p of batch) {
       const n = normalize(p);
       if (!n.breed || slugify(n.breed) !== slug || !n.id || !n.img || seen.has(n.id)) continue;
@@ -270,7 +273,7 @@ async function fetchBreedAll(slug) {
       if (pets.length >= CAP) return false;
     }
   });
-  return { pets, display, species };
+  return { pets, display, species, complete };
 }
 
 // Mix for /not-only-paws: non-cat/dog first, then round-robin. Also returns the
@@ -453,12 +456,29 @@ export async function render(key, request) {
   return buildPage(c, pets, { page, chips, chipsLabel: "Popular breeds" });
 }
 
+// Keep genuine missing pages out of search. A feed failure is temporary.
+function galleryUnavailable(temporary = false) {
+  const title = temporary ? "This gallery couldn’t load" : "This gallery has no public photos";
+  const description = temporary ? "Please try again in a minute." : "See today’s featured pet or pick another gallery.";
+  const headers = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" };
+  if (temporary) headers["retry-after"] = "60";
+  return new Response('<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>' + title + ' · Only Floofs</title>' +
+    '<style>body{font:18px/1.55 system-ui,sans-serif;margin:10vh auto;padding:22px;max-width:540px;background:#100e1d;color:#faf8ff}' +
+    'h1{line-height:1.12}a{color:#dfc5ff;display:inline-block;padding:10px 15px 10px 0;font-weight:750}</style></head><body>' +
+    '<main><a href="/only-floofs/">Only Floofs</a><h1>' + title + '</h1><p>' + description + '</p>' +
+    '<a href="/only-floofs/pet-of-the-day">Pet of the Day</a> <a href="/only-floofs/cats">Cats</a> ' +
+    '<a href="/only-floofs/dogs">Dogs</a> <a href="/not-only-paws">Other pets</a></main></body></html>',
+    { status: temporary ? 503 : 404, headers });
+}
+
 // /only-floofs/breed/{slug}
 export async function renderBreed(slugParam, request) {
   const slug = slugify(slugParam || "");
   if (!slug) return new Response("Not found", { status: 404 });
-  const { pets, display, species } = await fetchBreedAll(slug);
-  if (pets.length < 1) return new Response("Not found", { status: 404 });
+  const { pets, display, species, complete } = await fetchBreedAll(slug);
+  if (!pets.length) return galleryUnavailable(!complete);
   const sp = (species === "cat") ? "cat" : "dog";
   const facts = breedFacts(slug, display);
   // The first sentence of the real breed write-up makes the meta description unique
@@ -496,7 +516,7 @@ export async function renderSpecies(speciesParam, request) {
   // match on the slug of the post's species value
   const pets = [], seen = new Set();
   let display = "";
-  await pageFeed((batch) => {
+  const complete = await pageFeed((batch) => {
     for (const p of batch) {
       const n = normalize(p);
       if (!n.species || slugify(n.species) !== slug || !n.id || !n.img || seen.has(n.id)) continue;
@@ -505,7 +525,7 @@ export async function renderSpecies(speciesParam, request) {
       if (pets.length >= CAP) return false;
     }
   });
-  if (pets.length < 1) return new Response("Not found", { status: 404 });
+  if (!pets.length) return galleryUnavailable(!complete);
   const one = display.toLowerCase(), many = plural(one);
   const c = {
     path: `/only-floofs/animals/${slug}`, emoji: "🐾", oneLabel: one,
