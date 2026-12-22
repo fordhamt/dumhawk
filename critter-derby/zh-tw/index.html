@@ -85,6 +85,7 @@ main{padding-top:8px}.lead{gap:12px}
 .languages a{display:block;color:#edf6ff;padding:10px 14px;border-radius:12px;text-decoration:none}
 .languages a:is([aria-current],:hover,:focus-visible){background:#274879;color:#ffe077}
 :focus-visible{outline:3px solid #8af8fc;outline-offset:3px}</style>
+  <script defer src="/critter-derby/play-link.js" referrerpolicy="no-referrer"></script>
 </head>
 <body>
 <header>
@@ -110,7 +111,7 @@ main{padding-top:8px}.lead{gap:12px}
       <p>跟著水豚 Capy 衝下冰川滑道，和另外 11 顆萌寵彈珠比速度。打開瀏覽器就能免費試玩，想揪朋友一起比賽，還能到 Android 版開房間。</p>
       <div class="links">
         <a class="btn trial" data-practice href="/critter-derby/play/?biome=glacier_slide&amp;beat=2400&amp;grid=42&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=glacier_24s_v1"><span aria-hidden="true">▶</span>立即挑戰 24 秒</a>
-        <a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_zh_tw_v1">前往 Google Play 下載</a>
+        <a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=derby_locale_zh_tw_v1&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_zh_tw_v1">前往 Google Play 下載</a>
       </div>
       <p class="avail">Android 版免費下載，含廣告與應用程式內購買。iOS 版尚未推出。</p>
     </div>
@@ -123,7 +124,7 @@ main{padding-top:8px}.lead{gap:12px}
       <li>抵達終點後，點選 Challenge a friend 分享成績。朋友會從同樣的起跑位置出發，看誰能把時間再縮短一點。</li></ol>
   </section>
   <section class="android">
-    <div><h2>從好友房到自訂賽道</h2><p>Android 版有 9 條 3D 主題賽道，最多可讓 100 顆彈珠同場競速。幫萌寵換上喜歡的配件，再把 4 個英文字母的房間代碼傳給朋友。想考驗大家的默契嗎？到賽道工坊設計一條新路線，用 CD-TRK 代碼分享給大家。</p><a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_zh_tw_v1">前往 Google Play 下載</a></div>
+    <div><h2>從好友房到自訂賽道</h2><p>Android 版有 9 條 3D 主題賽道，最多可讓 100 顆彈珠同場競速。幫萌寵換上喜歡的配件，再把 4 個英文字母的房間代碼傳給朋友。想考驗大家的默契嗎？到賽道工坊設計一條新路線，用 CD-TRK 代碼分享給大家。</p><a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=derby_locale_zh_tw_v1&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_zh_tw_v1">前往 Google Play 下載</a></div>
     <div class="pals" aria-hidden="true"><img loading="lazy" src="/critter-derby/assets/critters/marmalade.webp" width="120" height="120" alt=""><img loading="lazy" src="/critter-derby/assets/critters/capy.webp" width="120" height="120" alt=""><img loading="lazy" src="/critter-derby/assets/critters/axolotl.webp" width="120" height="120" alt=""></div>
   </section>
   <section><h2>再挑一條賽道試玩</h2><div class="other">
@@ -147,7 +148,14 @@ main{padding-top:8px}.lead{gap:12px}
       const value = input.get(key);
       if (value) out.set(key, value);
     }
-    if (store) url.searchParams.set('referrer', out.toString());
+    if (store) {
+      // Discard stale listing labels when the incoming link overrides a default.
+      const labels = ['utm_source','utm_medium','utm_campaign'];
+      if (labels.some(key => url.searchParams.get(key) !== out.get(key))) {
+        for (const key of labels) url.searchParams.delete(key);
+      }
+      url.searchParams.set('referrer', out.toString());
+    }
     a.href = url.href;
   }
 })();

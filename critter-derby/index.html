@@ -264,6 +264,7 @@
     footer { margin-top: 34px; font-size: 0.9rem; color: var(--footer); font-weight: 700; }
     footer a { color: var(--footer); margin: 0 8px; }
   </style>
+  <script defer src="/critter-derby/play-link.js" referrerpolicy="no-referrer"></script>
 </head>
 <body>
   <div class="wrap">
@@ -310,7 +311,7 @@
 
         <div class="cta-row">
           <a class="btn btn-play-live" data-practice href="/critter-derby/play/?biome=glacier_slide&amp;beat=2400&amp;grid=42&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=glacier_24s_v1">▶ BEAT 24 SECONDS ON GLACIER SLIDE</a>
-          <a id="tPlayBtn" class="btn btn-sec" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;referrer=utm_source%3Dweb_home%26utm_medium%3Dorganic%26utm_campaign%3Dderby_home_v1">GET IT ON GOOGLE PLAY</a>
+          <a id="tPlayBtn" class="btn btn-sec" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;utm_source=web_home&amp;utm_medium=organic&amp;utm_campaign=derby_home_v1&amp;referrer=utm_source%3Dweb_home%26utm_medium%3Dorganic%26utm_campaign%3Dderby_home_v1">GET IT ON GOOGLE PLAY</a>
           <a id="tWebBtn" class="btn btn-sec" href="/critter-derby/settle-it/">🎲 TRY WEB SETTLE IT! PICKER</a>
           <a class="btn btn-gold" href="/critter-derby/twitch/">🎙️ STREAMERS &amp; 3D OBS (TWITCH · YOUTUBE · KICK)</a>
         </div>
@@ -438,7 +439,14 @@
       const value = input.get(key);
       if (value) out.set(key, value);
     }
-    if (store) url.searchParams.set('referrer', out.toString());
+    if (store) {
+      // Discard stale listing labels when the incoming link overrides a default.
+      const labels = ['utm_source','utm_medium','utm_campaign'];
+      if (labels.some(key => url.searchParams.get(key) !== out.get(key))) {
+        for (const key of labels) url.searchParams.delete(key);
+      }
+      url.searchParams.set('referrer', out.toString());
+    }
     a.href = url.href;
   }
 })();

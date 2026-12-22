@@ -35,6 +35,17 @@ h1 { font-size:clamp(2rem,5vw,3.2rem); margin:8px 0; color:#FFFFFF; text-shadow:
 p { color:var(--muted); font-weight:700; }
 footer { margin-top:36px; font-size:0.9rem; color:var(--footer); font-weight:700; }
 footer a { color:var(--footer); margin:0 8px; }
+[hidden] { display:none !important; }
+#copyNote, #copyToast, #desc, #tCardName { overflow-wrap:anywhere; }
+@media (max-width:480px) {
+  .wrap { padding:18px 12px 32px; }
+  .card { padding:18px 12px; }
+  .badge-row img { max-width:20vw; height:auto; }
+  .btn { width:100%; box-sizing:border-box; margin:8px 0; padding:13px 12px; overflow-wrap:anywhere; }
+}
+#codeBox, #refBox { max-width:100%; box-sizing:border-box; overflow-wrap:anywhere; user-select:all; }
+#refBox, .code-pill { font-size:clamp(1.2rem,5.8vw,2.5rem); letter-spacing:0.09em; padding:10px 14px; }
+#trackTitle { overflow-wrap:anywhere; }
 </style>
 </head>
 <body>
@@ -46,36 +57,48 @@ footer a { color:var(--footer); margin:0 8px; }
         <img src="../assets/critters/acorn_squirrel.webp" alt="Acorn Squirrel" />
         <img src="../assets/critters/capy.webp" alt="Capy" />
       </div>
-      <p style="font-size:1.05rem;font-weight:800;color:#FFFFFF;margin-bottom:4px;">Track Share Code:</p>
-      <div id="codeBox" class="codeBox">CD-TRK-XXXX-XXXX</div>
-      <p>Already have <strong>Critter Derby</strong> installed? Tap below to launch or paste this <strong>CD-TRK-</strong> code inside <strong>Track Studio</strong> or a <strong>Friend Room</strong>!</p>
-      <div>
-        <a id="openAppLink" class="btn btn-copy" href="intent://dumhawk.com/critter-derby/track/#Intent;scheme=https;package=com.critterderby.app;end">OPEN IN CRITTER DERBY APP</a>
-        <button id="copyBtn" class="btn btn-copy" type="button">COPY TRACK CODE</button>
-        <a id="playLink" class="btn" href="https://play.google.com/store/apps/details?id=com.critterderby.app">OPEN / INSTALL ON GOOGLE PLAY</a>
-        <a id="webPlayFallback" class="btn" style="background:#0A1633;color:#FFD84D;border-color:#FFD84D;box-shadow:0 5px 0 #050C1C;" href="/critter-derby/play/">TRY FREE 3D BROWSER RACE</a>
+      <div id="inviteDetails" hidden>
+        <p style="font-size:1.08rem;font-weight:800;color:#FFFFFF;margin-bottom:4px;">Track Share Code:</p>
+        <div id="codeBox" class="codeBox"></div>
+        <p>Open this track in <strong>Critter Derby</strong> or paste the code into <strong>Track Studio</strong>. The browser race uses a different course.</p>
       </div>
-      <p id="copyNote" style="font-size:0.9rem;font-weight:800;color:#FFD84D;min-height:1.2em;margin-top:8px;"></p>
+      <p id="resend">This link needs a track code. Ask your friend to resend the full link. You can still try a solo race below.</p>
+      <div>
+        <a id="openAppLink" class="btn btn-copy" hidden>OPEN IN CRITTER DERBY APP</a>
+        <button id="copyBtn" hidden class="btn btn-copy" type="button">COPY TRACK CODE</button>
+        <a id="playLink" class="btn" href="https://play.google.com/store/apps/details?id=com.critterderby.app">OPEN / INSTALL ON GOOGLE PLAY</a>
+        <a id="webPlayFallback" class="btn" style="background:#0A1633;color:#FFD84D;border-color:#FFD84D;box-shadow:0 5px 0 #050C1C;" href="/critter-derby/play/">TRY A DIFFERENT TRACK ONLINE</a>
+      </div>
+      <p id="copyNote" role="status" style="font-size:0.9rem;font-weight:800;color:#FFD84D;min-height:1.2em;margin-top:8px;"></p>
     </div>
     <footer>
       © 2026 DUMHAWK · <a href="/critter-derby/">Critter Derby</a> · <a href="/critter-derby/privacy/">Privacy Policy</a> · <a href="/critter-derby/terms/">Terms of Service</a>
     </footer>
   </div>
+  <script src="/critter-derby/play-link.js" referrerpolicy="no-referrer"></script>
   <script>
     const params = new URLSearchParams(location.search);
     const rawSeg = location.pathname.replace(/\/+$/, '').split('/').pop() || '';
-    const seg = decodeURIComponent(rawSeg);
+    let seg = '';
+    try { seg = decodeURIComponent(rawSeg); } catch (_) {}
     const segUpper = seg.toUpperCase();
     const pathTrack = (segUpper.startsWith('CD-TRK-') || segUpper.startsWith('CDTRK')) ? seg : '';
-    const rawCode = params.get('code') || params.get('c') || params.get('track') || pathTrack || 'CD-TRK-XXXX-XXXX';
+    const rawCode = params.get('code') || params.get('c') || params.get('track') || pathTrack || '';
     const code = rawCode.trim().toUpperCase();
-    const hasRealTrack = code !== 'CD-TRK-XXXX-XXXX' && (code.startsWith('CD-TRK-') || code.startsWith('CDTRK'));
+    // Legacy, compact and multipart codes. Track Studio still verifies the contents.
+    const hasRealTrack = code.replace(/-/g, '') !== 'CDTRKXXXXXXXX' &&
+      (/^CD-TRK-(?:[A-Z0-9]{4}-[A-Z0-9]{4}|[A-Z0-9]{6}-[A-Z0-9]{5,6})$/.test(code) ||
+       /^CD-TRK-[2-9A-HJ-NP-Z]{6}(?:-[2-9A-HJ-NP-Z]{6}){1,400}-[2-9A-HJ-NP-Z]{1,6}$/.test(code) ||
+       /^CDTRK(?:[2-9A-HJ-NP-Z]{8}|[2-9A-HJ-NP-Z]{11,2400})$/.test(code));
     const rawTitle = (params.get('n') || params.get('name') || params.get('title') || '').trim().slice(0, 36);
-    if (rawTitle) {
+    if (hasRealTrack && rawTitle) {
       document.getElementById('trackTitle').textContent = rawTitle;
       document.title = rawTitle + ' — Critter Derby Track';
     }
-    document.getElementById('codeBox').textContent = code;
+    document.getElementById('resend').hidden = hasRealTrack;
+    document.getElementById('inviteDetails').hidden = !hasRealTrack;
+    document.getElementById('copyBtn').hidden = !hasRealTrack;
+    if (hasRealTrack) document.getElementById('codeBox').textContent = code;
     const ref = new URLSearchParams();
     ref.set('utm_source', params.get('utm_source') || 'custom_track');
     if (hasRealTrack) {
@@ -88,17 +111,20 @@ footer a { color:var(--footer); margin:0 8px; }
       const uv = params.get(uk);
       if (uv !== null && uv !== '') ref.set(uk, uv);
     }
-    const playUrl = 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' + encodeURIComponent(ref.toString());
+    if (hasRealTrack && ref.get('utm_source') === 'custom_track' && !ref.has('utm_campaign')) {
+      ref.set('utm_campaign', 'derby_track_v1');
+      if (!ref.has('utm_medium')) ref.set('utm_medium', 'referral');
+    }
+    const playUrl = typeof derbyPlayUrl === 'function' ? derbyPlayUrl(ref)
+      : 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' + encodeURIComponent(ref.toString());
     document.getElementById('playLink').href = playUrl;
     const appLink = document.getElementById('openAppLink');
-    if (appLink) {
+    if (appLink && hasRealTrack) {
+      appLink.hidden = false;
       const q = new URLSearchParams();
-      if (hasRealTrack) {
-        q.set('track', code);
-        if (rawTitle) q.set('n', rawTitle);
-      }
-      const qStr = q.toString();
-      appLink.href = 'intent://dumhawk.com/critter-derby/track/' + (qStr ? ('?' + qStr) : '') + '#Intent;scheme=https;package=com.critterderby.app;S.browser_fallback_url=' + encodeURIComponent(playUrl) + ';end';
+      q.set('track', code);
+      if (rawTitle) q.set('n', rawTitle);
+      appLink.href = 'intent://dumhawk.com/critter-derby/track/?' + q.toString() + '#Intent;scheme=https;package=com.critterderby.app;S.browser_fallback_url=' + encodeURIComponent(playUrl) + ';end';
       const ua = navigator.userAgent || '';
       if (ua && !/Android/i.test(ua) && appLink.style) {
         appLink.style.display = 'none';
@@ -108,14 +134,16 @@ footer a { color:var(--footer); margin:0 8px; }
     if (webPlay) {
       webPlay.href = hasRealTrack ? ('/critter-derby/play/?' + ref.toString()) : '/critter-derby/play/';
     }
-    document.getElementById('copyBtn').addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(code);
-        document.getElementById('copyNote').textContent = 'Copied ' + code + '!';
-      } catch (_) {
-        document.getElementById('copyNote').textContent = 'Code: ' + code;
-      }
-    });
+    if (hasRealTrack) {
+      document.getElementById('copyBtn').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(code);
+          document.getElementById('copyNote').textContent = 'Copied ' + code + '!';
+        } catch (_) {
+          document.getElementById('copyNote').textContent = 'Code: ' + code;
+        }
+      });
+    }
   </script>
 </body>
 </html>

@@ -85,6 +85,7 @@ main{padding-top:8px}.lead{gap:12px}
 .languages a{display:block;color:#edf6ff;padding:10px 14px;border-radius:12px;text-decoration:none}
 .languages a:is([aria-current],:hover,:focus-visible){background:#274879;color:#ffe077}
 :focus-visible{outline:3px solid #8af8fc;outline-offset:3px}</style>
+  <script defer src="/critter-derby/play-link.js" referrerpolicy="no-referrer"></script>
 </head>
 <body>
 <header>
@@ -110,7 +111,7 @@ main{padding-top:8px}.lead{gap:12px}
       <p>带着水豚 Capy 和另外 11 只萌宠一起出发。直接在浏览器里试跑，不用安装。想挑战百球同场的 3D 赛道，就来玩 Android 版。</p>
       <div class="links">
         <a class="btn trial" data-practice href="/critter-derby/play/?biome=glacier_slide&amp;beat=2400&amp;grid=42&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=glacier_24s_v1"><span aria-hidden="true">▶</span>免费试跑冰川滑道</a>
-        <a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_zh_cn_v1">前往 Google Play 下载</a>
+        <a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=derby_locale_zh_cn_v1&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_zh_cn_v1">前往 Google Play 下载</a>
       </div>
       <p class="avail">Android 版可免费下载，内含广告和应用内购买。iOS 版尚未上线。</p>
     </div>
@@ -123,7 +124,7 @@ main{padding-top:8px}.lead{gap:12px}
       <li>冲线后点 Challenge a friend，把你的成绩发给朋友。对方会从相同的起跑位置出发，看看谁的路线更快。</li></ol>
   </section>
   <section class="android">
-    <div><h2>和朋友跑一条自己设计的赛道</h2><p>Android 版有 9 条 3D 主题赛道，最多可让 100 颗萌宠弹珠同场竞速。挑一只喜欢的萌宠，戴上王冠，再去赛道工坊拼装弯道。分享 CD-TRK 代码，朋友也能玩你设计的赛道。想一起比赛，用 4 个字母的房间码就能相约开跑。</p><a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_zh_cn_v1">前往 Google Play 下载</a></div>
+    <div><h2>和朋友跑一条自己设计的赛道</h2><p>Android 版有 9 条 3D 主题赛道，最多可让 100 颗萌宠弹珠同场竞速。挑一只喜欢的萌宠，戴上王冠，再去赛道工坊拼装弯道。分享 CD-TRK 代码，朋友也能玩你设计的赛道。想一起比赛，用 4 个字母的房间码就能相约开跑。</p><a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=derby_locale_zh_cn_v1&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_zh_cn_v1">前往 Google Play 下载</a></div>
     <div class="pals" aria-hidden="true"><img loading="lazy" src="/critter-derby/assets/critters/marmalade.webp" width="120" height="120" alt=""><img loading="lazy" src="/critter-derby/assets/critters/capy.webp" width="120" height="120" alt=""><img loading="lazy" src="/critter-derby/assets/critters/axolotl.webp" width="120" height="120" alt=""></div>
   </section>
   <section><h2>换条赛道练练手</h2><div class="other">
@@ -147,7 +148,14 @@ main{padding-top:8px}.lead{gap:12px}
       const value = input.get(key);
       if (value) out.set(key, value);
     }
-    if (store) url.searchParams.set('referrer', out.toString());
+    if (store) {
+      // Discard stale listing labels when the incoming link overrides a default.
+      const labels = ['utm_source','utm_medium','utm_campaign'];
+      if (labels.some(key => url.searchParams.get(key) !== out.get(key))) {
+        for (const key of labels) url.searchParams.delete(key);
+      }
+      url.searchParams.set('referrer', out.toString());
+    }
     a.href = url.href;
   }
 })();

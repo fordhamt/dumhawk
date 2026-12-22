@@ -284,7 +284,7 @@
         <div class="btn-row">
           <button class="btn" onclick="copyBuiltUrl()">Copy private OBS URL</button>
           <button class="btn btn-sapphire" type="button" onclick="copyCreatorInviteUrl()">Copy Android viewer link</button>
-          <a id="creatorPlayBtn" class="btn btn-sapphire" href="https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=utm_source%3Dtwitch">📱 Get Android Stream Deck App</a>
+          <a id="creatorPlayBtn" class="btn btn-sapphire" href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;utm_source=twitch&amp;utm_medium=referral&amp;utm_campaign=derby_host_v1&amp;referrer=utm_source%3Dtwitch%26utm_medium%3Dreferral%26utm_campaign%3Dderby_host_v1">📱 Get Android Stream Deck App</a>
         </div>
         <div id="copyNote" role="status"></div>
 
@@ -345,6 +345,7 @@
     </div>
   </div>
 
+  <script src="/critter-derby/play-link.js" referrerpolicy="no-referrer"></script>
   <script>
     let lastPreviewSrc = '';
     (function hydrateCreatorParam() {
@@ -397,7 +398,12 @@
           const uv = pageParams.get(uk);
           if (uv !== null && uv !== '') ref.set(uk, uv);
         }
-        playEl.href = `https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=${encodeURIComponent(ref.toString())}`;
+        if (ref.get('utm_source') === 'twitch' && !ref.has('utm_campaign')) {
+          ref.set('utm_campaign', 'derby_host_v1');
+          if (!ref.has('utm_medium')) ref.set('utm_medium', 'referral');
+        }
+        playEl.href = typeof derbyPlayUrl === 'function' ? derbyPlayUrl(ref)
+          : 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' + encodeURIComponent(ref.toString());
       }
     }
     // Build public messages independently of the OBS URL, its key and incoming parameters.
@@ -424,8 +430,8 @@
       const creator = document.getElementById('chInput').value.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 25);
       const ref = new URLSearchParams({utm_source:'stream_chat', utm_medium:'referral', utm_campaign:'derby_viewer_v1'});
       if (creator.length >= 2 && creator !== 'yourchannel') ref.set('creator', creator);
-      const link = new URL('https://play.google.com/store/apps/details?id=com.critterderby.app');
-      link.searchParams.set('referrer', ref.toString());
+      const link = new URL(typeof derbyPlayUrl === 'function' ? derbyPlayUrl(ref)
+        : 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' + encodeURIComponent(ref.toString()));
       const note = document.getElementById('copyNote');
       try {
         await navigator.clipboard.writeText(link.href);
