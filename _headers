@@ -7,3 +7,5 @@
 # open the App Clip then close).
 /.well-known/apple-app-site-association
   Content-Type: application/json
+/sobremesa/quien-fue.pdf
+  X-Robots-Tag: noindex
