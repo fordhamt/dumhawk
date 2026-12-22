@@ -16,6 +16,13 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
 const ldJson = (o) => JSON.stringify(o)
   .replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
 
+// Respect any visibility flags supplied with public archive projections.
+function visible(item) {
+  return item && typeof item === "object" && (!("moderation" in item) || item.moderation === "approved")
+    && !item.isPrivate && !item.pet?.isPrivate && !item.petPrivate && !item.deleted
+    && !item.deletedAt && !item.ghosted && !item.suspended && !item.duplicateOf;
+}
+
 async function getJson(path) {
   try {
     const r = await fetch(`${API}${path}`, { cf: { cacheTtl: 600 } });
@@ -112,7 +119,7 @@ footer{margin-top:30px;color:#7d7790;font-size:13px;border-top:1px solid rgba(25
 <header><img src="${ICON}" alt=""><a href="/only-floofs/">Only Floofs</a></header>
 <h1>${esc(c.h1)} ${c.emoji}</h1>
 <p class="lead">${esc(c.lead)}</p>
-<div class="cta">${install.controls}<span class="nav">Also here: ${relNav}</span></div>
+<div class="cta">${install.controls}<span class="nav">Explore ${relNav}</span></div>
 ${heroHtml}
 ${grid}
 <p class="lead">${esc(c.blurb)}</p>
@@ -149,15 +156,16 @@ const REL = {
 export async function renderPetOfDay() {
   const [today, hall] = await Promise.all([getJson("/pet-of-the-day"), getJson("/hall-of-fame")]);
   const winners = (Array.isArray(hall) ? hall : []).map((h) => {
-    const p = h.post || {};
+    const p = h?.post;
+    if (!visible(p) || !p.id) return null;
     const pet = p.pet || {};
-    const img = p.thumbURL || p.imageURL || pet.avatarURL;
+    const img = p.thumbURL || p.imageURL;
     if (!img) return null;
     return { postId: p.id, img, name: pet.name || "A very good floof", sub: h.dateLabel || "", alt: `${pet.name || "Winner"}, Pet of the Day${h.dateLabel ? ` (${h.dateLabel})` : ""}`, badge: "👑" };
   }).filter(Boolean);
 
   let hero = null;
-  if (today && (today.thumbURL || today.imageURL)) {
+  if (visible(today) && (today.thumbURL || today.imageURL)) {
     const pet = today.pet || {};
     hero = {
       postId: today.id, img: today.thumbURL || today.imageURL,
@@ -169,16 +177,16 @@ export async function renderPetOfDay() {
 
   const c = {
     path: "/only-floofs/pet-of-the-day",
-    title: "Pet of the Day · every daily winner on Only Floofs",
+    title: "Pet of the Day · daily winners on Only Floofs",
     h1: "Pet of the Day", emoji: "👑",
-    desc: "One pet is crowned every single day on Only Floofs. Meet today's leader and every Pet of the Day winner in the Hall of Fame.",
+    desc: "One pet is crowned every single day on Only Floofs. Meet today’s leader and browse recent winning photos in the Hall of Fame.",
     kw: "pet of the day, cutest pet today, daily pet contest, cute cat winner, cute dog winner, pet hall of fame",
-    lead: "One floof is crowned every single day. Hearts and likes from around the world decide it, and every winner lands here in the Hall of Fame for good.",
+    lead: "Which photo will take the crown today? See the leader and browse the winning photos their owners still share.",
     blurb: "Want your pet up here? Post a photo in the free Only Floofs app and let the world vote. The crown resets daily, so every floof gets a fresh shot at fame.",
-    empty: "The first crowns are being handed out. Check back tomorrow, or get the app and watch it live.",
+    empty: "No winning photos are available here right now. Open the app to explore the daily contest.",
     faqs: [
-      { q: "How is Pet of the Day decided?", a: "Every heart and like in the Only Floofs app counts as a vote. The pet with the most love when the daily cutoff hits is crowned, worldwide, one winner a day." },
-      { q: "Can my pet win Pet of the Day?", a: "Yes. Post a photo in the free Only Floofs app and it competes automatically. Winners keep their spot in the Hall of Fame forever." },
+      { q: "How is Pet of the Day decided?", a: "The eligible photo with the most hearts during the contest day wins. A photo can win only once." },
+      { q: "Can my pet win Pet of the Day?", a: "Yes. Post a photo in the free Only Floofs app and it competes automatically. Winning photos can appear in the Hall of Fame while they’re public." },
     ],
     related: REL.potd,
     embed: true,
@@ -190,25 +198,25 @@ export async function renderPetOfDay() {
 export async function renderChampions() {
   const history = await getJson("/tournament/history");
   const winners = (Array.isArray(history) ? history : []).map((t) => {
-    if (!t.imageURL) return null;
+    if (!visible(t) || !t.postId || !t.imageURL) return null;
     const when = t.crownedAt ? new Date(t.crownedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
     return { postId: t.postId, img: t.imageURL, name: t.name || "Champion", sub: t.title || when, alt: `${t.name || "Champion"}, Floof Madness champion${when ? ` (${when})` : ""}`, badge: "🏆" };
   }).filter(Boolean);
 
-  const hero = winners[0] ? { ...winners[0], title: `${winners[0].name} is the reigning champion`, line: "Winner of the latest Floof Madness bracket, decided head-to-head by thousands of votes." } : null;
+  const hero = winners[0] ? { ...winners[0], title: `${winners[0].name} won Floof Madness`, line: "The community chose this winner in a series of head-to-head votes." } : null;
 
   const c = {
     path: "/only-floofs/champions",
     title: "Floof Madness Champions · bracket winners on Only Floofs",
     h1: "Floof Madness Champions", emoji: "🏆",
-    desc: "The pets that survived the bracket. Floof Madness runs twice a week on Only Floofs: 16 pets, head-to-head votes, one champion.",
+    desc: "The pets that survived the bracket. In Floof Madness, 16 pets compete for one crown.",
     kw: "pet tournament, cutest pet bracket, floof madness, pet contest winners, cute animal tournament",
-    lead: "Floof Madness is the app's knockout bracket: 16 floofs enter, the community votes head to head, and one champion takes the whole thing. These are the winners.",
+    lead: "In each knockout bracket, 16 floofs enter and the community votes in each round until one champion remains. These are the winners.",
     blurb: "A new bracket seeds twice a week. Post your pet in the free app and it can be seeded into the next tournament, then rally your people to vote.",
-    empty: "The first bracket is still being fought. Download the app to vote in the live rounds.",
+    empty: "No champion photos are available here right now. See the current bracket in the app.",
     faqs: [
       { q: "How does Floof Madness work?", a: "Sixteen pets are seeded into a knockout bracket inside the Only Floofs app. Every matchup is a head-to-head vote, tap the cuter floof, and winners advance until one champion is crowned." },
-      { q: "How often does a new bracket run?", a: "A fresh bracket seeds twice a week, so there is always a new champion coming. Champions are permanent and celebrated here and in the app." },
+      { q: "How often does a new bracket run?", a: "A fresh bracket seeds twice a week, so there is always a new champion coming. Check the app for the latest rounds." },
     ],
     related: REL.champs,
   };
@@ -223,29 +231,29 @@ export async function renderTopFloofs() {
   const winners = [];
   let rank = 0;
   for (const e of entries) {
-    if (!e || !e.petId || seen.has(e.petId)) continue;
+    if (!visible(e) || !e.petId || seen.has(e.petId)) continue;
     const img = e.thumbURL || e.imageURL || e.avatarURL;
     if (!img) continue;
     seen.add(e.petId);
     rank += 1;
-    const score = (e.hearts || 0) * 2 + (e.likes || 0);
-    winners.push({ postId: e.postId, img, name: e.name || "A very good floof", sub: `#${rank} · ${score} points`, alt: `${e.name || "Top floof"}, #${rank} on today's leaderboard`, badge: rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : null });
+    const score = e.hearts ?? 0;
+    winners.push({ postId: e.postId, img, name: e.name || "A very good floof", sub: `#${rank} · ${score} ${score === 1 ? "heart" : "hearts"}`, alt: `${e.name || "Top floof"}, #${rank} on today's leaderboard`, badge: rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : null });
     if (winners.length >= 60) break;
   }
 
-  const hero = winners[0] ? { ...winners[0], title: `${winners[0].name} is today's Top Floof`, line: "Leading the worldwide daily leaderboard right now. Hearts count double." } : null;
+  const hero = winners[0] ? { ...winners[0], title: `${winners[0].name} is today's Top Floof`, line: "At the top of the latest daily standings." } : null;
 
   const c = {
     path: "/only-floofs/top-floofs",
     title: "Top Floofs · today's cutest pet leaderboard on Only Floofs",
     h1: "Top Floofs", emoji: "🔥",
-    desc: "The live daily leaderboard of the internet's cutest pets, ranked by hearts and likes on Only Floofs. Updated all day, every day.",
+    desc: "The live daily leaderboard of the internet's cutest pets, ranked by hearts on Only Floofs. Updated all day, every day.",
     kw: "top pets today, cutest pet leaderboard, pet ranking, most popular pets, cute cat ranking, cute dog ranking",
-    lead: "The worldwide daily leaderboard, ranked by love: hearts count double, likes count once, and the order moves all day as votes come in.",
-    blurb: "Every pet on Only Floofs competes automatically. Post your floof in the free app, collect hearts, and climb. The daily board resets every night; weekly and all-time charts live in the app.",
+    lead: "See who’s climbing the daily leaderboard as hearts come in around the world.",
+    blurb: "Every pet on Only Floofs competes automatically. Post your floof in the free app, collect hearts, and climb. The daily board resets each day. Weekly and all-time charts live in the app.",
     empty: "The board is warming up. Open the app to see the live rankings.",
     faqs: [
-      { q: "How is the Top Floofs leaderboard ranked?", a: "By community love in the Only Floofs app: each heart is worth 2 points and each like is worth 1. The daily board resets at the daily cutoff; weekly and all-time boards live in the app." },
+      { q: "How is the Top Floofs leaderboard ranked?", a: "Hearts earned in the app determine the daily standings. See the weekly and all-time boards in the app." },
       { q: "How do I get my pet on the leaderboard?", a: "Post a photo in the free Only Floofs app. Every public pet competes automatically, and city leaderboards in the app give local floofs their own spotlight." },
     ],
     related: REL.top,
@@ -258,7 +266,7 @@ export async function renderTopFloofs() {
 export async function renderWidget() {
   const today = await getJson("/pet-of-the-day");
   const pet = (today && today.pet) || {};
-  const img = today && (today.thumbURL || today.imageURL);
+  const img = visible(today) && (today.thumbURL || today.imageURL);
   const name = pet.name || "Today's floof";
   const crowned = !!(today && today.crowned);
   const link = `${SITE}/only-floofs/pet-of-the-day?utm_source=widget`;

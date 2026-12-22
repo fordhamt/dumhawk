@@ -120,6 +120,10 @@ background:linear-gradient(90deg,#db3eb1,#41b6e6);box-shadow:0 12px 30px rgba(21
 .rating b{color:#ffcf74}
 .browse{margin:14px 0 0;color:#c4c0d4;font-size:14.5px}
 .browse a{font-weight:700}
+.quick-play{margin:20px auto 0;font-size:16px;color:#f2ebff}
+.quick-play div{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.quick-play a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 18px;border:1px solid #9872cc;border-radius:22px;background:#261a40;color:#ffdf89;font-weight:700}
+.quick-play a:hover,.quick-play a:focus-visible{background:#412966}
 .shots{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:4px 4px 18px;margin:44px auto 0}.shots::-webkit-scrollbar{display:none}
 .shots img{flex:0 0 auto;width:216px;height:auto;scroll-snap-align:center;cursor:zoom-in;border-radius:22px;transition:transform .18s ease;filter:drop-shadow(0 16px 36px rgba(0,0,0,.5))}
 .shots img:hover{transform:translateY(-5px)}
@@ -176,6 +180,10 @@ footer a{color:#a9a9b8}
 </div>
 <p class="trust">Free to download. Browse without an account. Optional in-app purchases.</p>
 <p class="rating"><b aria-hidden="true">★</b> <!--rating:value-->4.9<!--/rating:value--> out of 5 from <!--rating:count-->14<!--/rating:count--> US App Store ratings</p>
+<section class="quick-play" aria-label="Play in your browser">
+Can you predict the crowd’s favorite 3 times in a row?
+<div><a href="/only-floofs/cats#predict">Play with cats</a><a href="/only-floofs/dogs#predict">Play with dogs</a></div>
+</section>
 <script>
 /* Referral attribution: thread ?ref=CODE into ALL Play Store links (Install
    Referrer), ALL App Store links (Campaign Token), and the Smart App Banner

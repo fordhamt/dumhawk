@@ -18,6 +18,7 @@
 // Source of record: Only-Paws repo infra/cloudflare/...; deploy = the dumhawk repo.
 
 import { APP_ID, APPSTORE, PLAY, discovery, discoveryCSS, discoveryScript } from "./_discovery.js";
+import { predictEntry, prediction } from "./_predict.js";
 
 const API = "https://d36iyq17my087a.cloudfront.net";
 const SITE = "https://dumhawk.com";
@@ -224,6 +225,7 @@ function normalize(p) {
     caption: String(p.caption || ""),
     hearts: Number(p.hearts || 0),
     likes: Number(p.likes || 0),
+    prediction: predictEntry(p),
   };
 }
 
@@ -374,6 +376,9 @@ function buildPage(c, allPets, opts = {}) {
   const ld = jsonld(c, canonical, pets);
   const install = discovery("gallery", pets.length > 1);
   const heading = page > 1 ? `${c.h1} · page ${page}` : c.h1;
+  const game = page === 1 && [COPY.cat, COPY.dog, COPY.onlypaws].includes(c)
+    ? prediction(pets, discovery("predict", false).footer)
+    : null;
 
   return new Response(`<!DOCTYPE html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -396,6 +401,7 @@ ${hasPrev ? `<link rel="prev" href="${esc(SITE + pageUrl(page - 1))}">` : ""}${h
 header{display:flex;align-items:center;gap:10px;margin-bottom:22px}header img{width:34px;height:34px;border-radius:9px}header a{color:#fff;font-weight:800;text-decoration:none;font-size:17px}
 h1{font-size:34px;line-height:1.15;letter-spacing:-.02em;margin:6px 0 10px}.lead{color:#c9c6d4;max-width:760px;margin:0 0 18px}
 ${discoveryCSS}
+${game?.css || ""}
 .nav{color:#9a93ad;font-size:14px}.nav a,footer a,.qa a,.pager a,.chips a{color:#b9a3ff;text-decoration:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 18px}
 .chips-h{color:#9a93ad;font-size:13px;margin-right:2px}
@@ -417,6 +423,7 @@ footer{margin-top:30px;color:#7d7790;font-size:13px;border-top:1px solid rgba(25
 <header><img src="${ICON}" alt=""><a href="/only-floofs/">Only Floofs</a></header>
 <h1>${esc(heading)} ${c.emoji}</h1>
 <p class="lead">${esc(c.lead)}</p>
+${game?.html || ""}
 ${chips}
 <div class="cta">${install.controls}<span class="nav">Also here: ${relNav}</span></div>
 ${grid}
@@ -426,6 +433,7 @@ ${about}
 ${faq}
 <footer>${esc(c.h1)} on <a href="/only-floofs/">Only Floofs</a>, the home of the internet's cutest pets. Also see ${relNav}. New photos every day. Join the community at <a href="https://www.reddit.com/r/onlyfloofs/" rel="noopener">r/onlyfloofs</a>. ${install.footer}.</footer>
 ${discoveryScript}
+${game?.script || ""}
 <script async defer data-pin-hover="true" src="https://assets.pinterest.com/js/pinit.js"></script>
 </div></body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600, s-maxage=3600" } });
 }

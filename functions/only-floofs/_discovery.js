@@ -33,7 +33,7 @@ export const discoveryCSS = `
 
 export function discovery(kind, canPick) {
   const winners = kind === "winners";
-  const campaign = winners ? "of_winners" : "of_gallery";
+  const campaign = kind === "predict" ? "of_predict" : winners ? "of_winners" : "of_gallery";
   const ios = `href="${APPSTORE}?pt=126899949&amp;ct=${campaign}&amp;mt=8" data-apple-friend="${APPSTORE}?pt=126899949&amp;ct=${campaign}_shared&amp;mt=8"`;
   const android = `href="${playLink(campaign)}" data-friend="${playLink(campaign + "_shared")}"`;
   const question = winners ? "Who would you crown?" : "Which pet would you pick?";
@@ -58,8 +58,8 @@ export const discoveryScript = `<script>
 (() => {
   const marker = "#of-pick";
   if (location.hash === marker) {
-    document.querySelectorAll("a[data-apple-friend]").forEach(link => { link.href = link.dataset.appleFriend; });
-    document.querySelectorAll("a[data-friend]").forEach(link => { link.href = link.dataset.friend; });
+    document.querySelectorAll(".cta a[data-apple-friend],footer a[data-apple-friend]").forEach(link => { link.href = link.dataset.appleFriend; });
+    document.querySelectorAll(".cta a[data-friend],footer a[data-friend]").forEach(link => { link.href = link.dataset.friend; });
   }
   const button = document.getElementById("ask-friend");
   if (!button) return;

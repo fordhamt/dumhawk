@@ -8,8 +8,10 @@
   const ink="#191934", violet="#5434cb", orange="#ffb444";
   const sprites={}, dots=[];
   const friend=challenge(location.hash);
+  if(friend) $("install").href="https://apps.apple.com/app/apple-store/id6759199023?pt=126899949&ct=paws_practice_friend&mt=8";
   let side=friend?.team||"paws", state, frame=0, last=0, active=null, paused=false;
-  let stamp=0;
+  let stamp=0,sharing=false;
+  const cards=window.ParkCards?.mount($,invite,()=>sharing);
   input.checked=friend?.calm??!!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   if(friend) $("rival").textContent="Team "+friend.rival+(friend.score?" scored "+friend.score+"/10":" challenges you")+(friend.calm?" · No rush":" · Practice");
   for(let i=0;i<10;i++) dots.push($("dots").appendChild(document.createElement("i")));
@@ -40,6 +42,7 @@
       }
       g.putImageData(p,0,0);
       sprites[side]=c;
+      if(state?.over&&side===team.dataset.team)cards?.finish(state,side,c);
       draw();
     };
     im.src=url;
@@ -117,6 +120,8 @@
       state.phase==="land"?state.score+" of 10. "+cue+".":state.glide?"Gliding. Release before the next jump.":"Jumping…";
     if(tip.textContent!==message)tip.textContent=message;
     $("share").disabled=!ready&&!over;
+    $("share").textContent=over&&state.score>0?"Share game link ↗":"Challenge a friend ↗";
+    if(over)cards?.finish(state,side,sprites[side]);
     $("again").setAttribute("aria-label",over?"Retry practice":"Reset practice");
     $("again").textContent=over?"↻ Retry":"↻ Reset";
     draw();
@@ -124,6 +129,7 @@
   function reset() {
     cancelAnimationFrame(frame); frame=0; paused=false; active=null; stamp++;
     $("manual").hidden=true; $("manual").value=""; $("notice").textContent="";
+    cards?.clear();
     state=new Round(input.checked); refresh();
   }
   function animate(now){
@@ -179,9 +185,8 @@
   $("again").onclick=()=>{const retry=state.over;reset();point.focus({preventScroll:true});if(retry)start("short",true)};
   $("quick").onclick=()=>start("short",true);
   $("long").onclick=()=>start("long",true);
-  let sharing=false;
   $("share").onclick=async()=>{
-    if(sharing||(!state.over&&state.phase!=="ready"))return;
+    if(sharing||cards?.sending||(!state.over&&state.phase!=="ready"))return;
     const link=invite(side,state.score,input.checked), msg=link.text+"\n"+link.url;
     const generation=stamp;
     sharing=true;$("notice").textContent="";$("manual").hidden=true;

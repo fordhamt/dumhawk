@@ -7,9 +7,25 @@
   <meta name="description" content="Try a short Paws vs Claws practice run in your browser. Tap for short gaps, hold to glide, then challenge a friend to reach 10.">
   <meta name="theme-color" content="#fff9ed">
   <link rel="canonical" href="https://dumhawk.com/paws-vs-claws/play/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DUMHAWK">
+  <meta property="og:title" content="Paws vs Claws · Jump to 10">
+  <meta property="og:description" content="Pick a husky or an orange tabby. Tap for a short hop, hold to glide and challenge a friend to make 10 landings.">
+  <meta property="og:url" content="https://dumhawk.com/paws-vs-claws/play/">
+  <meta property="og:image" content="https://dumhawk.com/paws-vs-claws/play/jump-to-10.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Jump to 10 at dumhawk.com/jump. A husky and a tabby face each other on platforms in the Paws vs Claws park.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Paws vs Claws · Jump to 10">
+  <meta name="twitter:description" content="Tap to hop, hold to glide and challenge a friend to land on 10 platforms. Play in your browser.">
+  <meta name="twitter:image" content="https://dumhawk.com/paws-vs-claws/play/jump-to-10.png">
+  <meta name="twitter:image:alt" content="A husky and an orange tabby in the Jump to 10 challenge at dumhawk.com/jump.">
   <link rel="stylesheet" href="style.css">
   <script defer src="course.js"></script>
   <script defer src="pets.js"></script>
+  <script defer src="cards.js"></script>
   <script defer src="game.js"></script>
 </head>
 <body>
@@ -47,6 +63,17 @@
     </div>
     <div role="status" id="notice"></div>
     <textarea readonly hidden id="manual" aria-label="Practice invite to copy"></textarea>
+    <section id="card" hidden aria-label="Your result card">
+      <img id="preview" width="1080" height="1080" alt="">
+      <div class="card-info">
+        <strong id="earned" role="status"></strong>
+        <div class="card-actions">
+          <a id="save-card" download>Save PNG</a>
+          <button type="button" id="send-card" hidden>Share card ↗</button>
+        </div>
+        <p id="card-status" role="status"></p>
+      </div>
+    </section>
     <p class="fine">This short course has its own score. The full iPhone and iPad game includes Levels and Marathon.</p>
     <details>
       <summary>Controls &amp; no-rush mode</summary>
