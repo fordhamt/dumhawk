@@ -268,12 +268,45 @@
       padding: 8px 14px; border-radius: 12px; text-decoration: none; font-weight: 800; font-size: 12px;
       background: #1B3363; color: #FFF8E7; border: 1px solid rgba(255, 216, 77, 0.55);
     }
+    /* Chat Cup is only offered at the dedicated short address. */
+    .cup #biomeBar, .cup #restartTopBtn, .cup #nextBiomeBtn, .cup [hidden] { display: none; }
+    .cup .race-pill { margin: auto; }
+    .cup .cta-row { display: flex; flex-wrap: wrap; }
+    .cup .cta-row button { flex: 1 0 122px; padding: 8px; }
+    .cup .cta-row button:first-child { background: var(--gold); color: var(--navy-deep); }
+    .cup #chatTime { width: 100%; margin-top: 12px; }
+    .cup .store-links { margin-top: 12px; }
+    .cup #playStoreLink { background: #1B3363; color: #FFF8E7; }
+    #cupGate:not([hidden]) {
+      position: absolute; inset: 0; z-index: 20; display: flex; align-items: center;
+      padding: clamp(10px, 4vw, 22px); justify-content: center;
+      background: linear-gradient(180deg, #07193b1a, #07193bbd), url('../assets/courses/glacier.jpg') center/cover;
+    }
+    #cupGate .podium-card { background: linear-gradient(160deg, #173869f5, #091932fa); padding: clamp(15px, 5vw, 28px); }
+    #cupGate .cup-mark {
+      width: clamp(68px, 16vh, 132px); aspect-ratio: 1; border-radius: 50%; margin: auto;
+      border: 3px solid var(--gold); background: radial-gradient(#c0eeff, #4682ca);
+      box-shadow: 0 6px 0 #08153188; display: grid; place-items: center;
+    }
+    #cupGate .cup-mark img { width: 96%; }
+    #cupGate .kicker { margin: 18px 0 7px; font-weight: 900; color: #a4e4ff; letter-spacing: .12em; font-size: 12px; }
+    #cupGate h1 { font-size: clamp(24px, 7vw, 32px); line-height: 1.1; }
+    #cupGate p { font-size: 15px; margin: 13px 0; }
+    #cupGate #startCup { width: 100%; font-size: 17px; min-height: 54px; }
+    #cupGate .host { margin-top: 22px; border-top: 1px solid #689dde66; padding-top: 14px; font-size: 14px; }
+    #cupGate strong { color: var(--gold); user-select: text; white-space: nowrap; }
+    #cupGate a { color: #c4e7ff; display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; font-size: 14px; }
+    @media (max-height: 540px) {
+      #cupGate .cup-mark, .cup #podiumStage { display: none; }
+      #cupGate .kicker { margin-top: 0; }
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous"></script>
 </head>
 <body>
   <div id="stageWrap">
     <div id="phoneFrame">
+      <div id="raceView">
       <canvas id="glCanvas" aria-label="Critter Derby race track"></canvas>
       <canvas id="hudCanvas" width="500" height="900"></canvas>
 
@@ -310,6 +343,21 @@
         <button class="hop-cta" id="hopBtn" type="button">⚡ HOP!</button>
       </div>
 
+      </div>
+
+      <section id="cupGate" hidden aria-labelledby="cupTitle">
+        <div class="podium-card">
+          <div class="cup-mark"><img src="../assets/critters/capy.webp" alt="" loading="lazy" /></div>
+          <p class="kicker">CRITTER DERBY · CHAT CUP</p>
+          <h1 id="cupTitle">Can you beat 24 seconds?</h1>
+          <p id="cupRules">Two runs down Glacier Slide. Your faster time wins bragging rights.</p>
+          <p>Drag or use ← → to steer Capy. Tap Hop or press Space for a burst of speed.</p>
+          <button class="btn-primary" id="startCup" type="button">Start run 1 of 2</button>
+          <p class="host">Hosting? Give chat <strong>dumhawk.com/cup</strong> and count down together. Paste your time in chat to compare runs.</p>
+          <a id="cupExit" href="/critter-derby/">Explore Critter Derby</a>
+        </div>
+      </section>
+
       <div id="overlay">
         <div class="podium-card">
           <h1 id="resultTitle">🏆 PODIUM FINISH!</h1>
@@ -319,7 +367,8 @@
             <button class="btn-biome" id="replayBtn" type="button">Race again</button>
             <button class="btn-primary" id="sharePlayBtn" type="button" aria-live="polite">Challenge a friend</button>
           </div>
-          <input id="manualLink" readonly hidden aria-label="Copy this challenge link" />
+          <button id="chatTime" class="btn-biome" type="button" hidden aria-live="polite">Copy time for chat</button>
+          <input id="manualLink" readonly hidden aria-label="Copy this challenge link or time" />
           <div class="store-links">
             <a class="store-link" id="playStoreLink" href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;referrer=utm_source%3Dplayable%26utm_campaign%3Dinstant_race%26starter%3Dcapy" target="_blank" rel="noopener">Race up to 100 marbles on Google Play</a>
             <button id="nextBiomeBtn" type="button">Try Glacier Slide</button>
@@ -335,7 +384,11 @@
       const yt = (typeof window !== 'undefined' && window.ytgame) ? window.ytgame : null;
       if (yt && yt.game && typeof yt.game.firstFrameReady === 'function') yt.game.firstFrameReady();
 
-      const params = new URLSearchParams(location.search);
+      const cup = location.pathname === '/critter-derby/cup/';
+      // The pilot has one public grid and one fixed link. Discard arbitrary incoming parameters.
+      const params = new URLSearchParams(cup
+        ? 'biome=glacier_slide&beat=2400&grid=42&utm_source=cup&utm_medium=referral&utm_campaign=derby_cup_v1'
+        : location.search);
       const BIOME_ORDER = [
         'OCEAN_REEF', 'GLACIER_SLIDE', 'CARNIVAL_PIER', 'SUNLIT_MAPLE',
         'HONEYCOMB_HIVE', 'WATERFALL_CANYON', 'VOLCANO_GAUNTLET', 'CHRISTMAS_WORKSHOP', 'FOREST_CANOPY'
@@ -449,6 +502,7 @@
       sharePlayBtn.addEventListener('click', async () => {
         const result = lastResult;
         if (!result) return;
+        if (cup) { manualLink.value = ''; manualLink.hidden = true; }
         // Build a fresh link. Never pass on a private room, referral code or sender's campaign.
         const link = new URL('https://dumhawk.com/critter-derby/play/');
         link.searchParams.set('biome', result.biome.toLowerCase());
@@ -1290,7 +1344,7 @@
       }
 
       function triggerHop() {
-        if (finished || hopCooldown > 0) return;
+        if (finished || hopCooldown > 0 || (cup && !racingCup())) return;
         hopCount++;
         const p = racers[0];
         p.vy = 5.4;
@@ -1300,6 +1354,7 @@
       }
 
       function showPodium(sorted) {
+        if (cup) return finishCup(sorted);
         const youRank = sorted.findIndex(r => r.isPlayer) + 1;
         const b = BIOMES[activeBiome];
         resultTitle.textContent = youRank === 1 ? '👑 1ST PLACE CHAMPION!' : youRank <= 3 ? `🏆 #${youRank} PODIUM FINISH!` : `🏁 FINISHED #${youRank} / 12`;
@@ -1330,6 +1385,10 @@
         resultSummary.replaceChildren(headline, verdict, hint);
         replayBtn.textContent = onChallengeCourse() ? 'Retry' : bestRun ? 'Beat my time' : 'Race again';
         sharePlayBtn.textContent = slower ? 'Share best time' : bestRun ? 'Challenge a friend' : 'Share course';
+        showStandings(sorted);
+      }
+
+      function showStandings(sorted) {
         const top3 = [sorted[1], sorted[0], sorted[2]];
         const cls = ['second', 'first', 'third'];
         const medals = ['#2', '#1', '#3'];
@@ -1344,6 +1403,136 @@
         }));
         overlay.style.display = 'flex';
         overlay.firstElementChild.scrollTop = 0;
+      }
+
+      // Chat Cup is a two-run game. Only the screen and round go in browser history.
+      // Results stay in memory. Reloading a deep link opens the start screen.
+      const gate = document.getElementById('cupGate');
+      const startCup = document.getElementById('startCup');
+      const chatTime = document.getElementById('chatTime');
+      const raceView = document.getElementById('raceView');
+      const results = [];
+      let screen = 'gate', round = 1, steeringTicks = 0;
+      const racingCup = () => screen === 'run' && !document.hidden;
+
+      function cupPage(page, title) {
+        document.title = title + ' | Critter Derby Chat Cup';
+        const path = '/critter-derby/cup-' + page + '/';
+        if (location.pathname === path) return;
+        // A restrictive in-app browser should still be able to run the race.
+        try { history.pushState({ page, round }, '', path); } catch {}
+      }
+
+      function cupGate(n) {
+        round = n;
+        screen = 'gate';
+        raceView.inert = true;
+        gate.hidden = false;
+        overlay.style.display = 'none';
+        document.title = 'Glacier Slide | Critter Derby Chat Cup';
+        document.getElementById('cupRules').textContent = n === 1
+          ? 'Two runs on the same icy track. Your best time with steering or a hop counts.'
+          : 'One more run on the same grid. Can you beat your first time?';
+        startCup.textContent = n === 1 ? 'Start run 1 of 2' : 'Start rematch';
+        startCup.focus({ preventScroll: true });
+      }
+
+      function runCup(n) {
+        round = n;
+        steeringTicks = 0;
+        screen = 'run';
+        gate.hidden = true;
+        raceView.inert = false;
+        resetRace();
+        lastTs = performance.now();
+        raceGoal.textContent = n + '/2 · BEAT 24s';
+        glCanvas.focus({ preventScroll: true });
+        cupPage(n === 1 ? 'run' : 'rematch', n === 1 ? 'Run 1 of 2' : 'Rematch');
+      }
+
+      function replayCup() {
+        if (screen !== 'result') return;
+        if (round === 1) runCup(2);
+        else location.assign('/critter-derby/cup/');
+      }
+
+      function finishCup(sorted) {
+        const played = hopCount > 0 || steeringTicks >= 9; // 150 ms of applied steering at 60 Hz
+        results[round - 1] = {
+          played, time: Math.round(lastRaceDurationSec * 100),
+          sorted: sorted.map(({ id, name, isPlayer }) => ({ id, name, isPlayer }))
+        };
+        results.length = round;
+        displayCupScore(round);
+        cupPage(!played ? 'coast' : round === 1 ? 'score' : 'final', resultTitle.textContent);
+      }
+
+      function displayCupScore(n) {
+        round = n;
+        screen = 'result';
+        gate.hidden = true;
+        raceView.inert = true;
+        const run = results[n - 1];
+        const best = results.slice(0, n).filter(r => r.played && validTime(r.time))
+          .sort((a, b) => a.time - b.time)[0];
+        lastResult = best ? { biome: challenge.biome, time: best.time, seed: challenge.seed } : null;
+        const place = run.sorted.findIndex(r => r.isPlayer) + 1;
+        resultTitle.textContent = !run.played ? 'Capy coasted this run' : n === 1 ? 'Run 1 of 2' : 'Chat Cup results';
+        document.title = resultTitle.textContent + ' | Critter Derby Chat Cup';
+        const line = document.createElement('strong');
+        line.textContent = 'Glacier Slide · #' + place + ' · ' + formatTime(run.time);
+        const delta = challenge.time - run.time;
+        const verdict = !run.played ? 'Hold a turn or tap Hop to enter a time.'
+          : delta > 0 ? 'You beat 24 seconds by ' + formatTime(delta) + '!'
+          : delta === 0 ? 'Right on 24 seconds!' : formatTime(-delta) + ' behind the target.';
+        const hint = document.createElement('small');
+        hint.textContent = n === 1 ? 'Take a rematch on the same grid.'
+          : (results[0].played ? 'First run ' + formatTime(results[0].time) : 'First run coasted') +
+            (best ? ' · Best ' + formatTime(best.time) : ' · No qualifying time');
+        resultSummary.replaceChildren(line, verdict, hint);
+        replayBtn.textContent = n === 1 ? 'Rematch' : 'New cup';
+        chatTime.hidden = sharePlayBtn.hidden = !best;
+        chatTime.textContent = best ? 'Copy ' + formatTime(best.time) + ' for chat' : '';
+        sharePlayBtn.textContent = 'Challenge a friend';
+        manualLink.hidden = true;
+        manualLink.value = '';
+        showStandings(run.sorted);
+        resultTitle.focus({ preventScroll: true });
+      }
+
+      function setUpCup() {
+        phoneFrame.classList.add('cup');
+        glCanvas.tabIndex = resultTitle.tabIndex = -1;
+        document.getElementById('cupExit').href = webHomeEl.href;
+        startCup.addEventListener('click', () => { if (screen === 'gate') runCup(round); });
+        chatTime.addEventListener('click', async () => {
+          const score = lastResult;
+          if (screen !== 'result' || !score) return;
+          const text = 'My Glacier Slide time is ' + formatTime(score.time) + '. Can you beat it?';
+          try {
+            await navigator.clipboard.writeText(text);
+            if (score === lastResult && screen === 'result') chatTime.textContent = 'Time copied';
+          } catch {
+            if (score !== lastResult || screen !== 'result') return;
+            manualLink.value = text;
+            manualLink.hidden = false;
+            manualLink.focus();
+            manualLink.select();
+          }
+        });
+        // Back and Forward never auto-start races, push a new entry or generate a score.
+        window.addEventListener('popstate', event => {
+          const { page, round: n } = event.state || {};
+          if ((n === 1 || n === 2) && results[n - 1] && ['score','coast','final'].includes(page)) {
+            displayCupScore(n);
+          } else {
+            cupGate(page === 'rematch' && results[0] ? 2 : 1);
+          }
+        });
+        const stopSteering = () => { releaseSteering(); keyLeft = keyRight = false; };
+        window.addEventListener('blur', stopSteering);
+        document.addEventListener('visibilitychange', stopSteering);
+        cupGate(1);
       }
 
       function resize() {
@@ -1368,6 +1557,8 @@
       window.addEventListener('pointerup', releaseSteering);
       window.addEventListener('pointercancel', releaseSteering);
       window.addEventListener('keydown', e => {
+        if (cup && !racingCup()) return;
+        if (cup && e.key === ' ' && e.target?.tagName === 'BUTTON') return;
         if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keyLeft = true;
         if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keyRight = true;
         if (e.key === ' ') triggerHop();
@@ -1381,7 +1572,7 @@
         highCam = !highCam;
         camBtn.textContent = highCam ? '🎥 High View' : renderer ? '🎥 Chase 3D' : '🎥 Track View';
       });
-      replayBtn.addEventListener('click', resetRace);
+      replayBtn.addEventListener('click', cup ? replayCup : resetRace);
       restartTopBtn.addEventListener('click', resetRace);
       nextBiomeBtn.addEventListener('click', () => {
         const nextIdx = (BIOME_ORDER.indexOf(activeBiome) + 1) % BIOME_ORDER.length;
@@ -1427,6 +1618,7 @@
 
           if (r.isPlayer) {
             const inp = (keyRight ? 1 : 0) - (keyLeft ? 1 : 0) + (pointerActive ? steerTarget : 0);
+            if (cup && Math.abs(inp) > 0.15) steeringTicks++;
             r.vx += inp * 22.0 * dt;
           } else {
             r.vx += Math.sin(raceTime * 2.0 + r.z * 0.08 + r.idx) * 1.45 * dt;
@@ -1822,6 +2014,7 @@
         const dt = Math.max(0, Math.min(0.05, (ts - lastTs) / 1000));
         lastTs = ts;
         const nowSec = ts * 0.001;
+        if (cup && !racingCup()) return requestAnimationFrame(tick);
 
         if (!finished) {
           startGateOpenFrac = Math.min(1, startGateOpenFrac + dt * 3.8);
@@ -1866,6 +2059,7 @@
       buildBiomeWorld(activeBiome);
       resize();
       resetRace();
+      if (cup) setUpCup();
       if (yt && yt.game && typeof yt.game.gameReady === 'function') yt.game.gameReady();
       requestAnimationFrame(tick);
     })();
