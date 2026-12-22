@@ -27,6 +27,8 @@ const STATIC = [
   { loc: `${SITE}/paws-vs-claws/privacy`, priority: "0.2", changefreq: "monthly" },
   { loc: `${SITE}/support`, priority: "0.4", changefreq: "monthly" },
   { loc: `${SITE}/only-floofs/`, priority: "1.0", changefreq: "daily" },
+  { loc: `${SITE}/only-floofs/match/`, priority: "0.8", changefreq: "monthly" },
+  { loc: `${SITE}/only-floofs/es/duelos/`, priority: "0.8", changefreq: "monthly" },
   { loc: `${SITE}/only-floofs/cats`, priority: "0.9", changefreq: "daily" },
   { loc: `${SITE}/only-floofs/dogs`, priority: "0.9", changefreq: "daily" },
   { loc: `${SITE}/not-only-paws`, priority: "0.8", changefreq: "weekly" },
