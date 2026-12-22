@@ -121,6 +121,13 @@
       border: 1.5px solid var(--gold);
       box-shadow: 0 4px 0 #0A1429;
     }
+    .trial { color: var(--navy-deep); background: var(--gold); }
+    .setup-link { align-self: center; padding: 10px; color: var(--alabaster); font-size: 14px; }
+    #obs { margin: 30px 0 0; color: var(--gold); }
+    #chatNote, #copyNote { font-size: 14px; color: #CBE2FF; overflow-wrap: anywhere; }
+    #chatNote:not(:empty) { margin-top: 14px; }
+    .hero-grid > * { min-width: 0; }
+    select { min-width: 0; max-width: 100%; }
     .checker-preview {
       border-radius: 20px;
       overflow: hidden;
@@ -194,12 +201,17 @@
       <a class="btn btn-sapphire" href="/critter-derby/">← Back to Critter Derby</a>
     </div>
 
-    <h1>Drop 100 Chat Viewers <span>Right Over Your Stream</span></h1>
-    <p class="lead">
-      Paste one transparent OBS Browser Source URL over Valorant, League, or Just Chatting. Viewers type
-      <code>!play capy</code>, <code>!play tiger</code>, or <code>!play yeti</code> in chat across <b>Ocean Reef, Glacier Slide, Pier &amp; Maple</b>, Subscribers automatically roll with
-      24K Golden Comet Trails, and your Android phone acts as a wireless tactile Stream Deck!
-    </p>
+    <h1>Race your chat <span>on Glacier Slide</span></h1>
+    <p class="lead">Can anyone beat 24 seconds? Steer Capy past 11 rivals and hop over the ice.
+      Everyone plays the same starting grid in their own browser. Compare times in chat or
+      choose “Challenge a friend” at the finish to share your own target.</p>
+    <div class="btn-row">
+      <a class="btn trial" id="trial" href="https://dumhawk.com/critter-derby/play/?biome=glacier_slide&amp;beat=2400&amp;grid=42&amp;utm_source=stream_guide&amp;utm_medium=referral&amp;utm_campaign=derby_stream_v1" target="_blank" rel="noopener noreferrer">Try the race ↗</a>
+      <button class="btn btn-sapphire" type="button" id="chatCopy">Copy challenge for chat</button>
+      <a class="setup-link" href="#obs">Set up OBS ↓</a>
+    </div>
+    <div id="chatNote" role="status"></div>
+    <input hidden readonly id="chatText" aria-label="Challenge to copy into chat" />
     <div class="critter-strip" aria-label="Featured 3D Critters">
       <img src="../assets/critters/capy.webp" alt="Capy" />
       <img src="../assets/critters/donut.webp" alt="Donut" />
@@ -211,6 +223,9 @@
       <img src="../assets/critters/unicorn.webp" alt="Unicorn" />
     </div>
 
+    <h2 id="obs">Host a live race in OBS</h2>
+    <p class="lead">For a shared race on stream, add the transparent overlay below. Viewers join by typing
+      <code>!play capy</code> or <code>!play tiger</code> in chat.</p>
     <div class="steps-grid">
       <div class="step-pill"><b>Step 1 · Connect Your Chat</b>Twitch, YouTube Live or Kick: pick your platform on the phone deck, then choose Side-Dock (460×1080) or Full-Stage (1920×1080).</div>
       <div class="step-pill"><b>Step 2 · Add OBS Browser Source</b>Paste your generated URL directly into OBS Studio — native alpha transparency needs zero chroma key.</div>
@@ -263,13 +278,14 @@
         </select>
 
         <div class="url-box" id="builtUrl"></div>
+        <p>Keep this OBS URL off stream. It can include your phone key.</p>
 
         <div class="btn-row">
-          <button class="btn" onclick="copyBuiltUrl()">📋 Copy OBS Browser Source URL</button>
-          <button class="btn btn-sapphire" type="button" onclick="copyCreatorInviteUrl()">🔗 Copy Viewer Install Link</button>
+          <button class="btn" onclick="copyBuiltUrl()">Copy private OBS URL</button>
+          <button class="btn btn-sapphire" type="button" onclick="copyCreatorInviteUrl()">Copy Android viewer link</button>
           <a id="creatorPlayBtn" class="btn btn-sapphire" href="https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=utm_source%3Dtwitch">📱 Get Android Stream Deck App</a>
         </div>
-        <div id="copyNote" style="margin-top:8px;font-size:12px;font-weight:800;color:#86EFAC;"></div>
+        <div id="copyNote" role="status"></div>
 
         <hr style="border:none;border-top:1px solid rgba(255,255,255,0.14);margin:16px 0;" />
         <div style="font-size:12px;line-height:1.55;color:#E0F2FE;">
@@ -383,18 +399,38 @@
         playEl.href = `https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=${encodeURIComponent(ref.toString())}`;
       }
     }
+    // Build public messages independently of the OBS URL, its key and incoming parameters.
+    document.getElementById('chatCopy').addEventListener('click', async () => {
+      const link = new URL(document.getElementById('trial').href);
+      link.searchParams.set('utm_source', 'stream_chat');
+      link.searchParams.set('utm_campaign', 'derby_chat_v1');
+      const prompt = 'Can you beat 24.00s on Glacier Slide? Play Critter Derby in your browser and share your time! ' + link.href;
+      const note = document.getElementById('chatNote');
+      const field = document.getElementById('chatText');
+      try {
+        await navigator.clipboard.writeText(prompt);
+        field.hidden = true;
+        note.textContent = 'Challenge copied. Paste it into your chat.';
+      } catch {
+        note.textContent = 'Copy the selected challenge and paste it into your chat.';
+        field.value = prompt;
+        field.hidden = false;
+        field.focus();
+        field.select();
+      }
+    });
     async function copyCreatorInviteUrl() {
-      const rawCh = (document.getElementById('chInput').value || '').trim().replace(/^@+/, '').trim().toLowerCase();
-      const cleanCreator = rawCh.replace(/[^a-z0-9_]/g, '').slice(0, 25);
-      const url = (cleanCreator.length >= 2 && cleanCreator !== 'yourchannel')
-        ? `https://dumhawk.com/critter-derby/twitch/?creator=${encodeURIComponent(cleanCreator)}`
-        : 'https://dumhawk.com/critter-derby/twitch/';
+      const creator = document.getElementById('chInput').value.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 25);
+      const ref = new URLSearchParams({utm_source:'stream_chat', utm_medium:'referral', utm_campaign:'derby_viewer_v1'});
+      if (creator.length >= 2 && creator !== 'yourchannel') ref.set('creator', creator);
+      const link = new URL('https://play.google.com/store/apps/details?id=com.critterderby.app');
+      link.searchParams.set('referrer', ref.toString());
       const note = document.getElementById('copyNote');
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(url);
-        note.textContent = '✅ Viewer install link copied: ' + url;
-      } catch (_) {
-        note.textContent = url;
+        await navigator.clipboard.writeText(link.href);
+        note.textContent = 'Google Play viewer link copied.';
+      } catch {
+        note.textContent = 'Copy this Google Play link manually — ' + link.href;
       }
     }
     async function copyBuiltUrl() {
@@ -406,7 +442,8 @@
         } else {
           const ta = document.createElement('textarea');
           ta.value = txt; document.body.appendChild(ta); ta.select();
-          document.execCommand('copy'); document.body.removeChild(ta);
+          try { if (!document.execCommand('copy')) throw new Error('Copy unavailable'); }
+          finally { document.body.removeChild(ta); }
         }
         note.textContent = '✅ Copied! Add Browser Source in OBS (460×1080 or 1920×1080) and paste.';
       } catch (_) {
