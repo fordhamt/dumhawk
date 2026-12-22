@@ -3,8 +3,13 @@ const el = id => document.getElementById(id);
 const lang = document.documentElement.lang;
 const tr = (en, es) => lang === "es" ? es : en;
 const results = document.body.dataset.page === "results";
-const incoming = new URLSearchParams(location.search).get("invite") === "1";
+const query = new URLSearchParams(location.search);
+const incoming = query.get("invite") === "1";
 const open = playState(location.hash, results, incoming);
+// Keep the public placement on this player's game only. Never copy incoming URLs.
+const fromChannel = open && !incoming && !open.friend &&
+  query.getAll("via").length === 1 && query.get("via") === "youtube";
+const sourceQuery = fromChannel ? "?via=youtube" : "";
 const other = tr("es","en");
 const base = pathFor(lang,false);
 const announce = text => { el("status").textContent = text; };
@@ -16,6 +21,12 @@ function setup(storeTag) {
   google.searchParams.set("utm_campaign",storeTag);
   const referral = new URLSearchParams(google.searchParams.get("referrer"));
   referral.set("utm_campaign",storeTag);
+  if (fromChannel) {
+    for (const params of [google.searchParams, referral]) {
+      params.set("utm_source","youtube");
+      params.set("utm_medium","social");
+    }
+  }
   google.searchParams.set("referrer",referral.toString());
   el("apple").href = apple.href;
   el("google").href = google.href;
@@ -32,7 +43,7 @@ function showGame(data, items) {
     const current = ++generation;
     ready = false;
     const i = picks.length;
-    el("switch").href=pathFor(other,false)+(data.friend ? "?invite=1" : "")+code(data.deck,data.friend)+(picks ? "~"+picks : "");
+    el("switch").href=pathFor(other,false)+(data.friend ? "?invite=1" : sourceQuery)+code(data.deck,data.friend)+(picks ? "~"+picks : "");
     const round = items[i];
     back.disabled = i === 0;
     el("counter").textContent = tr("Pair ","Duelo ") + (i+1) + tr(" of 5"," de 5");
@@ -82,7 +93,7 @@ function showGame(data, items) {
     picks += index;
     if (picks.length===5) {
       buttons.forEach(b=>b.disabled=true);
-      location.assign(pathFor(lang,true)+code(data.deck,picks,data.friend));
+      location.assign(pathFor(lang,true)+sourceQuery+code(data.deck,picks,data.friend));
     } else draw(true);
   }));
   back.addEventListener("click",()=>{ if(picks.length) {picks=picks.slice(0,-1);draw(true);} });
@@ -171,13 +182,13 @@ function showResults(data,items) {
     el("pass").href=base+"?invite=1"+code(deck,mine);
     el("pass").hidden=false;
   }
-  el("replay").href=base+code(nextDeck(deck));
+  el("replay").href=base+sourceQuery+code(nextDeck(deck));
   el("finish").hidden=false;
 }
 if(open) {
   const items=rounds(open.deck,lang);
-  if (results) el("switch").href=pathFor(other,true)+(incoming ? "?invite=1" : "")+code(open.deck,open.mine,open.friend);
-  setup(campaign(lang,open.friend));
+  if (results) el("switch").href=pathFor(other,true)+(incoming ? "?invite=1" : sourceQuery)+code(open.deck,open.mine,open.friend);
+  setup(fromChannel ? (lang==="es" ? "of_yt_pair_es" : "of_yt_pair_en") : campaign(lang,open.friend));
   if(results) showResults(open,items);
   else showGame(open,items);
 } else {
