@@ -85,6 +85,7 @@ main{padding-top:8px}.lead{gap:12px}
 .languages a{display:block;color:#edf6ff;padding:10px 14px;border-radius:12px;text-decoration:none}
 .languages a:is([aria-current],:hover,:focus-visible){background:#274879;color:#ffe077}
 :focus-visible{outline:3px solid #8af8fc;outline-offset:3px}</style>
+  <script defer src="/critter-derby/play-link.js" referrerpolicy="no-referrer"></script>
 </head>
 <body>
 <header>
@@ -110,7 +111,7 @@ main{padding-top:8px}.lead{gap:12px}
       <p>Ajude a capivara Capy a passar por 11 adversários na pista de gelo. A corrida de treino abre direto no navegador, sem precisar instalar o jogo.</p>
       <div class="links">
         <a class="btn trial" data-practice href="/critter-derby/play/?biome=glacier_slide&amp;beat=2400&amp;grid=42&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=glacier_24s_v1"><span aria-hidden="true">▶</span>Jogar de graça no navegador</a>
-        <a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_pt_br_v1">Baixar no Google Play</a>
+        <a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=derby_locale_pt_br_v1&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_pt_br_v1">Baixar no Google Play</a>
       </div>
       <p class="avail">Grátis para baixar no Android, com anúncios e compras no app. A versão para iOS ainda não está disponível.</p>
     </div>
@@ -123,7 +124,7 @@ main{padding-top:8px}.lead{gap:12px}
       <li>Ao cruzar a linha de chegada, toque em “Challenge a friend” e mande o link para a turma. Cada pessoa sai da mesma posição que você e tenta bater o seu tempo.</li></ol>
   </section>
   <section class="android">
-    <div><h2>Crie uma pista para a galera</h2><p>No Android, até 100 bolinhas de gude disputam corridas em nove pistas 3D. Escolha um bichinho, coloque um boné ou uma coroa nele e convide os amigos com o código de quatro letras da sala. No editor, monte uma pista do seu jeito e compartilhe o código CD-TRK para todo mundo testar.</p><a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_pt_br_v1">Baixar no Google Play</a></div>
+    <div><h2>Crie uma pista para a galera</h2><p>No Android, até 100 bolinhas de gude disputam corridas em nove pistas 3D. Escolha um bichinho, coloque um boné ou uma coroa nele e convide os amigos com o código de quatro letras da sala. No editor, monte uma pista do seu jeito e compartilhe o código CD-TRK para todo mundo testar.</p><a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=derby_locale_pt_br_v1&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_pt_br_v1">Baixar no Google Play</a></div>
     <div class="pals" aria-hidden="true"><img loading="lazy" src="/critter-derby/assets/critters/marmalade.webp" width="120" height="120" alt=""><img loading="lazy" src="/critter-derby/assets/critters/capy.webp" width="120" height="120" alt=""><img loading="lazy" src="/critter-derby/assets/critters/axolotl.webp" width="120" height="120" alt=""></div>
   </section>
   <section><h2>Treine em outras pistas</h2><div class="other">
@@ -147,7 +148,14 @@ main{padding-top:8px}.lead{gap:12px}
       const value = input.get(key);
       if (value) out.set(key, value);
     }
-    if (store) url.searchParams.set('referrer', out.toString());
+    if (store) {
+      // Discard stale listing labels when the incoming link overrides a default.
+      const labels = ['utm_source','utm_medium','utm_campaign'];
+      if (labels.some(key => url.searchParams.get(key) !== out.get(key))) {
+        for (const key of labels) url.searchParams.delete(key);
+      }
+      url.searchParams.set('referrer', out.toString());
+    }
     a.href = url.href;
   }
 })();

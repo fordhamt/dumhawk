@@ -101,10 +101,11 @@ footer a { color:var(--footer); margin:0 8px; }
       <div id="clipStatus" style="font-size:0.9rem;font-weight:800;min-height:22px;color:var(--ink);"></div>
       <canvas id="track" width="440" height="520"></canvas>
       <p id="sUpsell" style="font-weight:800;margin-bottom:6px;"></p>
-      <a id="sCta" class="btn" href="https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=utm_source%3Dweb_settle_it">RACE 100 NAMES IN 9 3D COURSES ON GOOGLE PLAY</a>
+      <a id="sCta" class="btn" href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;utm_source=web_settle_it&amp;utm_medium=referral&amp;utm_campaign=derby_settle_v1&amp;referrer=utm_source%3Dweb_settle_it%26utm_medium%3Dreferral%26utm_campaign%3Dderby_settle_v1">RACE 100 NAMES IN 9 3D COURSES ON GOOGLE PLAY</a>
     </div>
     <footer><a href="/critter-derby/">Critter Derby Home</a> · <a href="/critter-derby/privacy/">Privacy Policy</a> · <a href="/critter-derby/terms/">Terms of Service</a></footer>
   </div>
+  <script src="/critter-derby/play-link.js" referrerpolicy="no-referrer"></script>
   <script>
     const STR = {
       'en': { pill:'FREE MARBLE RACE PICKER', title:'SETTLE IT! DERBY', hint:'Enter choices separated by commas and drop the marbles!', def:'Pizza, Tacos, Burgers, Wings, BBQ, Sushi', drop:'🏁 DROP MARBLES!', clipBtn:'🎬 EXPORT 9:16 CLIP', clipRendering:'Rendering 9:16 replay clip...', clipReady:'✅ 9:16 winner clip ready!', clipFallback:'📸 Saved 9:16 winner card PNG (video unsupported on this browser).', racing:'Racing...', win:'🏆 WINNER: ', up:'Want 9 wild 3D courses, collectible critters & up to 100 names at once?', cta:'RACE IN 3D ON GOOGLE PLAY' },
@@ -686,7 +687,12 @@ footer a { color:var(--footer); margin:0 8px; }
         const uv = pageParams.get(uk);
         if (uv !== null && uv !== '') ref.set(uk, uv);
       }
-      cta.href = 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' + encodeURIComponent(ref.toString());
+      if (ref.get('utm_source') === 'web_settle_it' && !ref.has('utm_campaign')) {
+        ref.set('utm_campaign', 'derby_settle_v1');
+        if (!ref.has('utm_medium')) ref.set('utm_medium', 'referral');
+      }
+      cta.href = typeof derbyPlayUrl === 'function' ? derbyPlayUrl(ref)
+        : 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' + encodeURIComponent(ref.toString());
     }
 
     async function shareSettleLink() {

@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Claim +150 Free Race Tokens — Critter Derby Friend Invite</title>
-  <meta name="description" content="Accept this friend invite in Critter Derby to claim +150 Free Race Tokens across 9 3D courses and collectible critters!" />
+  <title>Critter Derby Friend Invite</title>
+  <meta name="description" content="Open your friend’s Critter Derby invite. Eligible players can earn 150 Race Tokens after verification. Two qualifying races help your friend unlock Party Duck." />
   <link rel="canonical" href="https://dumhawk.com/critter-derby/invite/" />
   <link rel="icon" type="image/png" href="/critter-derby/icon.png" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://dumhawk.com/critter-derby/invite/" />
-  <meta property="og:title" content="Claim +150 Free Race Tokens — Critter Derby" />
-  <meta property="og:description" content="Accept this friend invite in Critter Derby across 9 3D courses and collectible critters!" />
+  <meta property="og:title" content="Friend Invite — Critter Derby" />
+  <meta property="og:description" content="Open your friend’s Critter Derby invite. Eligible players can earn 150 Race Tokens after verification. Two qualifying races help your friend unlock Party Duck." />
   <meta property="og:image" content="https://dumhawk.com/critter-derby/assets/og-card-1200x630.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Claim +150 Free Race Tokens — Critter Derby" />
-  <meta name="twitter:description" content="Accept this friend invite in Critter Derby across 9 3D courses and collectible critters!" />
+  <meta name="twitter:title" content="Friend Invite — Critter Derby" />
+  <meta name="twitter:description" content="Open your friend’s Critter Derby invite. Eligible players can earn 150 Race Tokens after verification. Two qualifying races help your friend unlock Party Duck." />
   <meta name="twitter:image" content="https://dumhawk.com/critter-derby/assets/og-card-1200x630.png" />
   <style>
 :root { --surface:#15294F; --border:#FFD84D; --gold:#FFD84D; --cta:#EA580C; --cta-dark:#9A3412; --ink:#F4F8FF; --muted:#B6D0F5; --footer:#C4DAFF; }
@@ -35,41 +35,59 @@ h1 { font-size:clamp(2rem,5vw,3.2rem); margin:8px 0; color:#FFFFFF; text-shadow:
 p { color:var(--muted); font-weight:700; }
 footer { margin-top:36px; font-size:0.9rem; color:var(--footer); font-weight:700; }
 footer a { color:var(--footer); margin:0 8px; }
+[hidden] { display:none !important; }
+#copyNote, #copyToast, #desc, #tCardName { overflow-wrap:anywhere; }
+@media (max-width:480px) {
+  .wrap { padding:18px 12px 32px; }
+  .card { padding:18px 12px; }
+  .badge-row img { max-width:20vw; height:auto; }
+  .btn { width:100%; box-sizing:border-box; margin:8px 0; padding:13px 12px; overflow-wrap:anywhere; }
+}
+#codeBox, #refBox { max-width:100%; box-sizing:border-box; overflow-wrap:anywhere; user-select:all; }
+#refBox, .code-pill { font-size:clamp(1.2rem,5.8vw,2.5rem); letter-spacing:0.09em; padding:10px 14px; }
 </style>
 </head>
 <body>
   <div class="wrap">
-    <span class="pill">🎁 FRIEND INVITE REWARD • +150 TOKENS</span>
+    <span class="pill">🎁 FRIEND INVITE</span>
     <h1>PARTY DUCK INVITE!</h1>
     <div class="card hero">
       <div class="duck-crest">
         <img class="crown" src="../assets/apparel/hat_royal_crown.webp" alt="Royal Crown" />
         <img class="duck" src="../assets/critters/party_duck.webp" alt="Party Duck Marble" />
       </div>
-      <p style="font-size:1.08rem;font-weight:800;color:#FFFFFF;margin-bottom:4px;">Your Friend's Invite Code:</p>
-      <div id="refBox" class="ref-pill">CD-CRITTER</div>
-      <p>Install <strong>Critter Derby</strong> from Google Play using the button below to automatically claim <strong>+150 Free Race Tokens</strong> and unlock your friend's <strong>Party Duck</strong> milestone!</p>
-      <div>
-        <a id="openAppLink" class="btn" style="background:linear-gradient(180deg,#3B82F6,#1D5BD6);box-shadow:0 5px 0 #103A96;" href="intent://dumhawk.com/critter-derby/invite/#Intent;scheme=https;package=com.critterderby.app;end">OPEN IN CRITTER DERBY APP</a>
-        <button id="copyBtn" class="btn" type="button" style="background:linear-gradient(180deg,#2563EB,#1E40AF);box-shadow:0 5px 0 #102A52;">📋 COPY INVITE CODE</button>
-        <a id="refLink" class="btn" href="https://play.google.com/store/apps/details?id=com.critterderby.app">CLAIM BONUS ON GOOGLE PLAY</a>
-        <a id="webPlayFallback" class="btn" style="background:#0A1633;color:#FFD84D;border-color:#FFD84D;box-shadow:0 5px 0 #050C1C;" href="/critter-derby/play/">TRY FREE 3D BROWSER RACE</a>
+      <div id="inviteDetails" hidden>
+        <p style="font-size:1.08rem;font-weight:800;color:#FFFFFF;margin-bottom:4px;">Your Friend's Invite Code:</p>
+        <div id="refBox" class="ref-pill"></div>
+        <p>Open <strong>Critter Derby</strong> with this code. If you’re eligible and the game verifies the invite, you can earn <strong>150 Race Tokens</strong>. Finish two qualifying races to help your friend unlock <strong>Party Duck</strong>.</p>
       </div>
-      <p id="copyNote" style="font-size:0.9rem;font-weight:800;color:#FFD84D;min-height:1.2em;margin-top:8px;"></p>
+      <p id="resend">This link needs an invite code. Ask your friend to resend the full link. You can still try a solo race below.</p>
+      <div>
+        <a id="openAppLink" class="btn" style="background:linear-gradient(180deg,#3B82F6,#1D5BD6);box-shadow:0 5px 0 #103A96;" hidden>OPEN IN CRITTER DERBY APP</a>
+        <button id="copyBtn" hidden class="btn" type="button" style="background:linear-gradient(180deg,#2563EB,#1E40AF);box-shadow:0 5px 0 #102A52;">📋 COPY INVITE CODE</button>
+        <a id="refLink" class="btn" href="https://play.google.com/store/apps/details?id=com.critterderby.app">GET CRITTER DERBY ON GOOGLE PLAY</a>
+        <a id="webPlayFallback" class="btn" style="background:#0A1633;color:#FFD84D;border-color:#FFD84D;box-shadow:0 5px 0 #050C1C;" href="/critter-derby/play/">TRY A SOLO BROWSER RACE</a>
+      </div>
+      <p id="copyNote" role="status" style="font-size:0.9rem;font-weight:800;color:#FFD84D;min-height:1.2em;margin-top:8px;"></p>
     </div>
     <footer>
       © 2026 DUMHAWK · <a href="/critter-derby/">Critter Derby</a> · <a href="/critter-derby/play/">Play 3D</a> · <a href="/critter-derby/privacy/">Privacy</a>
     </footer>
   </div>
+  <script src="/critter-derby/play-link.js" referrerpolicy="no-referrer"></script>
   <script>
     const params = new URLSearchParams(location.search);
     const pathSegs = (location.pathname || '').split('/').filter(Boolean);
-    const tailSeg = pathSegs.length ? decodeURIComponent(pathSegs[pathSegs.length - 1]) : '';
+    let tailSeg = '';
+    try { tailSeg = decodeURIComponent(pathSegs[pathSegs.length - 1] || ''); } catch (_) {}
     const pathCode = /^CD-[A-Z0-9]{3,}$/i.test(tailSeg) ? tailSeg : '';
     const rawCode = (params.get('code') || params.get('ref') || pathCode || '').trim().toUpperCase();
     const hasRealCode = /^CD-[A-Z0-9]{3,}$/.test(rawCode) && rawCode !== 'CD-CRITTER';
-    const code = hasRealCode ? rawCode : 'CD-CRITTER';
-    document.getElementById('refBox').textContent = code;
+    const code = hasRealCode ? rawCode : '';
+    document.getElementById('resend').hidden = hasRealCode;
+    document.getElementById('inviteDetails').hidden = !hasRealCode;
+    document.getElementById('copyBtn').hidden = !hasRealCode;
+    if (hasRealCode) document.getElementById('refBox').textContent = code;
     const ref = new URLSearchParams();
     ref.set('utm_source', params.get('utm_source') || 'friend_ref');
     if (hasRealCode) ref.set('ref', code);
@@ -77,10 +95,16 @@ footer a { color:var(--footer); margin:0 8px; }
       const uv = params.get(uk);
       if (uv !== null && uv !== '') ref.set(uk, uv);
     }
-    const playUrl = 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' + encodeURIComponent(ref.toString());
+    if (hasRealCode && ref.get('utm_source') === 'friend_ref' && !ref.has('utm_campaign')) {
+      ref.set('utm_campaign', 'derby_invite_v1');
+      if (!ref.has('utm_medium')) ref.set('utm_medium', 'referral');
+    }
+    const playUrl = typeof derbyPlayUrl === 'function' ? derbyPlayUrl(ref)
+      : 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' + encodeURIComponent(ref.toString());
     document.getElementById('refLink').href = playUrl;
     const appLink = document.getElementById('openAppLink');
-    if (appLink) {
+    if (appLink && hasRealCode) {
+      appLink.hidden = false;
       appLink.href = 'intent://dumhawk.com/critter-derby/invite/?code=' + encodeURIComponent(code) + '#Intent;scheme=https;package=com.critterderby.app;S.browser_fallback_url=' + encodeURIComponent(playUrl) + ';end';
       const ua = navigator.userAgent || '';
       if (ua && !/Android/i.test(ua) && appLink.style) {
@@ -92,7 +116,7 @@ footer a { color:var(--footer); margin:0 8px; }
       webPlay.href = (hasRealCode || params.get('utm_source') || params.get('utm_campaign')) ? ('/critter-derby/play/?' + ref.toString()) : '/critter-derby/play/';
     }
     const copyBtn = document.getElementById('copyBtn');
-    if (copyBtn) {
+    if (copyBtn && hasRealCode) {
       copyBtn.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(code);

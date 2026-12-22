@@ -85,6 +85,7 @@ main{padding-top:8px}.lead{gap:12px}
 .languages a{display:block;color:#edf6ff;padding:10px 14px;border-radius:12px;text-decoration:none}
 .languages a:is([aria-current],:hover,:focus-visible){background:#274879;color:#ffe077}
 :focus-visible{outline:3px solid #8af8fc;outline-offset:3px}</style>
+  <script defer src="/critter-derby/play-link.js" referrerpolicy="no-referrer"></script>
 </head>
 <body>
 <header>
@@ -110,7 +111,7 @@ main{padding-top:8px}.lead{gap:12px}
       <p>カピバラのカピーと一緒に、氷の坂を一気に駆け下りよう。ブラウザで遊べるのは、ライバル11匹とのタイムアタック。インストールせずに今すぐ挑戦できます。</p>
       <div class="links">
         <a class="btn trial" data-practice href="/critter-derby/play/?biome=glacier_slide&amp;beat=2400&amp;grid=42&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=glacier_24s_v1"><span aria-hidden="true">▶</span>ブラウザで無料体験</a>
-        <a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_ja_v1">Google Play で手に入れよう</a>
+        <a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=derby_locale_ja_v1&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_ja_v1">Google Play で手に入れよう</a>
       </div>
       <p class="avail">Android 版は無料でダウンロードできます。広告とアプリ内購入があります。iOS 版は未配信です。</p>
     </div>
@@ -123,7 +124,7 @@ main{padding-top:8px}.lead{gap:12px}
       <li>ゴールしたら「Challenge a friend」で記録をシェア。リンクを開いた友だちは同じスタート位置から、あなたのタイムに挑戦できます。</li></ol>
   </section>
   <section class="android">
-    <div><h2>お気に入りの一匹で、友だちと対戦</h2><p>Android 版では、9つの3Dコースを最大100個の動物ビー玉が転がります。王冠や帽子で好きな動物を着せ替えて、英字4文字のルームコードで友だちを招待。トラックスタジオで作ったオリジナルコースは、CD-TRK コードで共有できます。</p><a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_ja_v1">Google Play で手に入れよう</a></div>
+    <div><h2>お気に入りの一匹で、友だちと対戦</h2><p>Android 版では、9つの3Dコースを最大100個の動物ビー玉が転がります。王冠や帽子で好きな動物を着せ替えて、英字4文字のルームコードで友だちを招待。トラックスタジオで作ったオリジナルコースは、CD-TRK コードで共有できます。</p><a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=derby_locale_ja_v1&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_ja_v1">Google Play で手に入れよう</a></div>
     <div class="pals" aria-hidden="true"><img loading="lazy" src="/critter-derby/assets/critters/marmalade.webp" width="120" height="120" alt=""><img loading="lazy" src="/critter-derby/assets/critters/capy.webp" width="120" height="120" alt=""><img loading="lazy" src="/critter-derby/assets/critters/axolotl.webp" width="120" height="120" alt=""></div>
   </section>
   <section><h2>別のコースで練習する</h2><div class="other">
@@ -147,7 +148,14 @@ main{padding-top:8px}.lead{gap:12px}
       const value = input.get(key);
       if (value) out.set(key, value);
     }
-    if (store) url.searchParams.set('referrer', out.toString());
+    if (store) {
+      // Discard stale listing labels when the incoming link overrides a default.
+      const labels = ['utm_source','utm_medium','utm_campaign'];
+      if (labels.some(key => url.searchParams.get(key) !== out.get(key))) {
+        for (const key of labels) url.searchParams.delete(key);
+      }
+      url.searchParams.set('referrer', out.toString());
+    }
     a.href = url.href;
   }
 })();

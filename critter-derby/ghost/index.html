@@ -32,6 +32,14 @@ h1 { font-size:clamp(2rem,5vw,3.2rem); margin:8px 0; color:#FFFFFF; text-shadow:
 .btn { display:inline-block; background:linear-gradient(180deg,#FF8C1A,var(--cta)); color:#fff; text-decoration:none; font-weight:900; font-size:1.08rem; padding:14px 26px; border-radius:999px; border:3px solid #FAFCFF; box-shadow:0 5px 0 var(--cta-dark), 0 10px 22px rgba(4,12,30,0.40); cursor:pointer; margin:8px 6px; }
 footer { margin-top:36px; font-size:0.9rem; color:var(--footer); font-weight:700; }
 footer a { color:var(--footer); margin:0 8px; }
+[hidden] { display:none !important; }
+#copyNote, #copyToast, #desc, #tCardName { overflow-wrap:anywhere; }
+@media (max-width:480px) {
+  .wrap { padding:18px 12px 32px; }
+  .card { padding:18px 12px; }
+  .badge-row img { max-width:20vw; height:auto; }
+  .btn { width:100%; box-sizing:border-box; margin:8px 0; padding:13px 12px; overflow-wrap:anywhere; }
+}
 </style>
 </head>
 <body>
@@ -46,15 +54,16 @@ footer a { color:var(--footer); margin:0 8px; }
       <div id="courseBadge" class="pill" style="display:none;margin-bottom:8px;"></div>
       <p id="desc" style="font-size:1.22rem;font-weight:900;color:#FFD84D;">A rival challenged you to beat their Critter Derby time!</p>
       <div>
-        <a id="openAppLink" class="btn" style="background:linear-gradient(180deg,#3B82F6,#1D5BD6);box-shadow:0 5px 0 #103A96;" href="intent://dumhawk.com/critter-derby/ghost/#Intent;scheme=https;package=com.critterderby.app;end">OPEN IN CRITTER DERBY APP</a>
-        <a id="playLink" class="btn" href="https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=utm_source%3Dghost_challenge">RACE THIS GHOST ON GOOGLE PLAY</a>
-        <a id="webPlayFallback" class="btn" style="background:#0A1633;color:#FFD84D;border-color:#FFD84D;box-shadow:0 5px 0 #050C1C;" href="/critter-derby/play/">TRY FREE 3D BROWSER RACE</a>
+        <a id="openAppLink" class="btn" style="background:linear-gradient(180deg,#3B82F6,#1D5BD6);box-shadow:0 5px 0 #103A96;" hidden>OPEN IN CRITTER DERBY APP</a>
+        <a id="playLink" class="btn" href="https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=utm_source%3Dghost_challenge">GET CRITTER DERBY ON GOOGLE PLAY</a>
+        <a id="webPlayFallback" class="btn" style="background:#0A1633;color:#FFD84D;border-color:#FFD84D;box-shadow:0 5px 0 #050C1C;" href="/critter-derby/play/">PRACTICE IN YOUR BROWSER</a>
       </div>
     </div>
     <footer>
       © 2026 DUMHAWK · <a href="/critter-derby/">Critter Derby</a> · <a href="/critter-derby/play/">Play 3D</a> · <a href="/critter-derby/privacy/">Privacy</a>
     </footer>
   </div>
+  <script src="/critter-derby/play-link.js" referrerpolicy="no-referrer"></script>
   <script>
     const p = new URLSearchParams(location.search);
     const n = (p.get('n') || 'A rival').replace(/_/g, ' ');
@@ -62,10 +71,18 @@ footer a { color:var(--footer); margin:0 8px; }
     const parsedT = /^\d+$/.test(tRaw) ? parseInt(tRaw, 10) : NaN;
     const hasValidT = Number.isFinite(parsedT) && parsedT > 0;
     const t = hasValidT ? (parsedT / 1000).toFixed(2) + 's' : 'their record';
-    document.getElementById('desc').textContent = n + ' challenged you to beat ' + t + ' in Critter Derby!';
+    const expiry = p.get('exp');
+    const expired = expiry !== null && (!/^\d+$/.test(expiry) || Date.now() > Number(expiry));
+    const hasChallenge = !expired && (!!(p.get('ghost') || '').trim() ||
+      (hasValidT && !!(p.get('c') || '').trim() && /^-?\d+$/.test(p.get('s') || '')));
+    document.getElementById('desc').textContent = hasChallenge
+      ? n + ' challenged you to beat ' + t + ' in Critter Derby!'
+      : (expired ? 'This challenge has expired. ' : 'This link is incomplete. ') +
+        'Ask your friend for a fresh challenge or practice below.';
     const ref = new URLSearchParams();
     ref.set('utm_source', p.get('utm_source') || 'ghost_challenge');
     for (const key of ['ghost', 'c', 's', 't', 'k', 'n', 'utm_medium', 'utm_campaign']) {
+      if (!hasChallenge && !key.startsWith('utm_')) continue;
       if (key === 't') {
         if (hasValidT) {
           ref.set('t', String(parsedT));
@@ -77,13 +94,22 @@ footer a { color:var(--footer); margin:0 8px; }
         ref.set(key, val);
       }
     }
-    const playUrl =
-      'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' +
-      encodeURIComponent(ref.toString());
+    if (hasChallenge && ref.get('utm_source') === 'ghost_challenge' && !ref.has('utm_campaign')) {
+      ref.set('utm_campaign', 'derby_ghost_v1');
+      if (!ref.has('utm_medium')) ref.set('utm_medium', 'referral');
+    }
+    const playUrl = typeof derbyPlayUrl === 'function' ? derbyPlayUrl(ref)
+      : 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' + encodeURIComponent(ref.toString());
     document.getElementById('playLink').href = playUrl;
     const appLink = document.getElementById('openAppLink');
-    if (appLink) {
-      appLink.href = 'intent://dumhawk.com/critter-derby/ghost/?' + ref.toString() + '#Intent;scheme=https;package=com.critterderby.app;S.browser_fallback_url=' + encodeURIComponent(playUrl) + ';end';
+    if (appLink && hasChallenge) {
+      appLink.hidden = false;
+      const challenge = new URLSearchParams(ref);
+      // Preserve the original rules for installed players only.
+      for (const key of ['v','gv','rv','gf','al','fd','md','mu','dg','pl','tr','exp','remix','cp']) {
+        if (p.get(key)) challenge.set(key, p.get(key));
+      }
+      appLink.href = 'intent://dumhawk.com/critter-derby/ghost/?' + challenge.toString() + '#Intent;scheme=https;package=com.critterderby.app;S.browser_fallback_url=' + encodeURIComponent(playUrl) + ';end';
       const ua = navigator.userAgent || '';
       if (ua && !/Android/i.test(ua) && appLink.style) {
         appLink.style.display = 'none';
@@ -104,7 +130,7 @@ footer a { color:var(--footer); margin:0 8px; }
     };
     COURSE_META['santas_' + 't' + 'oy_workshop'] = { name: 'Candy-Cane Workshop', img: 'christmas.jpg', biome: 'christmas_workshop' };
     const rawCourse = (p.get('c') || '').trim().toLowerCase().replace(/^(sumo_|tilt_)/, '');
-    const meta = COURSE_META[rawCourse];
+    const meta = Object.prototype.hasOwnProperty.call(COURSE_META, rawCourse) && COURSE_META[rawCourse];
     const badgeEl = document.getElementById('courseBadge');
     if (meta && badgeEl) {
       badgeEl.textContent = '🗺️ ' + meta.name;

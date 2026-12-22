@@ -85,6 +85,7 @@ main{padding-top:8px}.lead{gap:12px}
 .languages a{display:block;color:#edf6ff;padding:10px 14px;border-radius:12px;text-decoration:none}
 .languages a:is([aria-current],:hover,:focus-visible){background:#274879;color:#ffe077}
 :focus-visible{outline:3px solid #8af8fc;outline-offset:3px}</style>
+  <script defer src="/critter-derby/play-link.js" referrerpolicy="no-referrer"></script>
 </head>
 <body>
 <header>
@@ -110,7 +111,7 @@ main{padding-top:8px}.lead{gap:12px}
       <p>Aide Capy le capybara à se frayer un chemin parmi 11 adversaires sur la glace. Lance une course d’essai dans ton navigateur, sans rien installer.</p>
       <div class="links">
         <a class="btn trial" data-practice href="/critter-derby/play/?biome=glacier_slide&amp;beat=2400&amp;grid=42&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=glacier_24s_v1"><span aria-hidden="true">▶</span>Jouer gratuitement en ligne</a>
-        <a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_fr_v1">Télécharger sur Google Play</a>
+        <a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=derby_locale_fr_v1&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_fr_v1">Télécharger sur Google Play</a>
       </div>
       <p class="avail">Téléchargement gratuit sur Android, avec publicité et achats intégrés. Le jeu n’est pas encore disponible sur iOS.</p>
     </div>
@@ -123,7 +124,7 @@ main{padding-top:8px}.lead{gap:12px}
       <li>À l’arrivée, choisis « Challenge a friend » pour envoyer ton chrono. La personne qui ouvre le lien part de la même place que toi sur la grille et tente de battre ton temps.</li></ol>
   </section>
   <section class="android">
-    <div><h2>Imagine un circuit pour tes amis</h2><p>Sur Android, jusqu’à 100 billes à l’effigie d’animaux s’affrontent sur neuf circuits en 3D. Choisis une casquette ou une couronne et invite tes amis avec le code à quatre lettres du salon. Dans l’éditeur, assemble les éléments de ta piste, puis partage ton circuit à l’aide du code CD-TRK.</p><a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_fr_v1">Télécharger sur Google Play</a></div>
+    <div><h2>Imagine un circuit pour tes amis</h2><p>Sur Android, jusqu’à 100 billes à l’effigie d’animaux s’affrontent sur neuf circuits en 3D. Choisis une casquette ou une couronne et invite tes amis avec le code à quatre lettres du salon. Dans l’éditeur, assemble les éléments de ta piste, puis partage ton circuit à l’aide du code CD-TRK.</p><a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=derby_locale_fr_v1&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_fr_v1">Télécharger sur Google Play</a></div>
     <div class="pals" aria-hidden="true"><img loading="lazy" src="/critter-derby/assets/critters/marmalade.webp" width="120" height="120" alt=""><img loading="lazy" src="/critter-derby/assets/critters/capy.webp" width="120" height="120" alt=""><img loading="lazy" src="/critter-derby/assets/critters/axolotl.webp" width="120" height="120" alt=""></div>
   </section>
   <section><h2>Essaie d’autres circuits</h2><div class="other">
@@ -147,7 +148,14 @@ main{padding-top:8px}.lead{gap:12px}
       const value = input.get(key);
       if (value) out.set(key, value);
     }
-    if (store) url.searchParams.set('referrer', out.toString());
+    if (store) {
+      // Discard stale listing labels when the incoming link overrides a default.
+      const labels = ['utm_source','utm_medium','utm_campaign'];
+      if (labels.some(key => url.searchParams.get(key) !== out.get(key))) {
+        for (const key of labels) url.searchParams.delete(key);
+      }
+      url.searchParams.set('referrer', out.toString());
+    }
     a.href = url.href;
   }
 })();

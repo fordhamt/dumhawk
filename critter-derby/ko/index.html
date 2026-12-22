@@ -85,6 +85,7 @@ main{padding-top:8px}.lead{gap:12px}
 .languages a{display:block;color:#edf6ff;padding:10px 14px;border-radius:12px;text-decoration:none}
 .languages a:is([aria-current],:hover,:focus-visible){background:#274879;color:#ffe077}
 :focus-visible{outline:3px solid #8af8fc;outline-offset:3px}</style>
+  <script defer src="/critter-derby/play-link.js" referrerpolicy="no-referrer"></script>
 </head>
 <body>
 <header>
@@ -110,7 +111,7 @@ main{padding-top:8px}.lead{gap:12px}
       <p>카피바라 카피와 함께 얼음길을 달려 보세요. 다른 동물 구슬 11개와 겨루는 연습 경주는 설치 없이 브라우저에서 바로 시작할 수 있어요.</p>
       <div class="links">
         <a class="btn trial" data-practice href="/critter-derby/play/?biome=glacier_slide&amp;beat=2400&amp;grid=42&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=glacier_24s_v1"><span aria-hidden="true">▶</span>브라우저에서 무료로 도전하기</a>
-        <a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_ko_v1">Google Play에서 다운로드</a>
+        <a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=derby_locale_ko_v1&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_ko_v1">Google Play에서 다운로드</a>
       </div>
       <p class="avail">Android 버전은 무료로 다운로드할 수 있으며 광고와 인앱 구매가 포함되어 있어요. iOS 버전은 아직 출시되지 않았어요.</p>
     </div>
@@ -123,7 +124,7 @@ main{padding-top:8px}.lead{gap:12px}
       <li>결승선을 통과하면 Challenge a friend 버튼으로 기록을 공유하세요. 친구도 같은 출발 위치에서 내 기록에 도전할 수 있어요.</li></ol>
   </section>
   <section class="android">
-    <div><h2>내가 만든 코스에서 친구와 한판</h2><p>Android 버전에서는 9가지 3D 코스에서 동물 구슬이 최대 100개까지 함께 달려요. 좋아하는 동물에게 왕관이나 모자를 씌우고 알파벳 네 글자로 된 방 코드를 친구에게 보내세요. 트랙 스튜디오에서 만든 코스는 CD-TRK 코드로 공유할 수 있어요.</p><a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_ko_v1">Google Play에서 다운로드</a></div>
+    <div><h2>내가 만든 코스에서 친구와 한판</h2><p>Android 버전에서는 9가지 3D 코스에서 동물 구슬이 최대 100개까지 함께 달려요. 좋아하는 동물에게 왕관이나 모자를 씌우고 알파벳 네 글자로 된 방 코드를 친구에게 보내세요. 트랙 스튜디오에서 만든 코스는 CD-TRK 코드로 공유할 수 있어요.</p><a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=derby_locale_ko_v1&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_ko_v1">Google Play에서 다운로드</a></div>
     <div class="pals" aria-hidden="true"><img loading="lazy" src="/critter-derby/assets/critters/marmalade.webp" width="120" height="120" alt=""><img loading="lazy" src="/critter-derby/assets/critters/capy.webp" width="120" height="120" alt=""><img loading="lazy" src="/critter-derby/assets/critters/axolotl.webp" width="120" height="120" alt=""></div>
   </section>
   <section><h2>다른 코스에서 연습하기</h2><div class="other">
@@ -147,7 +148,14 @@ main{padding-top:8px}.lead{gap:12px}
       const value = input.get(key);
       if (value) out.set(key, value);
     }
-    if (store) url.searchParams.set('referrer', out.toString());
+    if (store) {
+      // Discard stale listing labels when the incoming link overrides a default.
+      const labels = ['utm_source','utm_medium','utm_campaign'];
+      if (labels.some(key => url.searchParams.get(key) !== out.get(key))) {
+        for (const key of labels) url.searchParams.delete(key);
+      }
+      url.searchParams.set('referrer', out.toString());
+    }
     a.href = url.href;
   }
 })();
