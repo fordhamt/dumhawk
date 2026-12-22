@@ -1,0 +1,97 @@
+:root{--ink:#143d35;--coral:#fc8357;--sun:#ffd052;--paper:#fff9e9;--line:2px solid var(--ink);--stamp:800 14px/1.25 "Courier New",monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color:var(--ink);background:radial-gradient(#143d3517 .9px,transparent 1px) 0 0 / 16px 16px,var(--paper)}
+body{font:18px/1.4 "Trebuchet MS",system-ui,sans-serif;margin:auto;width:min(92%,796px);padding-bottom:32px}
+a{color:inherit;font-weight:700;text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible+.card{outline:4px solid #1258bb;outline-offset:5px}
+header,.brand,.paper,.again,.links,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:20px 0 14px;border-bottom:var(--line)}
+header span,.mark,.eyebrow{font:var(--stamp);letter-spacing:.06em;text-transform:uppercase}
+.brand{font-size:22px;text-decoration:none;font-weight:900;letter-spacing:-.03em;gap:4px}
+p,h1,h2,h3{margin:0}
+h1,h2,h3,legend,button,.button,.paper,strong{font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:900;line-height:1.1;letter-spacing:-.03em}
+h1{font-size:clamp(44px,9vw,84px);letter-spacing:-.065em;margin:6px 0 10px}
+h2{font-size:clamp(24px,4.7vw,34px)}
+h3{font-size:23px;margin:4px 0 7px}
+.intro,.vote{display:grid;align-items:center;grid-template-columns:1.5fr 1fr;gap:34px;padding:36px 0}
+aside{transform:rotate(2deg);background:#fff;border:var(--line);border-radius:16px;padding:15px;box-shadow:4px 5px var(--ink);font-size:16px}
+aside p{margin-top:10px}
+button,.button,.paper{cursor:pointer;border:var(--line);color:var(--ink);background:var(--sun);padding:14px 20px;border-radius:36px;box-shadow:2px 3px var(--ink);text-decoration:none;min-height:48px;text-align:center;font-size:18px}
+.paper{font-size:16px;gap:8px;justify-content:center;padding:10px;min-height:45px}
+.paper small{font:var(--stamp);border:1.5px solid;border-radius:4px;padding:2px}
+button:hover,.paper:hover,.button:hover{background:#ffe992}
+fieldset{border:0;padding:0 0 40px;margin:0;min-inline-size:0}
+legend{width:100%;font-size:clamp(22px,3.6vw,30px);padding:24px 0 0;border-top:var(--line)}
+legend span{font:var(--stamp);display:inline-block;border:var(--line);padding:5px 10px;margin:0 12px 3px 0;border-radius:10px;vertical-align:middle;background:var(--sun)}
+fieldset:nth-child(2) legend span,.pair label+label .badge{background:var(--coral)}
+fieldset p{margin:10px 0 21px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(13px,3vw,32px);max-width:616px;margin:auto}
+.pair label{display:block;position:relative;cursor:pointer;min-width:0}
+.pair input{position:absolute;width:1px;height:1px;opacity:0;top:45%;left:50%}
+.card{display:block;height:100%;text-align:center;border:var(--line);border-radius:16px;padding:10px;background:#fff;box-shadow:3px 4px var(--ink);transform:rotate(-1.6deg)}
+label+label .card{transform:rotate(1.6deg)}
+img{display:block;width:100%;height:auto;object-fit:cover;aspect-ratio:1;border-radius:8px}
+.card strong{font-size:21px;display:block;margin:12px 0 6px}
+.quote{display:block;font-size:17px;line-height:1.24;padding:0 5px 6px}
+.badge,.picked{display:grid;place-content:center;position:absolute;top:-6px;left:-6px;border-radius:50%;width:39px;aspect-ratio:1;font-weight:bold;font-size:21px;background:var(--sun);border:var(--line)}
+.picked{display:none;left:auto;right:-6px;background:var(--ink);color:white}
+input:checked+.card{background:#ffe494;transform:none}
+input:checked+.card .picked{display:grid}
+@media(hover:hover){label:hover .card{transform:none;box-shadow:4px 6px var(--ink)}}
+.actions,.links,.again{justify-content:center;flex-wrap:wrap;gap:18px}
+.actions{flex-direction:column;gap:10px}
+footer{text-align:center;font-size:15px;border-top:var(--line);padding:18px 0 0;margin-top:34px}
+.summary{text-align:center;padding:30px 0}
+.summary h1{margin:5px 0 9px}
+#send{margin-top:16px}
+#manual,#status:not(:empty){display:block;margin-top:20px}
+#link{font:inherit;width:min(100%,370px);padding:8px;color:inherit;border:var(--line);border-radius:8px}
+.answers h2{font-size:24px}
+ol{list-style:none;padding:0;margin:12px 0 30px}
+li{display:grid;grid-template-columns:108px 1fr;align-items:center;gap:19px;padding:18px 0;border-top:1px dashed var(--ink)}
+li img,.photos img{border:4px solid white;outline:var(--line);transform:rotate(-3deg)}
+li:nth-child(2) img{transform:rotate(3deg)}
+.mark{font-size:13px;background:#fff0b5;display:inline-block;padding:2px 6px}
+.right .mark{background:#c1edc7}
+.miss .mark{background:#ffd8c7}
+.vote{grid-template-columns:1fr 2fr;background:var(--ink);color:white;border-radius:22px;padding:26px;gap:20px}
+.vote h2{margin:6px 0 10px}
+.links{margin-top:17px;justify-content:flex-start;font-size:16px}
+.photos{display:flex;align-items:center;padding:6px}
+.photos img{width:54%;transform:rotate(-12deg);outline:0}
+.photos img+img{transform:rotate(9deg);margin:34px 0 0 -9%}
+.again{margin:26px auto}
+@media(max-width:710px){
+  body{font-size:16px}
+  header{padding:14px 0 10px}
+  .brand{font-size:19px}.brand svg{width:28px;height:auto}
+  header span{font-size:11px;letter-spacing:0;text-align:right}
+  .intro,.vote{grid-template-columns:auto;gap:14px;padding:21px 0}
+  .intro .eyebrow{font-size:12px}
+  aside{display:flex;align-items:center;gap:12px;background:none;box-shadow:none;border:0;transform:none;padding:0}
+  aside p{margin:0;font-size:14px}
+  .paper{flex:none}
+  fieldset{padding-bottom:30px}
+  legend{padding-top:18px}
+  legend span{font-size:13px;padding:4px 8px;margin-right:9px}
+  fieldset p{margin:8px 0 18px}
+  .pair{padding:0 3px}
+  .card{padding:6px;border-radius:11px}
+  .card strong{font-size:17px;margin:10px 0 5px}
+  .badge,.picked{width:30px;font-size:17px}
+  .quote{font-size:15px;padding:0 1px 5px}
+  .summary{padding:25px 0}
+  li{grid-template-columns:22% 1fr;gap:14px}
+  h3{font-size:20px}
+  .vote{text-align:center;padding:20px}
+  .photos{width:53%;max-width:210px;margin:auto}
+  .links{flex-direction:column}
+}
+@media(max-width:475px){
+  aside{display:block}
+  aside p{margin-top:10px;line-height:1.25}
+  .paper{width:100%}
+}
+@media(max-width:355px){header span{max-width:72px}button{font-size:16px}.quote{font-size:14px}}
+@media (forced-colors:active){.card,input:checked+.card .picked{border:3px solid}input:checked+.card{outline:4px solid Highlight}}
