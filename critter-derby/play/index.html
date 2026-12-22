@@ -384,7 +384,8 @@
       const yt = (typeof window !== 'undefined' && window.ytgame) ? window.ytgame : null;
       if (yt && yt.game && typeof yt.game.firstFrameReady === 'function') yt.game.firstFrameReady();
 
-      const cup = location.pathname === '/critter-derby/cup/';
+      const cupPath = /^\/critter-derby\/cup(?:-(run|rematch|score|coast|final))?\/$/.exec(location.pathname);
+      const cup = !!cupPath;
       // The pilot has one public grid and one fixed link. Discard arbitrary incoming parameters.
       const params = new URLSearchParams(cup
         ? 'biome=glacier_slide&beat=2400&grid=42&utm_source=cup&utm_medium=referral&utm_campaign=derby_cup_v1'
@@ -1405,8 +1406,7 @@
         overlay.firstElementChild.scrollTop = 0;
       }
 
-      // Chat Cup is a two-run game. Only the screen and round go in browser history.
-      // Results stay in memory. Reloading a deep link opens the start screen.
+      // Chat Cup is a two-run game. Never put results, identifiers or referrals in the URL.
       const gate = document.getElementById('cupGate');
       const startCup = document.getElementById('startCup');
       const chatTime = document.getElementById('chatTime');
@@ -1421,6 +1421,69 @@
         if (location.pathname === path) return;
         // A restrictive in-app browser should still be able to run the race.
         try { history.pushState({ page, round }, '', path); } catch {}
+      }
+
+      // The next screen consumes the one-time handoff immediately. Only fixed roster positions,
+      // input qualification and centiseconds cross the page boundary. No account or player names.
+      const handoffKey = 'derby.cup.screen.v1';
+      let leaving = false;
+      function moveCup(page, n, replace = false) {
+        if (leaving) return true;
+        const path = '/critter-derby/cup-' + page + '/';
+        if (navigator.onLine === false || location.pathname === path) return false;
+        try {
+          const rows = results.slice(0, n - (replace ? 0 : 1)).map(r => [
+            r.played, r.time, r.sorted.map(entry => ROSTER.findIndex(c => c.id === entry.id))
+          ]);
+          const value = JSON.stringify({ page, n, rows, at: Date.now() });
+          window.sessionStorage.setItem(handoffKey, value);
+          if (window.sessionStorage.getItem(handoffKey) !== value) throw Error('Storage unavailable');
+          leaving = true;
+          if (replace) location.replace(path);
+          else location.assign(path);
+          return true;
+        } catch {
+          leaving = false;
+          try { window.sessionStorage.removeItem(handoffKey); } catch {}
+          return false;
+        }
+      }
+
+      function takeCup() {
+        let value;
+        try {
+          value = window.sessionStorage.getItem(handoffKey);
+          window.sessionStorage.removeItem(handoffKey);
+          if (!value || !cupPath[1] || value.length > 512) return false;
+          const { page, n, rows, at } = JSON.parse(value);
+          const age = Date.now() - at;
+          if (page !== cupPath[1] || !Number.isSafeInteger(at) || age < 0 || age > 60000 ||
+              (n !== 1 && n !== 2) || !Array.isArray(rows)) return false;
+          const start = page === 'run' || page === 'rematch';
+          if (rows.length !== n - (start ? 1 : 0)) return false;
+          if (start && page !== (n === 1 ? 'run' : 'rematch')) return false;
+          const restored = [];
+          for (const row of rows) {
+            if (!Array.isArray(row) || row.length !== 3) return false;
+            const [played, time, order] = row;
+            if (typeof played !== 'boolean' || !validTime(time) || !Array.isArray(order) ||
+                order.length !== ROSTER.length || new Set(order).size !== order.length ||
+                !order.every(i => Number.isInteger(i) && i >= 0 && i < ROSTER.length)) return false;
+            restored.push({ played, time, sorted: order.map(i => ROSTER[i]) });
+          }
+          if (!start && page !== (!restored[n-1].played ? 'coast' : n === 1 ? 'score' : 'final')) return false;
+          results.push(...restored);
+          if (start) runCup(n);
+          else displayCupScore(n);
+          return true;
+        } catch {
+          results.length = 0;
+          return false;
+        }
+      }
+
+      function beginCup(n) {
+        if (!moveCup(n === 1 ? 'run' : 'rematch', n)) runCup(n);
       }
 
       function cupGate(n) {
@@ -1452,7 +1515,7 @@
 
       function replayCup() {
         if (screen !== 'result') return;
-        if (round === 1) runCup(2);
+        if (round === 1) beginCup(2);
         else location.assign('/critter-derby/cup/');
       }
 
@@ -1464,7 +1527,8 @@
         };
         results.length = round;
         displayCupScore(round);
-        cupPage(!played ? 'coast' : round === 1 ? 'score' : 'final', resultTitle.textContent);
+        const page = !played ? 'coast' : round === 1 ? 'score' : 'final';
+        if (!moveCup(page, round, true)) cupPage(page, resultTitle.textContent);
       }
 
       function displayCupScore(n) {
@@ -1504,7 +1568,7 @@
         phoneFrame.classList.add('cup');
         glCanvas.tabIndex = resultTitle.tabIndex = -1;
         document.getElementById('cupExit').href = webHomeEl.href;
-        startCup.addEventListener('click', () => { if (screen === 'gate') runCup(round); });
+        startCup.addEventListener('click', () => { if (screen === 'gate') beginCup(round); });
         chatTime.addEventListener('click', async () => {
           const score = lastResult;
           if (screen !== 'result' || !score) return;
@@ -1532,7 +1596,16 @@
         const stopSteering = () => { releaseSteering(); keyLeft = keyRight = false; };
         window.addEventListener('blur', stopSteering);
         document.addEventListener('visibilitychange', stopSteering);
-        cupGate(1);
+        window.addEventListener('pageshow', event => {
+          leaving = false;
+          if (event.persisted && screen === 'run') cupGate(round);
+        });
+        if (!takeCup()) {
+          if (cupPath[1]) {
+            try { history.replaceState(null, '', '/critter-derby/cup/'); } catch {}
+          }
+          cupGate(1);
+        }
       }
 
       function resize() {
