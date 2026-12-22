@@ -232,6 +232,7 @@
     .cta-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 8px; }
     #resultSummary { font-variant-numeric: tabular-nums; font-size: 14px; }
     #resultSummary strong { display: block; font-size: 18px; color: #fff; }
+    #resultSummary small { display: block; margin-top: 4px; color: var(--gold); font-size: 13px; font-weight: 700; }
     #manualLink {
       width: 100%; color: #fff; background: var(--navy-deep); border: 1px solid var(--gold);
       padding: 9px; margin-top: 12px; border-radius: 8px; user-select: text; font-size: 16px;
@@ -417,6 +418,9 @@
       const challenge = readChallenge();
       const onChallengeCourse = () => challenge?.biome === activeBiome;
       let raceSeed = 0;
+      // A retry keeps the original grid. No timing history survives a course switch or reload.
+      let bestRun = null;
+      let hopCount = 0;
 
       // Preserve incoming friend referral, room, ghost, track, club, gift, or creator attribution into Play Store & Home CTAs!
       const refOut = new URLSearchParams();
@@ -1254,10 +1258,13 @@
         lastResult = null;
         manualLink.hidden = true;
         manualLink.value = '';
-        raceGoal.textContent = onChallengeCourse() ? 'BEAT ' + formatTime(challenge.time) : 'RACING';
+        if (bestRun?.biome !== activeBiome) bestRun = null;
+        hopCount = 0;
+        const target = onChallengeCourse() ? challenge.time : bestRun?.time;
+        raceGoal.textContent = target ? 'BEAT ' + formatTime(target) : 'RACING';
         clockSpan.textContent = '0.0s';
         // Preserve the same grid, rival speeds and spinner phases on a challenge or retry.
-        raceSeed = onChallengeCourse() ? challenge.seed : 1 + Math.floor(Math.random() * 0xffffffff);
+        raceSeed = onChallengeCourse() ? challenge.seed : bestRun?.seed ?? (1 + Math.floor(Math.random() * 0xffffffff));
         const startRandom = seededRng(raceSeed);
         spinners.forEach(sp => { sp.ang = sp.startAngle; });
         pointerActive = false; steerTarget = 0; keyLeft = false; keyRight = false;
@@ -1284,6 +1291,7 @@
 
       function triggerHop() {
         if (finished || hopCooldown > 0) return;
+        hopCount++;
         const p = racers[0];
         p.vy = 5.4;
         p.vz = Math.min(16.2, p.vz + 4.4);
@@ -1296,7 +1304,10 @@
         const b = BIOMES[activeBiome];
         resultTitle.textContent = youRank === 1 ? '👑 1ST PLACE CHAMPION!' : youRank <= 3 ? `🏆 #${youRank} PODIUM FINISH!` : `🏁 FINISHED #${youRank} / 12`;
         const time = Math.round(lastRaceDurationSec * 100);
-        lastResult = { biome: activeBiome, time, seed: raceSeed };
+        const previous = bestRun?.time;
+        const run = { biome: activeBiome, time, seed: raceSeed };
+        if (validTime(time) && (!bestRun || time < previous)) bestRun = run;
+        lastResult = { ...(bestRun || run) };
         const headline = document.createElement('strong');
         headline.textContent = b.name + ' · ' + formatTime(time);
         let verdict = 'Send your time to a friend. Can they beat it?';
@@ -1307,10 +1318,18 @@
             : margin === 0 ? 'A tie! Can you go faster?'
             : formatTime(-margin) + ' behind the ' + target + ' target. Try again?';
         }
-        if (!validTime(time)) verdict = 'Invite a friend to try this course.';
-        resultSummary.replaceChildren(headline, verdict);
-        replayBtn.textContent = onChallengeCourse() ? 'Retry' : 'Race again';
-        sharePlayBtn.textContent = validTime(time) ? 'Challenge a friend' : 'Share course';
+        if (!onChallengeCourse() && previous) verdict = time < previous
+          ? 'New best! You cut ' + formatTime(previous - time) + ' off your time.'
+          : time === previous ? 'You matched your best!' : formatTime(time - previous) + ' behind your best.';
+        if (!validTime(time)) verdict = bestRun ? 'Try again on the same grid.' : 'Invite a friend to try this course.';
+        const hint = document.createElement('small');
+        const slower = bestRun && bestRun.time < time;
+        hint.textContent = slower ? 'Best this round · ' + formatTime(bestRun.time)
+          : !hopCount ? 'Tap Hop for speed. Use it again when it lights up.'
+          : onChallengeCourse() && previous && time < previous ? 'New best · ' + formatTime(previous - time) + ' faster' : '';
+        resultSummary.replaceChildren(headline, verdict, hint);
+        replayBtn.textContent = onChallengeCourse() ? 'Retry' : bestRun ? 'Beat my time' : 'Race again';
+        sharePlayBtn.textContent = slower ? 'Share best time' : bestRun ? 'Challenge a friend' : 'Share course';
         const top3 = [sorted[1], sorted[0], sorted[2]];
         const cls = ['second', 'first', 'third'];
         const medals = ['#2', '#1', '#3'];

@@ -11,6 +11,8 @@
 /derby/* /critter-derby/:splat 301
 /critterderby /critter-derby/ 301
 /critterderby/* /critter-derby/:splat 301
+/ice /critter-derby/play/?biome=glacier_slide&beat=2400&grid=42&utm_source=ice&utm_medium=referral&utm_campaign=derby_ice_v1 302
+/ice/ /critter-derby/play/?biome=glacier_slide&beat=2400&grid=42&utm_source=ice&utm_medium=referral&utm_campaign=derby_ice_v1 302
 /jump /paws-vs-claws/play/ 302
 /jump/ /paws-vs-claws/play/ 302
 /daily /paws-vs-claws/daily/ 302
