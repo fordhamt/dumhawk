@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Critter Derby — Play 3D Race Free (Ocean Reef &amp; Glacier Slide)</title>
-  <meta name="description" content="Play a free 12-critter 3D marble derby race across Ocean Reef, Glacier Slide, Helter-Skelter Pier &amp; Sunlit Maple right in your browser, then unlock all 9 3D courses &amp; 74 collectible vinyl critters!" />
+  <title>Critter Derby | Race the clock with friends</title>
+  <meta name="description" content="Steer Capy past 11 rivals on 9 3D courses. Race free in your browser, then send a friend your time to beat." />
   <link rel="canonical" href="https://dumhawk.com/critter-derby/play/" />
   <link rel="icon" type="image/png" href="/critter-derby/icon.png" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://dumhawk.com/critter-derby/play/" />
-  <meta property="og:title" content="Critter Derby — Play 3D Race Free" />
-  <meta property="og:description" content="Carve &amp; Hop your 3D vinyl critter marble down Ocean Reef &amp; Glacier Slide in seconds!" />
+  <meta property="og:title" content="Can you beat the clock in Critter Derby?" />
+  <meta property="og:description" content="Steer Capy around the bumpers and hop past 11 rivals. Play free in your browser." />
   <meta property="og:image" content="https://dumhawk.com/critter-derby/assets/og-card-1200x630.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Critter Derby — Play 3D Race Free" />
-  <meta name="twitter:description" content="Carve &amp; Hop your 3D vinyl critter marble down Ocean Reef &amp; Glacier Slide in seconds!" />
+  <meta name="twitter:title" content="Can you beat the clock in Critter Derby?" />
+  <meta name="twitter:description" content="Steer Capy around the bumpers and hop past 11 rivals. Play free in your browser." />
   <meta name="twitter:image" content="https://dumhawk.com/critter-derby/assets/og-card-1200x630.png" />
   <style>
     :root {
@@ -60,6 +60,12 @@
       position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none;
     }
     #hudCanvas { pointer-events: none; }
+    @media (max-width: 365px) {
+      .callout-pill { max-width: calc(100% - 178px); font-size: 9px; }
+    }
+    @media (max-height: 575px) {
+      .rank-card, .callout-pill, .hint-pill { display: none; }
+    }
 
     /* Authentic Android In-Race HUD */
     .hud-top-bar {
@@ -85,7 +91,9 @@
       box-shadow: 0 4px 12px rgba(7, 15, 34, 0.4);
       white-space: nowrap;
     }
+    .race-pill { font-variant-numeric: tabular-nums; }
     .race-pill span { color: #BAE6FD; margin-left: 6px; font-weight: 800; }
+    #raceGoal { color: var(--gold); }
 
     /* Interactive Multi-Biome Switcher Strip */
     .biome-bar {
@@ -191,7 +199,7 @@
       display: none; align-items: center; justify-content: center; padding: 18px;
     }
     .podium-card {
-      width: min(410px, 100%);
+      width: min(410px, 100%); max-height: 100%; overflow-y: auto;
       background: linear-gradient(180deg, #162B54 0%, #0E1A33 100%);
       border: 2.4px solid var(--gold); border-radius: 26px; padding: 18px;
       text-align: center; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
@@ -221,7 +229,13 @@
     .plinth-col.third .plinth-box { background: linear-gradient(180deg, #EA580C, #9A3412); height: 40px; color: #FFEDD5; }
     .podium-card h1 { margin: 0; font-size: 23px; color: var(--gold); }
     .podium-card p { margin: 6px 0 12px; font-size: 12.5px; line-height: 1.45; color: #DCE8FF; }
-    .cta-row { display: flex; gap: 8px; }
+    .cta-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 8px; }
+    #resultSummary { font-variant-numeric: tabular-nums; font-size: 14px; }
+    #resultSummary strong { display: block; font-size: 18px; color: #fff; }
+    #manualLink {
+      width: 100%; color: #fff; background: var(--navy-deep); border: 1px solid var(--gold);
+      padding: 9px; margin-top: 12px; border-radius: 8px; user-select: text; font-size: 16px;
+    }
     .btn-primary {
       flex: 1; min-height: 46px; border: 2px solid #FFFDF7; border-radius: 999px;
       background: linear-gradient(180deg, var(--orange-top), var(--orange-bot));
@@ -233,7 +247,21 @@
       background: linear-gradient(180deg, #1E3F7A, #10254D);
       color: var(--gold); font-weight: 900; font-size: 13px; cursor: pointer;
     }
-    .store-links { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+    .store-links { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+    #playStoreLink { width: 100%; min-height: 46px; background: var(--gold); color: var(--navy-deep); font-size: 14px; }
+    #nextBiomeBtn, #webHomeLink {
+      padding: 6px 2px; background: transparent; border: 0; color: #CFE2FF; font-size: 12px;
+      min-height: 40px; cursor: pointer; font-weight: 700; text-decoration: underline;
+    }
+    @media (max-width: 380px), (max-height: 610px) {
+      #overlay { padding: 9px; }
+      .podium-card { padding: 12px; }
+      .podium-card h1 { font-size: 19px; }
+      .plinth-col { min-width: 0; }
+      .plinth-name { max-width: 100%; }
+      .plinth-avatar { width: 44px; height: 44px; }
+      .plinth-col.first .plinth-avatar { width: 56px; height: 56px; }
+    }
     .store-link {
       display: inline-flex; align-items: center; justify-content: center; min-height: 40px;
       padding: 8px 14px; border-radius: 12px; text-decoration: none; font-weight: 800; font-size: 12px;
@@ -245,16 +273,16 @@
 <body>
   <div id="stageWrap">
     <div id="phoneFrame">
-      <canvas id="glCanvas" aria-label="Critter Derby 3D Track"></canvas>
+      <canvas id="glCanvas" aria-label="Critter Derby race track"></canvas>
       <canvas id="hudCanvas" width="500" height="900"></canvas>
 
       <div class="hud-top-bar">
-        <a class="icon-circle" href="/critter-derby/" title="Back to Home">🏠</a>
-        <div class="race-pill" id="racePill">🏆 🏁 RACING <span id="clockSpan">0.0s</span></div>
+        <a class="icon-circle" id="homeLink" href="/critter-derby/" title="Back to Home">🏠</a>
+        <div class="race-pill" id="racePill"><b id="raceGoal">RACING</b> <span id="clockSpan">0.0s</span></div>
         <button class="icon-circle" id="restartTopBtn" type="button" title="Restart Race">↻</button>
       </div>
 
-      <div class="biome-bar" id="biomeBar" role="tablist" aria-label="Select 3D Biome">
+      <div class="biome-bar" id="biomeBar" role="tablist" aria-label="Choose a course">
         <button class="biome-chip active" data-biome="OCEAN_REEF" type="button">🌊 Ocean</button>
         <button class="biome-chip" data-biome="GLACIER_SLIDE" type="button">❄️ Glacier</button>
         <button class="biome-chip" data-biome="CARNIVAL_PIER" type="button">🎡 Pier</button>
@@ -285,15 +313,16 @@
         <div class="podium-card">
           <h1 id="resultTitle">🏆 PODIUM FINISH!</h1>
           <div class="podium-stage" id="podiumStage"></div>
-          <p id="resultSummary">Capy finished the 3D derby! Unlock all 9 3D courses, collectible vinyl critters, Tilt &amp; Sumo modes, and carry your free Day-1 starter Capy into Google Play.</p>
+          <p id="resultSummary" aria-live="polite"></p>
           <div class="cta-row">
-            <button class="btn-primary" id="replayBtn" type="button">↻ RUN IT BACK!</button>
-            <button class="btn-biome" id="nextBiomeBtn" type="button">❄️ TRY GLACIER SLIDE</button>
-            <button class="btn-biome" id="sharePlayBtn" type="button">🔗 SHARE RACE</button>
+            <button class="btn-biome" id="replayBtn" type="button">Race again</button>
+            <button class="btn-primary" id="sharePlayBtn" type="button" aria-live="polite">Challenge a friend</button>
           </div>
+          <input id="manualLink" readonly hidden aria-label="Copy this challenge link" />
           <div class="store-links">
-            <a class="store-link" id="playStoreLink" href="https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=utm_source%3Dplayable%26utm_campaign%3Dinstant_race%26starter%3Dcapy" target="_blank" rel="noopener">Get on Google Play</a>
-            <a class="store-link" id="webHomeLink" href="https://dumhawk.com/critter-derby/?utm_source=playable&starter=capy">Full Critter Roster</a>
+            <a class="store-link" id="playStoreLink" href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;referrer=utm_source%3Dplayable%26utm_campaign%3Dinstant_race%26starter%3Dcapy" target="_blank" rel="noopener">Race up to 100 marbles on Google Play</a>
+            <button id="nextBiomeBtn" type="button">Try Glacier Slide</button>
+            <a class="store-link" id="webHomeLink" href="https://dumhawk.com/critter-derby/?utm_source=playable&amp;starter=capy">Meet the critters</a>
           </div>
         </div>
       </div>
@@ -371,12 +400,30 @@
       const resolvedBiome = BIOME_ALIASES[rawBiomeParam] || rawBiomeParam;
       let activeBiome = BIOMES[resolvedBiome] ? resolvedBiome : 'OCEAN_REEF';
 
+      // A friendly browser time trial, independent of native ghost, room and reward links.
+      // The target is editable by the sender and never grants points or rewards.
+      const formatTime = cs => (cs / 100).toFixed(2) + 's';
+      const validTime = cs => Number.isInteger(cs) && cs >= 1000 && cs <= 18000;
+      function readChallenge() {
+        if (!BIOME_ORDER.includes(resolvedBiome) || !params.has('biome')) return null;
+        for (const key of ['biome', 'beat', 'grid']) {
+          if (params.getAll(key).length !== 1) return null;
+        }
+        const time = params.get('beat'), grid = params.get('grid');
+        if (!/^[1-9]\d{3,4}$/.test(time) || !validTime(Number(time))) return null;
+        if (!/^[1-9]\d{0,9}$/.test(grid) || Number(grid) > 0xffffffff) return null;
+        return { biome: resolvedBiome, time: Number(time), seed: Number(grid) };
+      }
+      const challenge = readChallenge();
+      const onChallengeCourse = () => challenge?.biome === activeBiome;
+      let raceSeed = 0;
+
       // Preserve incoming friend referral, room, ghost, track, club, gift, or creator attribution into Play Store & Home CTAs!
       const refOut = new URLSearchParams();
-      refOut.set('utm_source', params.get('utm_source') || 'playable');
-      refOut.set('utm_campaign', params.get('utm_campaign') || 'instant_race');
-      const utmMed = params.get('utm_medium');
-      if (utmMed !== null && utmMed !== '') refOut.set('utm_medium', utmMed);
+      refOut.set('utm_source', params.get('utm_source') || (challenge ? 'derby_friend' : 'playable'));
+      refOut.set('utm_campaign', params.get('utm_campaign') || (challenge ? 'beat_my_time_v1' : 'instant_race'));
+      const utmMed = params.get('utm_medium') || (challenge ? 'referral' : '');
+      if (utmMed) refOut.set('utm_medium', utmMed);
       refOut.set('starter', 'capy');
       for (const k of ['ref', 'room', 'track', 'n', 'ghost', 'c', 's', 't', 'k', 'gift', 'club', 'creator']) {
         const v = params.get(k);
@@ -389,26 +436,46 @@
       const webHomeEl = document.getElementById('webHomeLink');
       if (webHomeEl) {
         webHomeEl.href = 'https://dumhawk.com/critter-derby/?' + refOut.toString();
+        document.getElementById('homeLink').href = webHomeEl.href;
       }
       const sharePlayBtn = document.getElementById('sharePlayBtn');
-      if (sharePlayBtn) {
-        sharePlayBtn.addEventListener('click', async () => {
-          const shareUrl = 'https://dumhawk.com/critter-derby/play/?biome=' + activeBiome.toLowerCase();
-          const titleTxt = (document.getElementById('resultTitle')?.textContent || 'Critter Derby 3D Race');
-          const msg = '🏁 ' + titleTxt + ' on ' + BIOMES[activeBiome].name + ' — play free in browser: ' + shareUrl;
+      const manualLink = document.getElementById('manualLink');
+      const raceGoal = document.getElementById('raceGoal');
+      let lastResult = null;
+      sharePlayBtn.addEventListener('click', async () => {
+        const result = lastResult;
+        if (!result) return;
+        // Build a fresh link. Never pass on a private room, referral code or sender's campaign.
+        const link = new URL('https://dumhawk.com/critter-derby/play/');
+        link.searchParams.set('biome', result.biome.toLowerCase());
+        const course = BIOMES[result.biome].name;
+        let text = 'Race Capy on ' + course + ' in Critter Derby. Play free in your browser!';
+        if (validTime(result.time)) {
+          link.searchParams.set('beat', result.time);
+          link.searchParams.set('grid', result.seed);
+          text = 'Can you beat my ' + formatTime(result.time) + ' on ' + course + ' in Critter Derby? Play free in your browser.';
+        }
+        const data = { title: 'Critter Derby', text, url: link.href };
+        if (navigator.share) {
           try {
-            if (navigator.share) {
-              await navigator.share({ title: 'Critter Derby 3D Race', text: msg, url: shareUrl });
-              return;
-            }
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              await navigator.clipboard.writeText(msg);
-              sharePlayBtn.textContent = '✅ LINK COPIED!';
-              setTimeout(() => { sharePlayBtn.textContent = '🔗 SHARE RACE'; }, 2200);
-            }
-          } catch (_) {}
-        });
-      }
+            await navigator.share(data);
+            return;
+          } catch (error) {
+            if (error.name === 'AbortError' || lastResult !== result) return;
+          }
+        }
+        try {
+          await navigator.clipboard.writeText(text + ' ' + link.href);
+          if (lastResult === result) sharePlayBtn.textContent = 'Link copied!';
+        } catch (_) {
+          if (lastResult !== result) return;
+          manualLink.value = link.href;
+          manualLink.hidden = false;
+          manualLink.focus();
+          manualLink.select();
+          sharePlayBtn.textContent = 'Copy the link below';
+        }
+      });
 
       const phoneFrame = document.getElementById('phoneFrame');
       const glCanvas = document.getElementById('glCanvas');
@@ -504,21 +571,40 @@
         return { x: f.cx + f.rx * latX, y: f.cy + Math.sin(f.bank) * latX + extraY, z: f.cz + f.rz * latX, f };
       }
 
-      // Three.js scene
-      const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.12;
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(58, 9 / 16, 0.8, 340);
-      const hemi = new THREE.HemisphereLight(0xE0F2FE, 0x0369A1, 1.25);
-      const sun = new THREE.DirectionalLight(0xFFF9E6, 1.55);
-      sun.position.set(-18, 48, 30);
-      scene.add(hemi, sun);
-
-      const worldGroup = new THREE.Group();
-      const racerGroup = new THREE.Group();
-      scene.add(worldGroup, racerGroup);
+      // The same race can be rendered in WebGL or on the HUD's 2D canvas.
+      // Preflight the context so blocked WebGL does not abort page setup.
+      let renderer = null, scene, camera, hemi, worldGroup, racerGroup, projV;
+      if (typeof THREE !== 'undefined') {
+        try {
+          const options = { antialias: true, alpha: true };
+          const context = glCanvas.getContext('webgl2', options) || glCanvas.getContext('webgl', options);
+          if (context) renderer = new THREE.WebGLRenderer({ canvas: glCanvas, context, ...options });
+        } catch (_) {
+          renderer = null;
+        }
+      }
+      function switchToCanvas() {
+        renderer = null;
+        glCanvas.style.opacity = '0'; // Keep the steering surface active.
+        camBtn.textContent = highCam ? '🎥 High View' : '🎥 Track View';
+      }
+      if (renderer) {
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.12;
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(58, 9 / 16, 0.8, 340);
+        hemi = new THREE.HemisphereLight(0xE0F2FE, 0x0369A1, 1.25);
+        const sun = new THREE.DirectionalLight(0xFFF9E6, 1.55);
+        sun.position.set(-18, 48, 30);
+        worldGroup = new THREE.Group();
+        racerGroup = new THREE.Group();
+        scene.add(hemi, sun, worldGroup, racerGroup);
+        projV = new THREE.Vector3();
+        glCanvas.addEventListener('webglcontextlost', switchToCanvas);
+      } else {
+        switchToCanvas();
+      }
 
       let whirlpoolMeshes = [];
       let spinnerMeshes = [];
@@ -624,6 +710,7 @@
             g.fillStyle = 'rgba(138,76,22,0.34)'; g.fillRect(i * 64 + 62, 0, 2, 512);
           }
         }
+        if (!renderer) return { image: c };
         const tex = new THREE.CanvasTexture(c);
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 1);
         tex.colorSpace = THREE.SRGBColorSpace;
@@ -642,6 +729,7 @@
         [-26, 24].forEach(oy => {
           g.beginPath(); g.moveTo(cx - 46, cy + oy - 24); g.lineTo(cx, cy + oy + 22); g.lineTo(cx + 46, cy + oy - 24); g.stroke();
         });
+        if (!renderer) return { image: c };
         const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
       }
 
@@ -680,6 +768,7 @@
         g.globalAlpha = 1;
         g.strokeStyle = '#38BDF8'; g.lineWidth = 6; g.beginPath(); g.arc(cx, cy, 42, 0, Math.PI * 2); g.stroke();
         g.strokeStyle = '#FFD84D'; g.lineWidth = 12; g.beginPath(); g.arc(cx, cy, 230, 0, Math.PI * 2); g.stroke();
+        if (!renderer) return { image: c };
         const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
         return tex;
       }
@@ -708,7 +797,8 @@
       function makeCritterSpriteTex(r) {
         const c = document.createElement('canvas'); c.width = 256; c.height = 256;
         const g = c.getContext('2d');
-        const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+        const tex = renderer ? new THREE.CanvasTexture(c) : { image: c };
+        if (renderer) tex.colorSpace = THREE.SRGBColorSpace;
         Promise.all([
           loadImg(`../assets/critters/${r.id}.webp`),
           r.wings ? loadImg(`../assets/apparel/${r.wings}.webp`) : Promise.resolve(null),
@@ -725,6 +815,11 @@
           }
           if (wings) g.drawImage(wings, 6, 46, 244, 184);
           if (crit) g.drawImage(crit, 34, 48, 188, 188);
+          else {
+            g.fillStyle = '#15335a'; g.beginPath(); g.arc(128, 142, 90, 0, Math.PI * 2); g.fill();
+            g.fillStyle = '#fff'; g.font = 'bold 92px sans-serif'; g.textAlign = 'center';
+            g.fillText(r.isPlayer ? '★' : r.name[0], 128, 174);
+          }
           if (shades) g.drawImage(shades, 64, 86, 128, 92);
           if (hat) g.drawImage(hat, 62, 4, 132, 112);
           tex.needsUpdate = true;
@@ -738,12 +833,61 @@
       let vortices = [];
       let boostPads = [];
 
+      function buildRaceLayout() {
+        vortices = [
+          { x: -1.5, z: 64.0, outerR: 4.2, innerR: 1.05, cw: true },
+          { x: 1.5, z: 136.0, outerR: 4.2, innerR: 1.05, cw: false }
+        ];
+        obstacles = [];
+        const rngO = seededRng(2026);
+        const bumperSpecs = [
+          [-2.8, 22], [2.8, 22], [0.0, 28],
+          [-3.4, 39], [3.4, 39],
+          [-3.6, 56],
+          [-3.0, 92], [3.0, 92],
+          [-2.8, 114], [2.8, 114],
+          [-3.4, 128], [3.4, 128],
+          [-2.6, 143], [2.6, 174]
+        ];
+        bumperSpecs.forEach(([bx, bz]) => {
+          const ox = bx + (rngO() - 0.5) * 0.35;
+          obstacles.push({ x: ox, z: bz, r: 0.78, bumper: true, pulse: 0 });
+        });
+        [74, 80, 86, 158, 164, 178].forEach((pz, rIdx) => {
+          const cols = 4, span = 10.2, shift = (rIdx % 2 === 0) ? -0.6 : 0.6;
+          for (let c = 0; c < cols; c++) {
+            const px = -span * 0.5 + (c / (cols - 1)) * span + shift + (rngO() - 0.5) * 0.3;
+            if (Math.hypot(px - 2.2, pz - 84) < 2.3 || Math.hypot(px - 1.8, pz - 162) < 2.3) continue;
+            obstacles.push({ x: px, z: pz, r: 0.34, bumper: false, pulse: 0, tint: rIdx * cols + c });
+          }
+        });
+        spinners = [
+          { x: 0.0, z: 34, len: 2.45, ang: 0.2, omega: 2.35 },
+          { x: 2.2, z: 52, len: 2.30, ang: 1.1, omega: -2.45 },
+          { x: -1.6, z: 98, len: 2.45, ang: 0.6, omega: 2.40 },
+          { x: 1.6, z: 122, len: 2.45, ang: 1.7, omega: -2.45 },
+          { x: 0.0, z: 148, len: 2.50, ang: 0.9, omega: 2.55 },
+          { x: -1.8, z: 168, len: 2.30, ang: 2.1, omega: -2.40 }
+        ];
+        spinners.forEach(sp => { sp.startAngle = sp.ang; });
+        hammers = [
+          { z: 44.0, freq: 2.15, phase: 0.3, sweep: 4.8, angle: 0, hx: 0, hVx: 0 },
+          { z: 108.0, freq: 2.35, phase: 1.8, sweep: 4.8, angle: 0, hx: 0, hVx: 0 },
+          { z: 152.0, freq: 2.25, phase: 3.2, sweep: 4.6, angle: 0, hx: 0, hVx: 0 }
+        ];
+        boostPads = [
+          { x: 0.0, z: 16.0, r: 1.45, pulse: 0 },
+          { x: -2.4, z: 50.0, r: 1.45, pulse: 0 },
+          { x: 2.2, z: 84.0, r: 1.45, pulse: 0 },
+          { x: -2.2, z: 118.0, r: 1.45, pulse: 0 },
+          { x: 1.8, z: 162.0, r: 1.45, pulse: 0 }
+        ];
+      }
+
       function buildBiomeWorld(biomeId) {
         activeBiome = BIOMES[biomeId] ? biomeId : 'OCEAN_REEF';
         const b = BIOMES[activeBiome];
         phoneFrame.style.background = b.sky;
-        scene.fog = new THREE.FogExp2(b.fog, 0.0034);
-        hemi.color.setHex(b.hemiTop); hemi.groundColor.setHex(b.hemiBot);
         calloutPill.textContent = b.callout;
 
         document.querySelectorAll('.biome-chip').forEach(btn => {
@@ -751,8 +895,12 @@
         });
         const nextIdx = (BIOME_ORDER.indexOf(activeBiome) + 1) % BIOME_ORDER.length;
         const nb = BIOMES[BIOME_ORDER[nextIdx]];
-        nextBiomeBtn.textContent = `${nb.emoji} TRY ${nb.name.toUpperCase()}`;
+        nextBiomeBtn.textContent = 'Try ' + nb.name;
 
+        buildRaceLayout();
+        if (!renderer) return;
+        scene.fog = new THREE.FogExp2(b.fog, 0.0034);
+        hemi.color.setHex(b.hemiTop); hemi.groundColor.setHex(b.hemiBot);
         disposeGroup(worldGroup);
         animatedProps = []; spinnerMeshes = []; hammerMeshes = []; whirlpoolMeshes = []; boostPadMeshes = []; startGateBar = null; weatherPts = null; weatherVy = 0;
 
@@ -820,10 +968,6 @@
         }
 
         // 1. Dual Unclipped 360-degree Swirling Whirlpool Vortex Bowls
-        vortices = [
-          { x: -1.5, z: 64.0, outerR: 4.2, innerR: 1.05, cw: true },
-          { x: 1.5, z: 136.0, outerR: 4.2, innerR: 1.05, cw: false }
-        ];
         const wpTex = makeWhirlpoolTex(activeBiome);
         vortices.forEach(v => {
           const wp = splineWorld(v.z, v.x, 0.12), wp2 = splineWorld(v.z + 2, v.x, 0.12);
@@ -845,23 +989,12 @@
         });
 
         // 2. Striped Pinball Dome Bumpers & Biome-Themed Plinko Cone Pins
-        obstacles = []; spinners = []; hammers = []; boostPads = [];
-        const rngO = seededRng(2026);
         const isOcean = activeBiome === 'OCEAN_REEF';
         const isIce = activeBiome === 'GLACIER_SLIDE' || activeBiome === 'CHRISTMAS_WORKSHOP';
         const bumperTex = makeStripedBumperTex(isOcean ? '#0D9488' : isIce ? '#0284C7' : '#DC2626', '#FEF08A');
         const bumperBaseMat = new THREE.MeshStandardMaterial({ color: 0xFFD54F, roughness: 0.22, metalness: 0.72 });
-        const bumperSpecs = [
-          [-2.8, 22], [2.8, 22], [0.0, 28],
-          [-3.4, 39], [3.4, 39],
-          [-3.6, 56],
-          [-3.0, 92], [3.0, 92],
-          [-2.8, 114], [2.8, 114],
-          [-3.4, 128], [3.4, 128],
-          [-2.6, 143], [2.6, 174]
-        ];
-        bumperSpecs.forEach(([bx, bz]) => {
-          const ox = bx + (rngO() - 0.5) * 0.35;
+        obstacles.filter(o => o.bumper).forEach(o => {
+          const { x: ox, z: bz } = o;
           const p = splineWorld(bz, ox, 0);
           const grp = new THREE.Group();
           const base = new THREE.Mesh(new THREE.CylinderGeometry(0.78 * 1.02, 0.78 * 1.12, 0.34, 20), bumperBaseMat);
@@ -877,36 +1010,25 @@
           grp.rotation.y = Math.atan2(p.f.tx, p.f.tz);
           grp.rotation.z = p.f.bank;
           worldGroup.add(grp);
-          obstacles.push({ x: ox, z: bz, r: 0.78, bumper: true, mesh: grp, capMat, pulse: 0 });
+          o.mesh = grp; o.capMat = capMat;
         });
 
         const pegCols = isOcean ? [0xFB7185, 0x38BDF8, 0xFACC15, 0xC084FC] : isIce ? [0xBAE6FD, 0x38BDF8, 0xE2E8F0, 0x818CF8] : [0xF5D08A, 0xFB923C, 0x38BDF8, 0xFACC15];
         const pegMats = pegCols.map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.28, metalness: 0.16 }));
-        [74, 80, 86, 158, 164, 178].forEach((pz, rIdx) => {
-          const cols = 4, span = 10.2, shift = (rIdx % 2 === 0) ? -0.6 : 0.6;
-          for (let c = 0; c < cols; c++) {
-            const px = -span * 0.5 + (c / (cols - 1)) * span + shift + (rngO() - 0.5) * 0.3;
-            if (Math.hypot(px - 2.2, pz - 84) < 2.3 || Math.hypot(px - 1.8, pz - 162) < 2.3) continue;
-            const wp = splineWorld(pz, px, 0);
-            const cone = new THREE.Mesh(new THREE.ConeGeometry(0.36, 1.15, 14), pegMats[(rIdx * cols + c) % pegMats.length]);
-            cone.position.set(wp.x, wp.y + 0.56, wp.z);
-            cone.rotation.z = wp.f.bank;
-            worldGroup.add(cone);
-            obstacles.push({ x: px, z: pz, r: 0.34, bumper: false, mesh: cone, pulse: 0 });
-          }
+        obstacles.filter(o => !o.bumper).forEach(o => {
+          const { x: px, z: pz } = o;
+          const wp = splineWorld(pz, px, 0);
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(0.36, 1.15, 14), pegMats[o.tint % pegMats.length]);
+          cone.position.set(wp.x, wp.y + 0.56, wp.z);
+          cone.rotation.z = wp.f.bank;
+          worldGroup.add(cone);
+          o.mesh = cone;
         });
 
         // 3. Spline-Aligned 4-Blade Spinners (rad/s)
         const bladeCol = isOcean ? 0xFB7185 : isIce ? 0x38BDF8 : 0x22D3EE;
         const bMat = new THREE.MeshStandardMaterial({ color: bladeCol, emissive: isOcean ? 0xE11D48 : 0x0891B2, emissiveIntensity: 0.22, roughness: 0.18, metalness: 0.20 });
-        [
-          { x: 0.0, z: 34, len: 2.45, ang: 0.2, omega: 2.35 },
-          { x: 2.2, z: 52, len: 2.30, ang: 1.1, omega: -2.45 },
-          { x: -1.6, z: 98, len: 2.45, ang: 0.6, omega: 2.40 },
-          { x: 1.6, z: 122, len: 2.45, ang: 1.7, omega: -2.45 },
-          { x: 0.0, z: 148, len: 2.50, ang: 0.9, omega: 2.55 },
-          { x: -1.8, z: 168, len: 2.30, ang: 2.1, omega: -2.40 }
-        ].forEach(spObj => {
+        spinners.forEach(spObj => {
           const p = splineWorld(spObj.z, spObj.x, 0.48);
           const holder = new THREE.Group();
           holder.position.set(p.x, p.y, p.z);
@@ -929,17 +1051,13 @@
           spGrp.add(hub);
           holder.add(spGrp);
           worldGroup.add(holder);
-          spinners.push(spObj); spinnerMeshes.push({ sp: spObj, mesh: spGrp });
+          spinnerMeshes.push({ sp: spObj, mesh: spGrp });
         });
 
         // 4. Overhead Swinging Wooden Pendulum Mallets
         const hFrameMat = new THREE.MeshStandardMaterial({ color: 0xFACC15, roughness: 0.26, metalness: 0.28 });
         const hWoodMat = new THREE.MeshStandardMaterial({ color: 0x5C2D12, roughness: 0.52, metalness: 0.08 });
-        [
-          { z: 44.0, freq: 2.15, phase: 0.3, sweep: 4.8, angle: 0, hx: 0, hVx: 0 },
-          { z: 108.0, freq: 2.35, phase: 1.8, sweep: 4.8, angle: 0, hx: 0, hVx: 0 },
-          { z: 152.0, freq: 2.25, phase: 3.2, sweep: 4.6, angle: 0, hx: 0, hVx: 0 }
-        ].forEach(h => {
+        hammers.forEach(h => {
           const wp = splineWorld(h.z, 0, 0);
           const frame = new THREE.Group();
           frame.position.set(wp.x, wp.y, wp.z);
@@ -965,18 +1083,12 @@
           pivot.add(shaft, head, capL, capR);
           frame.add(pivot);
           worldGroup.add(frame);
-          hammers.push(h); hammerMeshes.push({ h, pivot });
+          hammerMeshes.push({ h, pivot });
         });
 
         // 5. Flush Double-Chevron Deck Boost Pads
         const bpTex = makeBoostPadTex();
-        [
-          { x: 0.0, z: 16.0, r: 1.45, pulse: 0 },
-          { x: -2.4, z: 50.0, r: 1.45, pulse: 0 },
-          { x: 2.2, z: 84.0, r: 1.45, pulse: 0 },
-          { x: -2.2, z: 118.0, r: 1.45, pulse: 0 },
-          { x: 1.8, z: 162.0, r: 1.45, pulse: 0 }
-        ].forEach(bp => {
+        boostPads.forEach(bp => {
           const wp = splineWorld(bp.z, bp.x, 0.14), wp2 = splineWorld(bp.z + 1.5, bp.x, 0.14);
           const pitch = Math.atan2(wp2.y - wp.y, Math.hypot(wp2.x - wp.x, wp2.z - wp.z));
           const holder = new THREE.Group();
@@ -992,7 +1104,7 @@
           disc.rotation.x = -Math.PI / 2;
           holder.add(disc);
           worldGroup.add(holder);
-          boostPads.push(bp); boostPadMeshes.push({ bp, mesh: holder });
+          boostPadMeshes.push({ bp, mesh: holder });
         });
 
         // Biome-authentic 3D flanking scenery & weather particles across full 196m course
@@ -1127,27 +1239,42 @@
       const spriteTextures = {};
       ROSTER.forEach(r => { spriteTextures[r.id] = makeCritterSpriteTex(r); });
 
+      function createRacerModel(r) {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTextures[r.id], transparent: true, depthWrite: false }));
+        sp.scale.set(1.28, 1.28, 1);
+        const sh = new THREE.Mesh(new THREE.CircleGeometry(0.44, 14), new THREE.MeshBasicMaterial({ color: 0x061024, transparent: true, opacity: 0.36, depthWrite: false }));
+        sh.rotation.x = -Math.PI / 2;
+        const root = new THREE.Group(); root.add(sh, sp);
+        sp.position.y = 0.56; sh.position.y = 0.04;
+        racerGroup.add(root);
+        return root;
+      }
+
       function resetRace() {
+        lastResult = null;
+        manualLink.hidden = true;
+        manualLink.value = '';
+        raceGoal.textContent = onChallengeCourse() ? 'BEAT ' + formatTime(challenge.time) : 'RACING';
+        clockSpan.textContent = '0.0s';
+        // Preserve the same grid, rival speeds and spinner phases on a challenge or retry.
+        raceSeed = onChallengeCourse() ? challenge.seed : 1 + Math.floor(Math.random() * 0xffffffff);
+        const startRandom = seededRng(raceSeed);
+        spinners.forEach(sp => { sp.ang = sp.startAngle; });
+        pointerActive = false; steerTarget = 0; keyLeft = false; keyRight = false;
         finished = false; raceTime = 0; simAccum = 0; hopCooldown = 0; startGateOpenFrac = 0;
         hazardHits = { bumpers: 0, pegs: 0, spinners: 0, hammers: 0, vortices: 0, boosts: 0 };
         hopBtn.disabled = false; hopBtn.textContent = '⚡ HOP!';
         overlay.style.display = 'none';
-        disposeGroup(racerGroup);
+        if (renderer) disposeGroup(racerGroup);
 
         racers = ROSTER.map((r, i) => {
           const col = i % 4, row = Math.floor(i / 4);
-          const x = -4.2 + col * 2.8 + (Math.random() - 0.5) * 0.25;
+          const x = -4.2 + col * 2.8 + (startRandom() - 0.5) * 0.25;
           const z = 2.4 + row * 1.15;
-          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTextures[r.id], transparent: true, depthWrite: false }));
-          sp.scale.set(1.28, 1.28, 1);
-          const sh = new THREE.Mesh(new THREE.CircleGeometry(0.44, 14), new THREE.MeshBasicMaterial({ color: 0x061024, transparent: true, opacity: 0.36, depthWrite: false }));
-          sh.rotation.x = -Math.PI / 2;
-          const root = new THREE.Group(); root.add(sh, sp);
-          sp.position.y = 0.56; sh.position.y = 0.04;
-          racerGroup.add(root);
+          const root = renderer ? createRacerModel(r) : null;
           return {
-            ...r, idx: i, x, y: 0.44, z, vx: 0, vy: 0, vz: 1.8 + Math.random() * 0.7,
-            baseSpeed: r.isPlayer ? 9.65 : 9.15 + Math.random() * 0.85,
+            ...r, idx: i, x, y: 0.44, z, vx: 0, vy: 0, vz: 1.8 + startRandom() * 0.7,
+            baseSpeed: r.isPlayer ? 9.65 : 9.15 + startRandom() * 0.85,
             spinCd: 0, hammerCd: 0, boostCd: 0, vortexExitCd: 0, vortexTag: -1,
             finishedRank: 0, finishTime: 0, root
           };
@@ -1168,7 +1295,22 @@
         const youRank = sorted.findIndex(r => r.isPlayer) + 1;
         const b = BIOMES[activeBiome];
         resultTitle.textContent = youRank === 1 ? '👑 1ST PLACE CHAMPION!' : youRank <= 3 ? `🏆 #${youRank} PODIUM FINISH!` : `🏁 FINISHED #${youRank} / 12`;
-        resultSummary.textContent = `Capy finished #${youRank} on ${b.name}! Unlock all 9 3D courses, collectible critters & 100-marble races free on Google Play.`;
+        const time = Math.round(lastRaceDurationSec * 100);
+        lastResult = { biome: activeBiome, time, seed: raceSeed };
+        const headline = document.createElement('strong');
+        headline.textContent = b.name + ' · ' + formatTime(time);
+        let verdict = 'Send your time to a friend. Can they beat it?';
+        if (onChallengeCourse()) {
+          const margin = challenge.time - time;
+          const target = formatTime(challenge.time);
+          verdict = margin > 0 ? 'You beat ' + target + ' by ' + formatTime(margin) + '!'
+            : margin === 0 ? 'A tie! Can you go faster?'
+            : formatTime(-margin) + ' behind the ' + target + ' target. Try again?';
+        }
+        if (!validTime(time)) verdict = 'Invite a friend to try this course.';
+        resultSummary.replaceChildren(headline, verdict);
+        replayBtn.textContent = onChallengeCourse() ? 'Retry' : 'Race again';
+        sharePlayBtn.textContent = validTime(time) ? 'Challenge a friend' : 'Share course';
         const top3 = [sorted[1], sorted[0], sorted[2]];
         const cls = ['second', 'first', 'third'];
         const medals = ['#2', '#1', '#3'];
@@ -1182,13 +1324,16 @@
           return col;
         }));
         overlay.style.display = 'flex';
+        overlay.firstElementChild.scrollTop = 0;
       }
 
       function resize() {
         const w = phoneFrame.clientWidth || 460;
         const h = phoneFrame.clientHeight || 820;
-        renderer.setSize(w, h, false);
-        camera.aspect = w / h; camera.updateProjectionMatrix();
+        if (renderer) {
+          renderer.setSize(w, h, false);
+          camera.aspect = w / h; camera.updateProjectionMatrix();
+        }
         hudCanvas.width = w; hudCanvas.height = h;
       }
       window.addEventListener('resize', resize);
@@ -1200,7 +1345,9 @@
       };
       glCanvas.addEventListener('pointerdown', e => { pointerActive = true; updateSteer(e.clientX); });
       window.addEventListener('pointermove', e => { if (pointerActive) updateSteer(e.clientX); });
-      window.addEventListener('pointerup', () => { pointerActive = false; steerTarget = 0; });
+      const releaseSteering = () => { pointerActive = false; steerTarget = 0; };
+      window.addEventListener('pointerup', releaseSteering);
+      window.addEventListener('pointercancel', releaseSteering);
       window.addEventListener('keydown', e => {
         if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keyLeft = true;
         if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keyRight = true;
@@ -1213,7 +1360,7 @@
       hopBtn.addEventListener('click', triggerHop);
       camBtn.addEventListener('click', () => {
         highCam = !highCam;
-        camBtn.textContent = highCam ? '🎥 High View' : '🎥 Chase 3D';
+        camBtn.textContent = highCam ? '🎥 High View' : renderer ? '🎥 Chase 3D' : '🎥 Track View';
       });
       replayBtn.addEventListener('click', resetRace);
       restartTopBtn.addEventListener('click', resetRace);
@@ -1231,7 +1378,7 @@
 
       let lastTs = performance.now();
       let lastHudMs = 0;
-      const projV = new THREE.Vector3();
+
 
       function stepPhysics(dt) {
         raceTime += dt;
@@ -1434,24 +1581,26 @@
         }
       }
 
-      function tick(ts) {
-        const dt = Math.max(0, Math.min(0.05, (ts - lastTs) / 1000));
-        lastTs = ts;
-        const nowSec = ts * 0.001;
+      function drawPlayerLabel(sx, sy) {
+        // Cyan downward pointer chevron
+        hudCtx.beginPath();
+        hudCtx.moveTo(sx - 8, sy - 6); hudCtx.lineTo(sx + 8, sy - 6); hudCtx.lineTo(sx, sy + 5); hudCtx.closePath();
+        hudCtx.fillStyle = '#38BDF8'; hudCtx.fill();
+        hudCtx.strokeStyle = '#0E1A33'; hudCtx.lineWidth = 1.6; hudCtx.stroke();
+        // Dark rounded YOU Capy pill
+        const txt = 'YOU Capy';
+        hudCtx.font = '900 11px ui-rounded, system-ui, sans-serif';
+        const tw = hudCtx.measureText(txt).width + 16;
+        hudCtx.fillStyle = 'rgba(14, 26, 51, 0.90)';
+        hudCtx.strokeStyle = '#FFD84D'; hudCtx.lineWidth = 1.5;
+        hudCtx.beginPath();
+        hudCtx.roundRect(sx - tw / 2, sy - 29, tw, 20, 10);
+        hudCtx.fill(); hudCtx.stroke();
+        hudCtx.fillStyle = '#FEF08A'; hudCtx.textAlign = 'center'; hudCtx.textBaseline = 'middle';
+        hudCtx.fillText(txt, sx, sy - 19);
+      }
 
-        if (!finished) {
-          startGateOpenFrac = Math.min(1, startGateOpenFrac + dt * 3.8);
-          simAccum = Math.min(FIXED_DT * 4, simAccum + dt);
-          while (simAccum >= FIXED_DT) {
-            stepPhysics(FIXED_DT);
-            simAccum -= FIXED_DT;
-            if (finished) break;
-          }
-        } else {
-          spinners.forEach(s => { s.ang += s.omega * dt; });
-          hammers.forEach(h => { h.angle = Math.sin(nowSec * h.freq + h.phase) * 0.82; });
-        }
-
+      function draw3D(dt, nowSec) {
         // Animate 3D scene (frame-rate independent)
         if (startGateBar) startGateBar.position.y = 1.45 - startGateOpenFrac * 1.42;
         whirlpoolMeshes.forEach(({ v, mesh }) => { mesh.rotation.z = (v.cw ? -1 : 1) * nowSec * 2.15; });
@@ -1528,24 +1677,149 @@
           if (projV.z < 1) {
             const sx = (projV.x * 0.5 + 0.5) * hudCanvas.width;
             const sy = (-projV.y * 0.5 + 0.5) * hudCanvas.height;
-            // Cyan downward pointer chevron
-            hudCtx.beginPath();
-            hudCtx.moveTo(sx - 8, sy - 6); hudCtx.lineTo(sx + 8, sy - 6); hudCtx.lineTo(sx, sy + 5); hudCtx.closePath();
-            hudCtx.fillStyle = '#38BDF8'; hudCtx.fill();
-            hudCtx.strokeStyle = '#0E1A33'; hudCtx.lineWidth = 1.6; hudCtx.stroke();
-            // Dark rounded YOU Capy pill
-            const txt = 'YOU Capy';
-            hudCtx.font = '900 11px ui-rounded, system-ui, sans-serif';
-            const tw = hudCtx.measureText(txt).width + 16;
-            hudCtx.fillStyle = 'rgba(14, 26, 51, 0.90)';
-            hudCtx.strokeStyle = '#FFD84D'; hudCtx.lineWidth = 1.5;
-            hudCtx.beginPath();
-            hudCtx.roundRect(sx - tw / 2, sy - 29, tw, 20, 10);
-            hudCtx.fill(); hudCtx.stroke();
-            hudCtx.fillStyle = '#FEF08A'; hudCtx.textAlign = 'center'; hudCtx.textBaseline = 'middle';
-            hudCtx.fillText(txt, sx, sy - 19);
+            drawPlayerLabel(sx, sy);
           }
         }
+      }
+
+      // Lightweight overhead view. Keep the player's left/right directions and
+      // downhill travel consistent with the 3D broadcast camera and progress bar.
+      let trackArt = null;
+      function drawTrack(dt, now, player) {
+        const g = hudCtx, w = hudCanvas.width, h = hudCanvas.height;
+        const b = BIOMES[activeBiome], rail = '#' + b.rail.toString(16).padStart(6, '0');
+        if (trackArt?.course !== activeBiome) {
+          trackArt = { course: activeBiome, deck: makeDeckTexture(activeBiome).image,
+            pool: makeWhirlpoolTex(activeBiome).image, boost: makeBoostPadTex().image };
+          const cover = ['ocean','glacier','carnival','maple','hive','waterfall','volcano','christmas','forest'][BIOME_ORDER.indexOf(activeBiome)];
+          const art = trackArt;
+          loadImg('../assets/courses/' + cover + '.jpg').then(image => { art.cover = image; });
+        }
+        g.clearRect(0, 0, w, h);
+        if (trackArt.cover) {
+          g.globalAlpha = 0.47;
+          const size = Math.max(w / trackArt.cover.width, h / trackArt.cover.height);
+          const width = trackArt.cover.width * size, height = trackArt.cover.height * size;
+          g.drawImage(trackArt.cover, (w - width) / 2, (h - height) / 2, width, height);
+          g.globalAlpha = 1;
+        }
+
+        overheadBlend += ((highCam ? 1 : 0) - overheadBlend) * Math.min(1, dt * 4.5);
+        const playerY = h * 0.40, unit = h * (0.024 - 0.007 * overheadBlend);
+        const near = player.z - playerY / unit, far = near + h / unit;
+        const bend = splineFrame(player.z).cx;
+        function project(z, x = 0) {
+          const y = playerY + (z - player.z) * unit;
+          const k = w * (0.315 + 0.118 * y / h - 0.026 * overheadBlend) / TRACK_HALF_W;
+          const center = w * (0.5 + 0.033 * Math.tanh((splineFrame(z).cx - bend) / 5));
+          return { x: center + x * k, y, k };
+        }
+        const line = (a, b, width, color) => {
+          g.strokeStyle = color; g.lineWidth = width; g.beginPath();
+          g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+        };
+        const dot = (p, radius, fill, stroke, edge = 1.5) => {
+          g.fillStyle = fill; g.beginPath(); g.arc(p.x, p.y, radius, 0, Math.PI * 2); g.fill();
+          if (stroke) { g.strokeStyle = stroke; g.lineWidth = edge; g.stroke(); }
+        };
+        g.lineCap = 'round';
+        // Tile the same course texture along the path in half-metre slices.
+        for (let z = Math.floor(near); z < far; z += 0.5) {
+          const p = project(z), half = TRACK_HALF_W * p.k;
+          const row = ((z % 16 + 16) % 16) * 32;
+          g.drawImage(trackArt.deck, 0, row, 512, 16, p.x - half, p.y, half * 2, unit / 2 + 1);
+        }
+        for (const side of [-1, 1]) {
+          const x = side * TRACK_HALF_W;
+          for (let z = Math.floor(near); z <= far; z++) {
+            const a = project(z, x), c = project(z + 1, x);
+            line(a, c, 11, '#132749'); line(a, c, 7, rail);
+            if (z % 3 === 0) line(a, c, 3, '#fff9cb');
+          }
+        }
+        for (const z of [START_GATE_Z, FINISH_Z]) {
+          if (z < near - 1 || z > far + 1) continue;
+          const p = project(z), cell = TRACK_HALF_W * p.k / 10;
+          for (let i = -10; i < 10; i++) for (let j = 0; j < 2; j++) {
+            g.fillStyle = (i + j) % 2 ? '#0d2041' : z === FINISH_Z ? '#fff' : '#ffdc45';
+            g.fillRect(p.x + i * cell, p.y + (j - 1) * cell, cell + 0.5, cell + 0.5);
+          }
+        }
+        const visible = o => o.z >= near - 6 && o.z <= far + 6;
+        const sprite = (image, p, r, rotation = 0) => {
+          g.save(); g.translate(p.x, p.y); g.rotate(rotation);
+          g.drawImage(image, -r, -r, r * 2, r * 2); g.restore();
+        };
+        for (const v of vortices.filter(visible)) {
+          const p = project(v.z, v.x);
+          sprite(trackArt.pool, p, v.outerR * p.k, (v.cw ? 1 : -1) * now * 2.15);
+        }
+        const decay = Math.pow(0.001, dt);
+        for (const pad of boostPads.filter(visible)) {
+          const p = project(pad.z, pad.x);
+          pad.pulse *= decay;
+          sprite(trackArt.boost, p, (1.13 + pad.pulse * 0.23) * pad.r * p.k);
+        }
+        for (const o of obstacles.filter(visible)) {
+          const p = project(o.z, o.x);
+          o.pulse *= decay;
+          const radius = p.k * o.r * (1 + o.pulse * 0.32);
+          dot(p, radius, o.bumper ? '#ef4761' : '#7050ca', '#1a254a', 2);
+          if (o.bumper) dot(p, radius * 0.66, '#ffb12d', '#fff5d6', 2);
+          dot({ x: p.x - radius * 0.21, y: p.y - radius * 0.25 }, radius * 0.27, '#fff');
+        }
+        for (const sp of spinners.filter(visible)) {
+          const a = project(sp.z, sp.x);
+          for (let i = 0; i < 4; i++) {
+            const angle = sp.ang + i * Math.PI / 2;
+            const tip = project(sp.z + Math.sin(angle) * sp.len, sp.x + Math.cos(angle) * sp.len);
+            line(a, tip, a.k * 0.56, '#273260'); line(a, tip, a.k * 0.34, '#e44870');
+            dot(tip, a.k * 0.22, '#fff4c2');
+          }
+          dot(a, a.k * 0.4, '#ffd84d', '#273260');
+        }
+        for (const hammer of hammers.filter(visible)) {
+          const p = project(hammer.z, hammer.hx);
+          line(project(hammer.z, -hammer.sweep), project(hammer.z, hammer.sweep), 4, '#27326077');
+          dot(p, p.k * 0.96, '#762a22', '#ffdd6b', 3);
+          dot(p, p.k * 0.5, '#e96535');
+        }
+        // Draw Capy last so the player stays visible even in a pack.
+        for (const r of [...racers.slice(1), player].filter(visible)) {
+          const p = project(r.z, r.x), lift = Math.max(0, r.y - 0.44);
+          const radius = p.k * (r.isPlayer ? 0.85 : 0.7) * (1 + lift * 0.15);
+          dot({ x: p.x + 1, y: p.y + 3 }, radius, '#0a1e3a55');
+          p.y -= lift * p.k * 0.68;
+          dot(p, radius, r.isPlayer ? '#f8b938' : '#e2f4ff', '#12274a', 2);
+          sprite(spriteTextures[r.id].image, { x: p.x, y: p.y - radius * 0.16 }, radius * 1.41);
+          if (r.isPlayer) {
+            const left = Math.max(46, Math.min(w - 46, p.x));
+            drawPlayerLabel(left, p.y - radius - 9);
+          }
+        }
+      }
+
+      function tick(ts) {
+        const dt = Math.max(0, Math.min(0.05, (ts - lastTs) / 1000));
+        lastTs = ts;
+        const nowSec = ts * 0.001;
+
+        if (!finished) {
+          startGateOpenFrac = Math.min(1, startGateOpenFrac + dt * 3.8);
+          simAccum = Math.min(FIXED_DT * 4, simAccum + dt);
+          while (simAccum >= FIXED_DT) {
+            stepPhysics(FIXED_DT);
+            simAccum -= FIXED_DT;
+            if (finished) break;
+          }
+        } else {
+          spinners.forEach(s => { s.ang += s.omega * dt; });
+          hammers.forEach(h => { h.angle = Math.sin(nowSec * h.freq + h.phase) * 0.82; });
+        }
+
+        const player = racers[0];
+        if (renderer) draw3D(dt, nowSec);
+        else drawTrack(dt, nowSec, player);
 
         // Throttled DOM HUD update
         if (ts - lastHudMs > 120 && player) {

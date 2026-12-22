@@ -21,6 +21,7 @@ const API = "https://d36iyq17my087a.cloudfront.net";
 const STATIC = [
   // The brand/root page: thin but real, and the crawl entry point.
   { loc: `${SITE}/`, priority: "0.5", changefreq: "monthly" },
+  { loc: `${SITE}/paws-vs-claws/`, priority: "0.8", changefreq: "monthly" },
   { loc: `${SITE}/only-floofs/`, priority: "1.0", changefreq: "daily" },
   { loc: `${SITE}/only-floofs/cats`, priority: "0.9", changefreq: "daily" },
   { loc: `${SITE}/only-floofs/dogs`, priority: "0.9", changefreq: "daily" },

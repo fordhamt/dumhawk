@@ -5,12 +5,11 @@
 // Self-updating from the public API, same visual shell as the gallery pages.
 // "_"-prefixed = import-only (not routed).
 
+import { APP_ID, APPSTORE, PLAY, discovery, discoveryCSS, discoveryScript } from "./_discovery.js";
+
 const API = "https://d36iyq17my087a.cloudfront.net";
 const SITE = "https://dumhawk.com";
-const APP_ID = "6781334218";
-const APPSTORE = `https://apps.apple.com/app/only-floofs/id${APP_ID}`;
 const ICON = "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/1f/13/e1/1f13e100-24bd-728e-a871-36814f0c9526/AppIcon-0-0-1x_U007epad-0-1-85-220.png/120x120bb.jpg";
-const BADGE = "https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -46,7 +45,7 @@ function jsonld(c, canonical, winners) {
   return [
     {
       "@context": "https://schema.org", "@type": "CollectionPage", "name": c.h1, "description": c.desc, "url": canonical,
-      "isPartOf": { "@type": "MobileApplication", "name": "Only Floofs", "applicationCategory": "PhotoApplication", "operatingSystem": "iOS", "installUrl": APPSTORE, "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }, "author": { "@type": "Person", "name": "Paul Fordham" }, "publisher": { "@type": "Organization", "name": "dumhawk", "url": SITE } },
+      "isPartOf": { "@type": "MobileApplication", "name": "Only Floofs", "applicationCategory": "PhotoApplication", "operatingSystem": ["iOS", "Android"], "installUrl": [APPSTORE, PLAY], "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }, "author": { "@type": "Person", "name": "Paul Fordham" }, "publisher": { "@type": "Organization", "name": "dumhawk", "url": SITE } },
       "mainEntity": { "@type": "ItemList", "numberOfItems": items.length, "itemListElement": items },
     },
     {
@@ -69,6 +68,7 @@ function shell(c, winners, hero) {
   const relNav = c.related.map((r) => `<a href="${r.path}">${esc(r.label)}</a>`).join(" · ");
   const ogImg = (hero && hero.img) || (winners[0] && winners[0].img) || null;
   const ld = jsonld(c, canonical, winners);
+  const install = discovery("winners", winners.length > 1);
 
   const heroHtml = hero ? `<div class="hero">
     ${hero.postId ? `<a href="/only-floofs/p/${esc(encodeURIComponent(hero.postId))}">` : ""}<img src="${esc(hero.img)}" alt="${esc(hero.alt)}" width="480" height="480">${hero.postId ? "</a>" : ""}
@@ -94,7 +94,7 @@ function shell(c, winners, hero) {
 .wrap{max-width:1040px;margin:0 auto;padding:26px 20px 60px}
 header{display:flex;align-items:center;gap:10px;margin-bottom:22px}header img{width:34px;height:34px;border-radius:9px}header a{color:#fff;font-weight:800;text-decoration:none;font-size:17px}
 h1{font-size:34px;line-height:1.15;letter-spacing:-.02em;margin:6px 0 10px}.lead{color:#c9c6d4;max-width:760px;margin:0 0 18px}
-.cta{display:flex;align-items:center;gap:14px;margin:4px 0 18px;flex-wrap:wrap}.cta img{height:50px}
+${discoveryCSS}
 .nav{color:#9a93ad;font-size:14px}.nav a,footer a,.qa a{color:#b9a3ff;text-decoration:none}
 .hero{display:flex;gap:22px;align-items:center;background:#15151b;border:1px solid rgba(255,215,80,.35);border-radius:20px;padding:18px;margin:0 0 22px;flex-wrap:wrap}
 .hero img{width:200px;height:200px;object-fit:cover;border-radius:16px;border:3px solid #ffd750}
@@ -112,13 +112,14 @@ footer{margin-top:30px;color:#7d7790;font-size:13px;border-top:1px solid rgba(25
 <header><img src="${ICON}" alt=""><a href="/only-floofs/">Only Floofs</a></header>
 <h1>${esc(c.h1)} ${c.emoji}</h1>
 <p class="lead">${esc(c.lead)}</p>
-<div class="cta"><a href="${esc(APPSTORE)}" aria-label="Download Only Floofs on the App Store"><img src="${BADGE}" alt="Download Only Floofs on the App Store"></a><span class="nav">Also here: ${relNav}</span></div>
+<div class="cta">${install.controls}<span class="nav">Also here: ${relNav}</span></div>
 ${heroHtml}
 ${grid}
 <p class="lead">${esc(c.blurb)}</p>
 ${c.embed ? `<section class="faq"><h2>Put Pet of the Day on your site</h2><p style="color:#c9c6d4">Pet blog or fan page? Embed the live winner card anywhere with this snippet. It updates itself every day.</p><pre style="background:#15151b;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px;overflow:auto;font-size:12.5px;color:#cfc9da">&lt;iframe src="https://dumhawk.com/only-floofs/widget" width="320" height="430" style="border:0;border-radius:16px" title="Only Floofs Pet of the Day"&gt;&lt;/iframe&gt;</pre></section>` : ""}
 ${faq}
-<footer>${esc(c.h1)} on <a href="/only-floofs/">Only Floofs</a>, the home of the internet's cutest pets. Also see ${relNav}. <a href="${esc(APPSTORE)}">Get the free iOS app</a> and put your own floof in the running.</footer>
+<footer>${esc(c.h1)} on <a href="/only-floofs/">Only Floofs</a>, the home of the internet's cutest pets. Also see ${relNav}. ${install.footer} and put your own floof in the running.</footer>
+${discoveryScript}
 <script async defer data-pin-hover="true" src="https://assets.pinterest.com/js/pinit.js"></script>
 </div></body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600, s-maxage=1800" } });
 }
