@@ -1,19 +1,22 @@
 (() => {
   "use strict";
   const $=id=>document.getElementById(id);
-  const {Round,invite,challenge,X,HALF}=window.Hop;
+  const {challenge,X,HALF}=window.Hop;
   const canvas=$("scene"), ctx=canvas.getContext("2d");
   if(!ctx || !window.requestAnimationFrame) return;
   const point=$("field"), input=$("calm"), team=$("team"), tip=$("tip");
   const ink="#191934", violet="#5434cb", orange="#ffb444";
   const sprites={}, dots=[];
-  const friend=challenge(location.hash);
-  if(friend) $("install").href="https://apps.apple.com/app/apple-store/id6759199023?pt=126899949&ct=paws_practice_friend&mt=8";
+  if($("daily-date")&&!window.ParkDaily)return;
+  const daily=window.ParkDaily?.mount($,window.Hop,location);
+  const {Round,invite}=daily||window.Hop;
+  const friend=daily?daily.guest:challenge(location.hash);
+  if(friend&&!daily) $("install").href="https://apps.apple.com/app/apple-store/id6759199023?pt=126899949&ct=paws_practice_friend&mt=8";
   let side=friend?.team||"paws", state, frame=0, last=0, active=null, paused=false;
   let stamp=0,sharing=false;
-  const cards=window.ParkCards?.mount($,invite,()=>sharing);
+  const cards=window.ParkCards?.mount($,invite,()=>sharing,daily);
   input.checked=friend?.calm??!!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  if(friend) $("rival").textContent="Team "+friend.rival+(friend.score?" scored "+friend.score+"/10":" challenges you")+(friend.calm?" · No rush":" · Practice");
+  if(friend&&!daily) $("rival").textContent="Team "+friend.rival+(friend.score?" scored "+friend.score+"/10":" challenges you")+(friend.calm?" · No rush":" · Practice");
   for(let i=0;i<10;i++) dots.push($("dots").appendChild(document.createElement("i")));
   ctx.scale(2,2);
 
@@ -71,6 +74,10 @@
       box(x-HALF,y+4,HALF*2,21,8,"#a66555");
       box(x-HALF,y,HALF*2,16,7,color);
       for(let j=-1;j<=1;j++)box(x+j*29-6,y+5,13,5,2,"#fffce69c",null);
+      if(daily&&!state.calm&&i>0&&(next||current)){
+        box(x-14,y-1,28,18,4,"#ffd544",ink,2);
+        text("★",x,y+13,15);
+      }
       if(next&&!state.over) {
         box(x-44,y-59,88,37,10,hold?violet:orange);
         text(hold?"HOLD":"TAP",x,y-33,21,hold?"white":ink);
@@ -113,7 +120,7 @@
     team.dataset.team=side;
     team.setAttribute("aria-label",(side==="claws"?"Team Claws. Switch to Paws":"Team Paws. Switch to Claws"));
     $("count").textContent=state.score+" / 10";
-    dots.forEach((d,i)=>d.className=i<state.score?"hit":"");
+    dots.forEach((d,i)=>d.className=i<state.score?(daily&&state.hits[i]?"hit center":"hit"):"");
     $("signal").textContent=paused?"Tap to resume":ready?"Tap to start":state.phase==="miss"?"Tap to retry":state.phase==="win"?"10 for 10!":"";
     const message=paused?"Paused. Return to the park to continue.":ready?(input.checked?"Tap to jump. The park waits after each landing.":"Tap the park or use Space to start."):
       state.phase==="win"?"All 10! Challenge a friend or tap to play again.":state.phase==="miss"?state.score+" of 10. "+state.reason:
@@ -121,8 +128,9 @@
     if(tip.textContent!==message)tip.textContent=message;
     $("share").disabled=!ready&&!over;
     $("share").textContent=over&&state.score>0?"Share game link ↗":"Challenge a friend ↗";
+    daily?.show(state);
     if(over)cards?.finish(state,side,sprites[side]);
-    $("again").setAttribute("aria-label",over?"Retry practice":"Reset practice");
+    $("again").setAttribute("aria-label",(over?"Retry":"Reset")+(daily?" daily course":" practice"));
     $("again").textContent=over?"↻ Retry":"↻ Reset";
     draw();
   }

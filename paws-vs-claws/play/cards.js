@@ -69,17 +69,17 @@
       c.beginPath();c.moveTo(-16,16);c.lineTo(16,-16);c.lineTo(-16,-16);
       c.moveTo(16,-16);c.lineTo(16,16);c.stroke();c.restore();
     }
-    function routeButton(x,y,w,h) {
+    function routeButton(x,y,w,h,destination=route) {
       rect(x,y+6,w,h,h/2,ink);
       rect(x,y,w,h,h/2,purple,5);
-      label(route,x+28,y+h/2+1,w>500?39:34,paper,w-108);
+      label(destination,x+28,y+h/2+1,w>500?39:34,paper,w-108);
       arrow(x+w-51,y+h/2);
     }
     return {rect,label,brand,star,park,pet,ledge,routeButton};
   }
 
   // This public preview represents the challenge itself. No player's result is encoded.
-  function cover(c,parkImage,sprites) {
+  function cover(c,parkImage,sprites,daily=false) {
     const {rect,label,brand,star,park,pet,ledge,routeButton}=art(c);
     c.save();c.fillStyle=paper;c.fillRect(0,0,1200,630);
     brand(61,86);
@@ -87,7 +87,11 @@
     star(492,171,34,gold,.2);
     label("Jump",53,220,148,ink,430);
     label("to 10.",53,391,143,purple,451);
-    routeButton(55,487,446,87);
+    if(daily){
+      rect(526,48,228,68,30,ink);
+      label("DAILY",640,84,38,paper,184,"center");
+    }
+    routeButton(55,487,446,87,daily?"dumhawk.com/daily":route);
     ledge(693,468,227,mint);ledge(1019,331,227,gold);
     pet(sprites.paws,686,470,241);
     pet(sprites.claws,1012,334,224,true);
@@ -103,7 +107,7 @@
     c.save();c.fillStyle=paper;c.fillRect(0,0,1080,1080);
     brand(65,86);
     rect(692,49,327,73,36,ink);
-    label(entry.calm?"NO RUSH":"CLASSIC",855,87,35,paper,269,"center");
+    label(entry.daily?"DAILY #"+entry.daily:(entry.calm?"NO RUSH":"CLASSIC"),855,87,35,paper,269,"center");
     park(parkImage,42,170,996,625);
     // Scoreboard set into the scene, leaving the right-hand ledge visible.
     rect(88,224,474,528,41,ink);
@@ -112,7 +116,7 @@
     label(paws?"Team Paws":"Team Claws",324,294,52,ink,350,"center");
     label(String(entry.score),win?249:268,476,win?226:254,purple,247,"center");
     label("/10",451,513,82,ink,120,"center");
-    label("LANDINGS",324,617,43,ink,354,"center");
+    label(entry.daily?(entry.calm?"NO RUSH":entry.stars+(entry.stars===1?" STAR":" STARS")):"LANDINGS",324,617,43,ink,354,"center");
     for(let i=0;i<10;i++){
       rect(134+i*39,671,29,29,14,i<entry.score?purple:"#e4dfeb");
     }
@@ -126,18 +130,18 @@
         c.save();c.translate(x,y);c.rotate(x*.093);rect(-8,-17,16,34,5,col,3);c.restore();
       }
     }
-    label(win?"Can you match all 10?":"Can you beat my score?",540,872,73,ink,949,"center");
-    routeButton(279,937,522,87);
+    label(win&&(!entry.daily||entry.calm||entry.stars===10)?"Can you match all 10?":"Can you beat my score?",540,872,73,ink,949,"center");
+    routeButton(279,937,522,87,entry.daily?"dumhawk.com/daily":route);
     c.restore();
   }
 
-  function mount(get,link,busy) {
+  function mount(get,link,busy,daily) {
     const section=get("card"),save=get("save-card"),button=get("send-card");
     const status=get("card-status"),preview=get("preview");
     let pending=null,version=0,href=null,sending=false;
     const image=new Image();
     image.onload=()=>{if(pending)render()};
-    image.src="park.jpg";
+    image.src=daily?"../play/park.jpg":"park.jpg";
     function clear(){
       ++version;
       pending=null;section.hidden=true;status.textContent="";button.hidden=true;
@@ -161,9 +165,9 @@
             if(href)URL.revokeObjectURL(href);
             href=url;
             const team=item.team==="paws"?"Paws":"Claws";
-            const mode=item.calm?"No rush":"Classic";
-            const fileName="paws-vs-claws-"+item.team+"-"+item.score+"-of-10-"+(item.calm?"no-rush":"classic")+".png";
-            preview.alt="Team "+team+", "+item.score+" out of 10 landings in "+mode+" practice. Play at "+route+".";
+            const mode=item.calm?"No rush":item.daily?item.stars+(item.stars===1?" star":" stars"):"Classic";
+            const fileName="paws-vs-claws-"+(item.daily?"daily-"+daily.day+"-":"")+item.team+"-"+item.score+"-of-10-"+(item.calm?"no-rush":item.daily?item.stars+"-stars":"classic")+".png";
+            preview.alt="Team "+team+", "+item.score+" out of 10 landings. "+mode+". "+(item.daily?"Daily #"+item.daily+" at dumhawk.com/daily.":"Play at "+route+".");
             preview.src=save.href=href;save.download=fileName;
             get("earned").textContent="Team "+team+" · "+item.score+"/10 · "+mode;
             section.hidden=false;
@@ -171,7 +175,7 @@
             // Prepare the file before a tap. Some browsers require direct user activation to share.
             try{
               if(typeof navigator.share!=="function"||typeof navigator.canShare!=="function"||typeof File!=="function")return;
-              const payload={...link(item.team,item.score,item.calm),files:[new File([blob],fileName,{type:"image/png"})]};
+              const payload={...link(item.team,item.score,item.calm,item.stars),files:[new File([blob],fileName,{type:"image/png"})]};
               if(!navigator.canShare(payload))return;
               button.hidden=false;button.disabled=sending;
               button.onclick=async()=>{
@@ -201,7 +205,7 @@
         if(!sprite || pending || !(round instanceof window.Hop.Round) || !round.over ||
            !["paws","claws"].includes(side) || !Number.isInteger(round.score) || round.score<1 || round.score>10 ||
            (round.phase==="win")!==(round.score===10))return;
-        pending=Object.freeze({score:round.score,team:side,calm:round.calm,sprite});
+        pending=Object.freeze({score:round.score,team:side,calm:round.calm,sprite,daily:daily?.number,stars:round.stars});
         render();
       }
     };
