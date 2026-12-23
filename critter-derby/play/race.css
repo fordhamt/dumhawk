@@ -132,6 +132,9 @@ h1{font-size:1.38em;color:#fff6bb;text-shadow:0 2px 2px #562901,0 0 6px #160c05}
 .tag:after{content:"";position:absolute;bottom:-.45em;background:#00e4fe;width:.6em;height:.6em;border:1px solid #12233c;border-radius:50%}
 .tag b{color:white}#lead{font-size:.7em;color:white;background:none;border:none;text-shadow:0 1px 4px #07152e,0 1px 3px #000;box-shadow:none}
 #lead:after{display:none}
+.rival{position:absolute;transform:translate(-50%,-100%);font:900 .71em/1.18 Nunito;white-space:nowrap;color:#fff;opacity:.9;text-shadow:0 1px 1px #0a1439,1px 0 1px #0a1439,-1px 0 1px #0a1439,0 -1px 1px #0a1439,0 1px 4px #0a1439}
+#lead{padding:0;text-shadow:0 1px 1px #091634,1px 0 1px #091634,-1px 0 1px #091634,0 -1px 1px #091634,0 1px 4px #091634}
+#you{z-index:1}
 #hint{position:absolute;bottom:max(14%,calc(env(safe-area-inset-bottom) + 4.6em));left:6%;width:88%;border:1px solid #f0bc47;border-radius:1.1em;min-height:3.25em;padding:.66em .5em;font-size:.91em;background:#132441f5;font-weight:800}
 #hint b{font-size:1.5em;position:absolute;right:5%;color:#ffcd45}#hint span{max-width:85%}
 #bottom{position:absolute;inset:auto var(--right) max(env(safe-area-inset-bottom),3cqh) var(--left);gap:.55em;justify-content:flex-start}

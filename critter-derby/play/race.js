@@ -1,5 +1,5 @@
 import {createDriver} from './webgl.js';
-import {Sound} from './sound.js';
+import {Sound} from './sound.js?mix=1';
 import {load} from './runtime.js';
 
 const el=id=>document.getElementById(id);
@@ -113,6 +113,7 @@ el('tilt').onclick=async()=>{
 
 function size(){
   if(!gl)return;
+  tagWidth=stage.clientWidth;tagHeight=stage.clientHeight;
   const scale=Math.min(devicePixelRatio||1,2,900/stage.clientWidth,1650/stage.clientHeight)*renderScale;
   const w=Math.max(2,Math.round(stage.clientWidth*scale)),h=Math.max(2,Math.round(stage.clientHeight*scale));
   if(view.width===w&&view.height===h)return;
@@ -139,7 +140,7 @@ async function loadRace(){
   gl??=view.getContext('webgl2',{alpha:false,antialias:false,depth:true,powerPreference:'high-performance'});
   if(!gl||gl.isContextLost())throw new Error('WebGL 2 unavailable');
   size();
-  const module=engine?Promise.resolve(engine):load(new URL('derby.wasm?field=1',root).href).then(v=>v.exports);
+  const module=engine?Promise.resolve(engine):load(new URL('derby.wasm?mix=1',root).href).then(v=>v.exports);
   const atlas=fetch(new URL('art.json?field=1',root)).then(r=>{
     if(!r.ok)throw new Error('Missing race art');
     return r.json();
@@ -174,6 +175,7 @@ async function loadRace(){
   await Promise.all([scenery,field]);
   el('meter').value=79;await nextFrame();
   stats=renderedHUD();
+  resetNames();
   el('loadName').textContent=stats.courseName;
   el('loadDetail').textContent=stats.layout+' • '+stats.count+' racers';
   el('meter').value=85;await nextFrame();
@@ -250,13 +252,13 @@ function callout(text,duration=1300){
 function hop(){
   if(mode!=='race'||dialog||!stats?.canSteer)return;
   if(engine.hop()){
-    playerInput=true;sound.play('spring_twang');stats=renderedHUD();callout(stats.action==='PARRY'?'PARRY!':'⚡ HOP!');
+    playerInput=true;stats=renderedHUD();sound.play('tap_wood_1',stats.action==='PARRY'?.675:.6425);callout(stats.action==='PARRY'?'PARRY!':'⚡ HOP!');
     updateStats(performance.now());
   }
 }
 function shift(direction){
   if(!engine.juke(direction))return false;
-  playerInput=true;callout('⚡ JUKE!');sound.play('overtake_whoosh');return true;
+  playerInput=true;callout('⚡ JUKE!');return true;
 }
 view.addEventListener('pointerdown',e=>{
   if(mode!=='race'||dialog||pointer||lanePointer!==null||e.button!==0)return;
@@ -337,8 +339,9 @@ function frame(now){
     let event=false;
     while(accum+1e-10>=fixed){
       step();accum-=fixed;
+      sound.frame(engine);
       if(engine.hasEvents()){
-        stats=renderedHUD();sound.frame(stats);event=true;
+        event=true;
       }
       if(engine.finished())break;
     }
@@ -350,18 +353,73 @@ function frame(now){
     raf=requestAnimationFrame(frame);
   }catch(e){fail(e);}
 }
+// The mobile overlay favors the player, then the leader and nearby racers.
+// Keep last frame's names until a newcomer is 2.5 m closer to avoid flicker.
+const rivals=new Map();
+let tagWidth=0,tagHeight=0,lastLeader='';
+function resetNames(){
+  for(const r of rivals.values())r.node.remove();
+  rivals.clear();lastLeader='';
+  for(const entry of byId.values()){
+    if(entry.player)continue;
+    const node=document.createElement('span');
+    node.className='rival';node.textContent=entry.name;node.hidden=true;
+    el('tags').append(node);
+    rivals.set(entry.id,{node,id:entry.id});
+  }
+  el('lead').hidden=true;el('tags').setAttribute('aria-hidden','true');
+}
 function position(){
-  const project=(tag,id)=>{
-    if(!engine.project(id)){tag.hidden=true;return false;}
-    const x=engine.x(),y=engine.y();
-    if(x<0||x>1||y<.07||y>1){tag.hidden=true;return false;}
-    tag.hidden=false;tag.style.left=clip(x*100,14,86)+'%';tag.style.top=(y*100-3.1)+'%';return true;
-  };
-  project(el('you'),stats.playerId);
-  if(!stats.canPickLane&&stats.leaderId!==stats.playerId&&project(el('lead'),stats.leaderId)){
-    const a=el('you'),b=el('lead');
-    if(!a.hidden&&Math.abs(parseFloat(a.style.left)-parseFloat(b.style.left))<30&&Math.abs(parseFloat(a.style.top)-parseFloat(b.style.top))<6)b.hidden=true;
-  }else el('lead').hidden=true;
+  const w=tagWidth,h=tagHeight;
+  if(!w||!h)return;
+  const you=el('you'),lead=el('lead'),marked=[];
+  const scale=clip(Math.min(w/390,h/800),.88,1.3);
+  if(engine.project(stats.playerId)){
+    const sx=engine.x(),sy=engine.y();
+    you.hidden=sx<0||sx>1||sy<.07||sy>1;
+    if(!you.hidden){
+      const x=clip(sx*w,55,w-55),y=clip((sy-.031)*h,Math.max(58,h*.115),h*.88);
+      you.style.left=x+'px';you.style.top=y+'px';
+      marked.push({x,y:y-13*scale,width:116*scale});
+    }
+  }else you.hidden=true;
+  if(stats.canPickLane){
+    lead.hidden=true;
+    for(const r of rivals.values())r.node.hidden=true;
+    return;
+  }
+  const candidates=[];
+  for(const r of rivals.values()){
+    const first=r.id===stats.leaderId;
+    if(engine.project(r.id)){
+      r.x=engine.x()*w;r.y=engine.y()*h-5*scale;
+      r.d=first?-1e5:engine.depth()-(r.node.hidden?0:2.5);
+      r.width=Math.max(96,(r.node.textContent.length+(first?3:0))*9+10)*scale;
+      if(r.x>r.width*.5+2&&r.x<w-r.width*.5-2&&r.y<h*.82)candidates.push(r);
+    }
+  }
+  candidates.sort((a,b)=>a.d-b.d);
+  const shown=new Set();
+  let showLeader=false;
+  for(const r of candidates.slice(0,12)){
+    const first=r.id===stats.leaderId;
+    const x=r.x, width=r.width, lift=23*scale;
+    let y=r.y;
+    const overlaps=()=>marked.some(tag=>Math.abs(x-tag.x)<(width+tag.width)*.5&&Math.abs(y-tag.y)<lift);
+    if(overlaps()){y-=lift;if(overlaps())continue;}
+    // Leave the standings, countdown, temporary callouts and minimap clear.
+    if(y<Math.max(.115*h,88)||y<.44*h&&x<.45*w||
+       y<h*.22&&!el('callout').hidden||y>.37*h&&y<.72*h&&x+width*.5>.88*w)continue;
+    marked.push({x,y,width});
+    const node=first?lead:r.node;
+    if(first)showLeader=true;else shown.add(r.id);
+    node.style.left=x.toFixed(1)+'px';node.style.top=y.toFixed(1)+'px';
+  }
+  lead.hidden=!showLeader;
+  for(const r of rivals.values()){
+    const hide=!shown.has(r.id);
+    if(r.node.hidden!==hide)r.node.hidden=hide;
+  }
 }
 function chip(racer,full=false){
   const row=document.createElement('div'),entry=byId.get(racer.id);
@@ -382,8 +440,8 @@ function updateStats(now){
   el('phase').textContent=h.canPickLane?'🏁 GET READY':h.finishTime?'🏁 FINISHED':h.phase==='PHOTO_FINISH'?'📸 PHOTO':'🏁 RACING';
   el('timer').textContent=h.canPickLane?(cup?selectedRound+'/2':''):(h.finishTime??h.elapsed).toFixed(1)+'s';
   if(h.countdownDigit!==lastDigit){
-    if(!h.countdownDigit){sound.play('countdown_go');callout('GO! GO! GO!',2000);}
-    else sound.play('countdown_tick');
+    if(!h.countdownDigit){sound.play('countdown_go',1);callout('GO! GO! GO!',2000);}
+    else sound.play('countdown_tick',.9025);
     lastDigit=h.countdownDigit;
     el('lights').dataset.step=String(lastDigit);
     Array.from(el('pips').children).forEach((pip,i)=>pip.classList.toggle('on',lastDigit<=4-i));
@@ -404,7 +462,12 @@ function updateStats(now){
     highlighted=key;line.replaceChildren(...close.map(r=>chip(r)));
     const more=document.createElement('div');more.textContent='▾ +'+(sorted.length-3)+'  •  '+h.rank+' / '+h.count;
     more.style.cssText='padding:.25em .6em;font-size:.9em;color:#a2c0e5';line.append(more);
+  }
+  if(lastLeader!==h.leaderId){
     el('lead').textContent='👑 '+h.leaderName;
+    if(lastLeader&&!h.canPickLane&&!h.finished&&!h.finishTime&&h.elapsed>2.8&&now>alertUntil)
+      callout(h.leaderId===h.playerId?'YOU TAKE THE LEAD!':h.leaderName+' TAKES THE LEAD!',1450);
+    lastLeader=h.leaderId;
   }
   const mini=el('mini');
   for(const r of sorted){
@@ -468,7 +531,7 @@ function home(){
   setTrack(track);
 }
 function settle(){
-  mode='results';sound.stop();sound.play('podium_fanfare',.5);
+  mode='results';sound.stop();sound.play('podium_fanfare',stats.rank<=3?1:.857);
   el('racing').hidden=true;
   const me=stats.results.find(r=>r.id===stats.playerId);
   if(!me||stats.results.length!==stats.count)throw new Error('Incomplete finish');

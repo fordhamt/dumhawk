@@ -1,72 +1,132 @@
-// A single course soundtrack streams only after the player presses Race.
+// One user-initiated course soundtrack. Contacts and loop levels come from the mobile race.
+const voices=['ui_tap','countdown_tick','countdown_go','bumper_boing_1','door_shatter','yeetus_smash',
+  'photo_shutter','podium_fanfare','pack_rumble_loop',
+  ...[1,2,3,4].map(n=>'marble_clack_'+n),
+  ...['ice','wood','stone'].flatMap(m=>['roll_'+m+'_loop','drop_'+m,...[1,2,3].map(n=>'tap_'+m+'_'+n)])];
+const clips={BUMPER_BOING:'bumper_boing_1',PHOTO_FINISH_SHUTTER:'photo_shutter'};
 export class Sound {
-  enabled=true; running=false; music=null; ctx=null; effects=new Map(); last={}; track='';roll=null;
+  enabled=true; running=false; music=null; ctx=null; track=''; generation=0;
+  effects=new Map(); loops=new Map(); playing=new Set(); last=new Map();
   unlock(){
     try {
       if(!this.ctx){
-        this.ctx=new AudioContext();
-        this.mix=this.ctx.createGain();this.mix.connect(this.ctx.destination);
-        this.mix.gain.value=Number(this.enabled);
+        const ctx=new AudioContext(),mix=ctx.createGain(),limit=ctx.createDynamicsCompressor();
+        limit.threshold.value=-5;limit.ratio.value=10;limit.knee.value=4;limit.attack.value=.002;limit.release.value=.12;
+        mix.gain.value=Number(this.enabled);mix.connect(limit).connect(ctx.destination);
+        this.ctx=ctx;this.mix=mix;
       }
       if(this.enabled)this.ctx.resume().catch(()=>{});
     } catch {}
   }
-  async fetch(name) {
-    if(this.effects.has(name))return this.effects.get(name);
+  fetch(name){
     if(!this.ctx)return;
-    const request=fetch(new URL('audio/sfx_'+name+'.ogg',import.meta.url)).then(r=>r.arrayBuffer())
-      .then(b=>this.ctx.decodeAudioData(b)).catch(()=>null);
-    this.effects.set(name,request);
-    return request;
+    if(!this.effects.has(name)){
+      const task=fetch(new URL('audio/sfx_'+name+'.ogg',import.meta.url)).then(r=>{
+        if(!r.ok)throw Error('Unavailable sound');
+        return r.arrayBuffer();
+      }).then(b=>this.ctx.decodeAudioData(b)).catch(()=>null);
+      this.effects.set(name,task);
+    }
+    return this.effects.get(name);
   }
-  async play(name,volume=.35){
-    if(!this.enabled||!this.ctx)return;
-    const now=performance.now();
-    if(now-this.last[name]<120)return;
-    this.last[name]=now;
+  async play(name,gain=.55,pan=0,pitch=1,contact=false){
+    if(!this.enabled||!this.ctx||gain<=0)return;
+    const then=performance.now(),generation=this.generation;
+    if(!contact&&then-this.last.get(name)<90)return;
+    if(!contact)this.last.set(name,then);
     const b=await this.fetch(name);
-    if(!b||performance.now()-now>500||!this.enabled)return;
-    const node=this.ctx.createBufferSource(),gain=this.ctx.createGain();
-    node.buffer=b;gain.gain.value=volume;node.connect(gain).connect(this.mix);node.start();
+    if(!b||generation!==this.generation||!this.enabled||
+       (contact?(!this.running||performance.now()-then>125):performance.now()-then>500))return;
+    try {
+      const src=this.ctx.createBufferSource(),g=this.ctx.createGain();
+      src.buffer=b;src.playbackRate.value=pitch;g.gain.value=gain;
+      src.connect(g);
+      if(pan&&this.ctx.createStereoPanner){
+        const p=this.ctx.createStereoPanner();p.pan.value=pan;g.connect(p).connect(this.mix);
+      }else g.connect(this.mix);
+      this.playing.add(src);src.onended=()=>this.playing.delete(src);src.start();
+    } catch {}
   }
-  async open(track){
+  loop(key,name,gain,pitch){
+    let entry=this.loops.get(key);
+    if(entry&&(!gain||entry.name!==name)){
+      this.loops.delete(key);
+      if(entry.src){
+        const t=this.ctx.currentTime;
+        entry.g.gain.setTargetAtTime(0,t,.004);entry.src.stop(t+.024);
+      }
+      entry=null;
+    }
+    if(!gain)return;
+    if(!entry){
+      entry={name,gain,pitch};this.loops.set(key,entry);
+      this.fetch(name).then(b=>{
+        if(!b||this.loops.get(key)!==entry||!this.running||!this.enabled)return;
+        const src=this.ctx.createBufferSource(),g=this.ctx.createGain();
+        src.buffer=b;src.loop=true;src.playbackRate.value=entry.pitch;
+        g.gain.value=0;g.gain.setTargetAtTime(entry.gain,this.ctx.currentTime,.009);
+        src.connect(g).connect(this.mix);src.start();entry.src=src;entry.g=g;
+      }).catch(()=>{});
+    }else{
+      entry.gain=gain;entry.pitch=pitch;
+      if(entry.src){
+        entry.g.gain.setTargetAtTime(gain,this.ctx.currentTime,.009);
+        entry.src.playbackRate.setTargetAtTime(pitch,this.ctx.currentTime,.009);
+      }
+    }
+  }
+  open(track){
     this.stop();this.track=track;this.unlock();
     if(!this.enabled)return;
-    for(const s of ['countdown_tick','countdown_go','spring_twang','critter_bonk','overtake_whoosh','bumper_boing_1','door_shatter','podium_fanfare','photo_shutter','marble_clack_1','yeetus_smash'])this.fetch(s);
+    if(this.ctx)for(const s of voices)this.fetch(s);
     const m=new Audio(new URL('audio/bgm_'+track+'.m4a',import.meta.url));
-    this.music=m;m.loop=true;m.volume=.22;
-    const surface=/glacier|christmas/.test(track)?'ice':/canyon|volcano/.test(track)?'stone':'wood';
-    const b=await this.fetch('roll_'+surface+'_loop');
-    if(this.music!==m||!b||!this.ctx)return;
-    this.roll=this.ctx.createBufferSource();this.roll.buffer=b;this.roll.loop=true;
-    this.level=this.ctx.createGain();this.level.gain.value=0;this.roll.connect(this.level).connect(this.mix);this.roll.start();
+    this.music=m;m.loop=true;m.volume=.46;
+    // Start from the gesture so that the subsequent countdown can resume on mobile.
+    m.muted=true;
+    m.play().then(()=>{if(!this.running||m!==this.music)m.pause();}).catch(()=>{});
+  }
+  silence(){
+    this.generation++;this.last.clear();
+    if(this.mix)this.mix.gain.value=0;
+    for(const node of this.playing)node.stop();
+    this.playing.clear();
+    for(const entry of this.loops.values())entry.src?.stop();
+    this.loops.clear();
   }
   toggle(){
-    this.enabled=!this.enabled;this.unlock();
-    if(this.enabled&&this.running&&!this.music){this.open(this.track);this.resume();}
-    if(this.mix)this.mix.gain.value=Number(this.enabled);
-    if(this.music){this.music.muted=!this.enabled;if(this.enabled&&this.running)this.resume();}
-    if(this.enabled)this.play('ui_tap');
+    this.enabled=!this.enabled;
+    if(!this.enabled){
+      this.silence();if(this.music)this.music.muted=true;
+      return;
+    }
+    const running=this.running;
+    if(running&&!this.music)this.open(this.track);
+    this.unlock();
+    if(running)this.resume();
+    if(this.mix)this.mix.gain.value=1;
+    this.play('ui_tap');
   }
   resume(){
     this.running=true;
-    if(this.enabled)this.music?.play().catch(()=>{});
+    if(this.music&&this.enabled){this.music.muted=false;this.music.play().catch(()=>{});}
     if(this.mix)this.mix.gain.value=Number(this.enabled);
   }
-  pause(){this.running=false;this.music?.pause();if(this.mix)this.mix.gain.value=0;}
+  pause(){this.running=false;this.music?.pause();this.silence();}
   stop(){
-    this.running=false;
-    if(this.music){this.music.pause();this.music.removeAttribute('src');this.music.load();}
-    this.music=null;this.roll?.stop();this.roll=null;
+    this.pause();
+    if(this.music){this.music.removeAttribute('src');this.music.load();}
+    this.music=null;
+    if(this.mix)this.mix.gain.value=Number(this.enabled);
   }
-  frame(h){
-    if(this.roll)this.level.gain.value=h.canHop?Math.min(h.speed/125,.1):0;
-    if(!this.enabled||!this.running)return;
-    for(const e of h.events){
-      const effect=/BUMPER|BOUNCE/.test(e)?'bumper_boing_1':/BONK/.test(e)?'critter_bonk':/HAMMER|YEET/.test(e)?'yeetus_smash':
-        e==='PHOTO_FINISH'?'photo_shutter':e==='DOOR_SHATTERED'?'door_shatter':
-        e==='LEAD_CHANGE'?'overtake_whoosh':/MARBLE/.test(e)?'marble_clack_1':'';
-      if(effect){this.play(effect,.14);break;}
+  frame(engine){
+    if(!this.enabled||!this.running||!this.ctx||!engine.soundFrame)return;
+    const packet=engine.soundFrame();
+    if(!packet)return;
+    for(const voice of packet.split('|')){
+      const [cue,vol,x,rate]=voice.split(','),name=clips[cue]||cue.toLowerCase();
+      if(name.endsWith('_loop')){
+        this.loop(name==='pack_rumble_loop'?'pack':'roll',name,vol/10000,rate/10000);
+      }else this.play(name,vol/10000,x/10000,rate/10000,true);
     }
   }
 }
