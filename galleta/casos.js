@@ -1,6 +1,7 @@
-import {cases, root, read, route, score, stores} from './misterios.js'
+import {entry,nextScreen} from './perfil.js'
+import {cases, root, route, score, stores} from './misterios.js'
 const desk = document.querySelector('#desk')
-const state = read(location.pathname,location.hash)
+const {state,profile} = entry(location.pathname,location.hash)
 const by = id=>document.getElementById(id)
 function show(markup,focus){
   desk.innerHTML=markup
@@ -48,7 +49,7 @@ function ask(bits,focus=false){
       by('next').onclick=()=>{
         if(n===1) return ask(nextBits,true)
         const next=last?(shared?'comparar':'veredicto'):'pistas'
-        location.assign(route(next,nextBits,state.theirs))
+        location.assign(nextScreen(profile,next,nextBits,state.theirs))
       }
     }
   }

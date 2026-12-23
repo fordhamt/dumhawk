@@ -25,6 +25,13 @@ header,footer,.line,.links,.actions,.caption,.brand,.store{display:flex;align-it
 header{justify-content:space-between;padding:20px 0 16px;border-bottom:1px solid var(--soft)}
 .brand{gap:11px;letter-spacing:-.8px;font-size:23px;font-weight:760}
 .brand svg{color:#6c214e}
+#mystery{
+ display:flex;align-items:center;justify-content:space-between;gap:6px;
+ margin:12px auto 0;max-width:440px;min-height:48px;padding:8px 14px;
+ font-size:clamp(14px,3.8vw,16px);font-weight:700;line-height:1.2;
+ color:#42263a;background:#ffe6b0;border-radius:14px;
+}
+#mystery strong{color:#8a333e;white-space:nowrap}
 #switch,.plain,.ghost,.cta,#back,footer a,.links a{display:inline-flex;align-items:center;justify-content:center;min-height:44px}
 #switch,.plain{font-size:15px;color:var(--pink);font-weight:700;gap:6px}
 .line{justify-content:center;gap:18px;color:var(--pink);font-weight:700;line-height:1.2;font-size:14px;margin:10px 0 4px}

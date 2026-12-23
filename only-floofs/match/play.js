@@ -43,6 +43,9 @@ function showGame(data, items) {
     const current = ++generation;
     ready = false;
     const i = picks.length;
+    // Keep the channel shortcut out of invitations and in-progress games.
+    const mystery = el("mystery");
+    if (mystery) mystery.hidden = !fromChannel || i !== 0 || data.deck !== 0;
     el("switch").href=pathFor(other,false)+(data.friend ? "?invite=1" : sourceQuery)+code(data.deck,data.friend)+(picks ? "~"+picks : "");
     const round = items[i];
     back.disabled = i === 0;
