@@ -27,6 +27,10 @@ const original=Object.hasOwn(courses,mapped)?mapped:'glacier_slide';
 const grid=params.get('grid'), beat=params.get('beat');
 const challenge=Object.hasOwn(courses,mapped)&&['biome','beat','grid'].every(k=>params.getAll(k).length===1)&&
   /^[1-9]\d{0,9}$/.test(grid)&&Number(grid)<=0xffffffff&&/^[1-9]\d{3,4}$/.test(beat)&&Number(beat)<=18000;
+// Published v2 times and the two Cup rounds have a fixed offline field.
+// New invitations pair the course and the app's solo lobby with the same seed.
+const originalField=challenge&&(params.getAll('race').length!==1||params.get('race')!=='v3');
+const fixedField=()=>track===original&&originalField;
 const referral=new URLSearchParams();
 referral.set('utm_source',params.get('utm_source')||(challenge?'derby_friend':'playable'));
 referral.set('utm_campaign',params.get('utm_campaign')||(challenge?'beat_my_time_v2':'instant_race_v2'));
@@ -42,7 +46,7 @@ const sound=new Sound(), view=el('view'), stage=el('stage');
 const reduce=matchMedia('(prefers-reduced-motion:reduce)');
 const byId=new Map(),art=new Map();
 let engine,gl,driver,attached=false,track=original,seed,mode='lobby',dialog='',stats,cam=0,raf=0;
-let scores=[],progress=0,currentTarget=0,selectedRound=1,playerInput=false;
+let scores=[],currentTarget=0,selectedRound=1,playerInput=false;
 let clock=0,accum=0,lastHUD=0,lastDigit=0,alertUntil=0,hintDismissed=false,highlighted='';
 let pointer=null,steer=0,keys=new Set(),steered=0,tiltEnabled=false,tilt=0,rotation=null;
 let renderScale=1,drawCount=0,drawTime=0;
@@ -135,20 +139,40 @@ async function loadRace(){
   gl??=view.getContext('webgl2',{alpha:false,antialias:false,depth:true,powerPreference:'high-performance'});
   if(!gl||gl.isContextLost())throw new Error('WebGL 2 unavailable');
   size();
-  const module=engine?Promise.resolve(engine):load(new URL('derby.wasm',root).href).then(v=>v.exports);
-  const roster=fetch(new URL('art.json',root)).then(r=>r.json()).then(async table=>{
-    const files=Object.values(table);
+  const module=engine?Promise.resolve(engine):load(new URL('derby.wasm?field=1',root).href).then(v=>v.exports);
+  const atlas=fetch(new URL('art.json?field=1',root)).then(r=>{
+    if(!r.ok)throw new Error('Missing race art');
+    return r.json();
+  });
+  // Start the surface textures in parallel with Wasm. Wait for the mobile
+  // matchmaking queue before decoding the artwork for individual racers.
+  async function decode(files,start,span){
+    let done=0;
     await Promise.all(files.map(async({id,src})=>{
       if(!art.has(id)){
         const img=new Image();img.src=resource(src);await img.decode();art.set(id,img);
       }
-      progress++;el('meter').value=8+66*progress/files.length;
+      el('meter').value=Math.max(el('meter').value,start+span*(++done)/files.length);
     }));
+  }
+  const scenery=atlas.then(data=>decode(Object.entries(data).filter(([name])=>!name.startsWith('critter_')).map(([,entry])=>entry),8,39));
+  const field=Promise.all([module,atlas]).then(async([app,data])=>{
+    engine=app;
+    const seats=JSON.parse(app.startField(track,seed|0,true,fixedField()?42:seed|0));
+    byId.clear();
+    const chosen=new Set();
+    for(const entry of seats){
+      byId.set(entry.id,entry);
+      if(!data[entry.texture])throw new Error('Missing racer');
+      chosen.add(entry.texture);
+    }
+    for(const [name,{id}] of Object.entries(data)){
+      if(name.startsWith('critter_')&&!chosen.has(name))art.delete(id);
+    }
+    await decode(Array.from(chosen,name=>data[name]),47,28);
   });
-  [engine]=await Promise.all([module,roster]);
+  await Promise.all([scenery,field]);
   el('meter').value=79;await nextFrame();
-  byId.clear();
-  for(const entry of JSON.parse(engine.start(track,seed|0,true)))byId.set(entry.id,entry);
   stats=renderedHUD();
   el('loadName').textContent=stats.courseName;
   el('loadDetail').textContent=stats.layout+' • '+stats.count+' racers';
@@ -166,7 +190,7 @@ function cupState(page){
 async function start(){
   if(mode!=='lobby'&&mode!=='results')return;
   discard();
-  mode='loading';progress=0;
+  mode='loading';
   el('loading').hidden=false;el('notice').hidden=el('results').hidden=el('panel').hidden=true;
   el('loadName').textContent=courses[track][0];el('loadDetail').textContent='Setting the grid…';el('meter').value=3;
   sound.open(track);sound.play('ui_tap');
@@ -482,7 +506,7 @@ function settle(){
 async function share(){
   const link=new URL('https://dumhawk.com/critter-derby/play/');
   link.searchParams.set('biome',track);
-  link.searchParams.set('race','v2');
+  link.searchParams.set('race',fixedField()?'v2':'v3');
   const value=best(), count=scores.length;
   if(value>=1000&&value<=18000){link.searchParams.set('beat',value);link.searchParams.set('grid',seed);}
   const text=link.searchParams.has('beat')?'Can you beat my '+time(value)+' on '+courses[track][0]+' in Critter Derby?':'Race Loki on '+courses[track][0]+' in Critter Derby.';
