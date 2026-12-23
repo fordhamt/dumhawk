@@ -20,7 +20,7 @@
   <meta name="twitter:description" content="Pick your lane and race 24 rivals in Turbo Chaos.">
   <meta name="twitter:image" content="https://dumhawk.com/critter-derby/assets/glacier-slide-800x450.jpg">
   <meta name="twitter:image:alt" content="Critter Derby racers roll past ice crystals on Glacier Slide.">
-  <link rel="stylesheet" href="/critter-derby/play/race.css">
+  <link rel="stylesheet" href="/critter-derby/play/race.css?gate=1">
   <link rel="preload" as="font" type="font/ttf" crossorigin href="/critter-derby/play/res/nunito_black.ttf">
   <script src="/critter-derby/play-link.js" defer></script>
 </head>
@@ -60,7 +60,19 @@
     <div class="pill" id="condition"></div>
     <div id="rank"></div><span id="callout" class="pill" hidden></span>
     <div id="mini"><span>🏁</span></div>
-    <div id="count" hidden></div>
+    <div id="startGate" hidden>
+      <div id="lights" aria-hidden="true">
+        <strong id="count"></strong>
+        <div id="pips"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div id="lanePanel">
+        <div id="laneLabel">⇄ SLIDE TO PICK YOUR STARTING LANE!</div>
+        <div id="lane" role="slider" tabindex="0" dir="ltr" aria-labelledby="laneLabel" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+          <span id="laneThumb"><img src="/critter-derby/play/res/critter_loki.webp" alt=""><b>★2</b></span>
+        </div>
+      </div>
+    </div>
+    <div id="carve" hidden></div>
     <button id="hint"><span></span><b>×</b></button>
     <div id="bottom"><button id="camera" class="round" aria-label="Change camera"><svg><use href="#cameraIcon"/></svg></button>
       <button id="fireworks" aria-label="Celebrate"><img alt="" src="/critter-derby/play/res/emote_icon_fireworks_3d.webp"></button>
@@ -90,5 +102,5 @@
     </div>
   </section>
 </main>
-<script type="module" src="/critter-derby/play/race.js"></script>
+<script type="module" src="/critter-derby/play/race.js?gate=1"></script>
 </body></html>

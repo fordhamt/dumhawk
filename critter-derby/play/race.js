@@ -185,7 +185,41 @@ async function start(){
     if(document.hidden)panel('pause');
   }catch(e){fail(e);}
 }
-function clearControls(){pointer=null;keys.clear();steer=0;tilt=0;}
+const lane=el('lane'),startGate=el('startGate');
+let lanePointer=null;
+function clearControls(){lanePointer=null;pointer=null;keys.clear();steer=0;tilt=0;}
+function showLane(fraction){
+  const percent=clip(fraction,0,1)*100;
+  lane.style.setProperty('--pos',percent+'%');
+  lane.setAttribute('aria-valuenow',String(Math.round(percent)));
+}
+function chooseLane(fraction){
+  if(mode!=='race'||dialog||!stats?.canPickLane||!Number.isFinite(fraction))return;
+  const position=clip(fraction,0,1);
+  if(engine.lane(position)){
+    stats.lane=position;
+    showLane(position);
+  }
+}
+function pickAt(e){
+  const box=lane.getBoundingClientRect();
+  if(box.width)chooseLane((e.clientX-box.left)/box.width);
+}
+lane.addEventListener('pointerdown',e=>{
+  if(e.button!==0||lanePointer!==null||pointer||dialog||!stats?.canPickLane)return;
+  lanePointer=e.pointerId;lane.setPointerCapture(e.pointerId);pickAt(e);
+});
+lane.addEventListener('pointermove',e=>{if(e.pointerId===lanePointer)pickAt(e);});
+for(const type of ['pointerup','pointercancel','lostpointercapture']){
+  lane.addEventListener(type,e=>{if(e.pointerId===lanePointer)lanePointer=null;});
+}
+lane.addEventListener('keydown',e=>{
+  if(!stats?.canPickLane||e.altKey||e.ctrlKey||e.metaKey)return;
+  const step={ArrowLeft:-.075,ArrowRight:.075,ArrowUp:.075,ArrowDown:-.075,PageUp:.25,PageDown:-.25}[e.code];
+  if(step===undefined&&!['Home','End'].includes(e.code))return;
+  e.preventDefault();e.stopPropagation();
+  chooseLane(e.code==='Home'?0:e.code==='End'?1:stats.lane+step);
+});
 function callout(text,duration=1300){
   alertUntil=performance.now()+duration;el('callout').textContent=text;el('callout').hidden=false;
 }
@@ -201,7 +235,7 @@ function shift(direction){
   playerInput=true;callout('⚡ JUKE!');sound.play('overtake_whoosh');return true;
 }
 view.addEventListener('pointerdown',e=>{
-  if(mode!=='race'||dialog||pointer||e.button!==0)return;
+  if(mode!=='race'||dialog||pointer||lanePointer!==null||e.button!==0)return;
   view.setPointerCapture(e.pointerId);
   pointer={id:e.pointerId,x:e.clientX,start:e.clientX,y:e.clientY,when:e.timeStamp,last:e.timeStamp,drag:false,flick:false,gate:stats.canPickLane};
 });
@@ -211,7 +245,8 @@ view.addEventListener('pointermove',e=>{
   const rect=stage.getBoundingClientRect();
   if(!pointer.drag&&Math.hypot(dist,e.clientY-pointer.y)<5)return;
   pointer.drag=true;pointer.x=e.clientX;
-  if(stats.canPickLane){engine.lane(clip((e.clientX-rect.left)/rect.width,0,1));return;}
+  // A drag that began before Go can never turn into a juke.
+  if(pointer.gate){chooseLane((e.clientX-rect.left)/rect.width);return;}
   if(!stats.canSteer)return;
   const velocity=Math.abs(dx)*devicePixelRatio/Math.max(1,e.timeStamp-pointer.last);pointer.last=e.timeStamp;
   if(!pointer.flick&&Math.abs(dist)>=rect.width*.075&&(dt<=210||velocity>=1.35)){
@@ -235,7 +270,7 @@ addEventListener('keydown',e=>{
     if(e.target instanceof HTMLButtonElement&&e.code==='Space'&&e.target.matches(':focus-visible'))return;
     e.preventDefault();if(e.repeat)return;
     const dir=({ArrowLeft:-1,KeyA:-1,ArrowRight:1,KeyD:1})[e.code];
-    if(dir&&stats.canPickLane)engine.lane(clip(renderedHUD().lane+dir*.075,0,1));
+    if(dir&&stats.canPickLane){chooseLane(stats.lane+dir*.075);return;}
     if(dir&&e.shiftKey&&stats.canSteer)shift(dir);
     keys.add(e.code);
     if(e.code==='Space')hop();
@@ -299,7 +334,7 @@ function position(){
     tag.hidden=false;tag.style.left=clip(x*100,14,86)+'%';tag.style.top=(y*100-3.1)+'%';return true;
   };
   project(el('you'),stats.playerId);
-  if(stats.leaderId!==stats.playerId&&project(el('lead'),stats.leaderId)){
+  if(!stats.canPickLane&&stats.leaderId!==stats.playerId&&project(el('lead'),stats.leaderId)){
     const a=el('you'),b=el('lead');
     if(!a.hidden&&Math.abs(parseFloat(a.style.left)-parseFloat(b.style.left))<30&&Math.abs(parseFloat(a.style.top)-parseFloat(b.style.top))<6)b.hidden=true;
   }else el('lead').hidden=true;
@@ -326,8 +361,15 @@ function updateStats(now){
     if(!h.countdownDigit){sound.play('countdown_go');callout('GO! GO! GO!',2000);}
     else sound.play('countdown_tick');
     lastDigit=h.countdownDigit;
+    el('lights').dataset.step=String(lastDigit);
+    Array.from(el('pips').children).forEach((pip,i)=>pip.classList.toggle('on',lastDigit<=4-i));
   }
-  el('count').hidden=!h.canPickLane;
+  if(!h.canPickLane&&!startGate.hidden){
+    lanePointer=null;
+    if(document.activeElement===lane)lane.blur();
+  }
+  startGate.hidden=!h.canPickLane;
+  if(h.canPickLane)showLane(h.lane);
   el('count').textContent=h.countdownDigit||'';
   el('condition').hidden=h.elapsed>2.8&&!currentTarget;
   if(h.elapsed>2.8&&currentTarget)el('condition').textContent='🏁 BEAT '+time(currentTarget);
@@ -353,7 +395,13 @@ function updateStats(now){
   }
   if(now>alertUntil)el('callout').hidden=true;
   el('hop').disabled=!h.canSteer;el('hop').querySelector('span').textContent=h.hopCooldown>.01?h.hopCooldown.toFixed(1):'HOP!';
-  el('hint').hidden=hintDismissed||h.elapsed>6;
+  const carving=h.canSteer&&Math.abs(steer)>.08;
+  el('carve').hidden=!carving;
+  if(carving){
+    const amount=Math.trunc(Math.abs(steer)*100)+'%';
+    el('carve').textContent=steer<0?'◀ CARVING LEFT • '+amount:'CARVING RIGHT • '+amount+' ▶';
+  }
+  el('hint').hidden=h.canPickLane||carving||hintDismissed||h.elapsed>6;
   el('hint').querySelector('span').textContent=h.canPickLane?'Drag to choose your starting lane':tiltEnabled?'Tilt to steer • tap anywhere to hop':'Drag to steer • tap anywhere to hop';
 }
 

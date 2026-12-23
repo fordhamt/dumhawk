@@ -68,8 +68,66 @@ h1{font-size:1.38em;color:#fff6bb;text-shadow:0 2px 2px #562901,0 0 6px #160c05}
 .pin img{width:100%;height:100%;object-fit:contain}
 .pin.hero{width:1.21em;height:1.21em;border:2px solid #23e6fe;background:#13203b;z-index:2}
 .pin.first{border-color:var(--yellow);z-index:1}
-#count{position:absolute;top:47%;inset-inline:0;color:#ffe66a;font-size:min(24cqw,12cqh);text-shadow:0 .06em #23365e,0 .1em #0d1f4d;line-height:1;font-weight:900;-webkit-text-stroke:2px #162c4c}
-#tags{position:absolute;inset:0}
+/* Keep the lane direction physical, even in browsers with right-to-left text. */
+#startGate{
+  position:absolute;left:50%;top:51.5%;transform:translate(-50%,-50%);
+  width:min(86cqw,480px);display:grid;justify-items:center;gap:.4em;
+  --lamp:min(22cqw,10.8cqh,88px);--knob:36px
+}
+#lights{display:grid;justify-items:center;gap:4px}
+#count{
+  display:grid;place-items:center;width:var(--lamp);height:var(--lamp);
+  border:3.5px solid white;border-radius:50%;box-shadow:0 8px 16px #09173257;
+  font-size:calc(var(--lamp)*.53);font-weight:900;color:white;line-height:1;
+  background:linear-gradient(#4ade80,#16a34a)
+}
+#lights[data-step="4"] #count{background:linear-gradient(#818cf8,#4f46e5)}
+#lights[data-step="3"] #count{background:linear-gradient(#ff6b6b,#dc2626)}
+#lights[data-step="2"] #count{background:linear-gradient(#ffe066,#e5980a)}
+#pips{display:flex;gap:6px}
+#pips i{display:block;width:11px;height:11px;border-radius:50%;border:1px solid white;background:#ffffff66}
+#pips i.on:nth-child(1){background:#818cf8}
+#pips i.on:nth-child(2){background:#ef4444}
+#pips i.on:nth-child(3){background:#facc15}
+#pips i.on:nth-child(4){background:#22c55e}
+#lanePanel{
+  width:100%;padding:8px 14px;background:#1b3159f2;border:2px solid var(--blue);
+  border-radius:22px;box-shadow:0 6px 12px #09173252
+}
+#laneLabel{font-size:clamp(11px,.79em,14px);line-height:1.2;letter-spacing:.5px;font-weight:900;text-align:left;margin-bottom:5px}
+#lane{
+  width:100%;height:40px;position:relative;touch-action:none;pointer-events:auto;cursor:grab;
+  background:#0d1f3f;border:2px solid var(--yellow);border-radius:999px;direction:ltr
+}
+#lane:active{cursor:grabbing}
+#laneThumb{
+  pointer-events:none;position:absolute;top:50%;left:var(--pos,50%);
+  transform:translate(calc(0% - var(--pos,50%)),-50%);width:var(--knob);height:var(--knob);
+  display:grid;place-items:center;border-radius:50%;border:2px solid #ffd84d;background:#ffd84d55
+}
+#laneThumb img{width:94%;height:94%;object-fit:contain}
+#laneThumb b{position:absolute;bottom:0;right:-2px;font:900 9px/1.1 Nunito;color:#172746;background:#ffd84d;border-radius:12px;border:1px solid white;padding:1px 3px}
+#carve{
+  position:absolute;bottom:max(14%,calc(env(safe-area-inset-bottom) + 6em));left:50%;
+  transform:translateX(-50%);border-radius:999px;padding:.38em 1em;border:1.4px solid #38bdf8;
+  font-size:.8em;line-height:1.2;font-weight:900;white-space:nowrap;background:#0f2447ed;color:#e0f2fe
+}
+@media(max-height:680px) and (orientation:portrait){
+  #startGate{top:56%;--lamp:min(16cqw,9cqh)}
+  #lanePanel{padding-block:5px}
+}
+@media(orientation:landscape) and (max-height:540px){
+  #startGate{width:min(49cqw,360px);top:55%;--lamp:min(14cqh,60px);gap:4px}
+  #lanePanel{padding:6px 10px}
+  #lights{gap:2px}#pips i{width:8px;height:8px}
+  #laneLabel{font-size:11px;letter-spacing:.15px;text-align:center}
+  #carve{bottom:max(6%,env(safe-area-inset-bottom))}
+}
+@media(orientation:landscape) and (max-height:410px){
+  #startGate{left:55%;width:min(52cqw,365px);top:55%;grid-template-columns:auto 1fr;align-items:center;gap:10px}
+}
+#tags{position:absolute;inset:0;z-index:0}
+#racing header,#rank,#callout,#condition{z-index:1}
 .tag{position:absolute;display:flex;gap:.45em;align-items:center;justify-content:center;transform:translate(-50%,-100%);padding:.45em 1.1em;border-radius:999px;border:2px solid #02e5fc;background:#112237ef;color:#00e4ff;white-space:nowrap;font-size:.73em;font-weight:900;box-shadow:0 1px 4px #1327408c}
 .tag:after{content:"";position:absolute;bottom:-.45em;background:#00e4fe;width:.6em;height:.6em;border:1px solid #12233c;border-radius:50%}
 .tag b{color:white}#lead{font-size:.7em;color:white;background:none;border:none;text-shadow:0 1px 4px #07152e,0 1px 3px #000;box-shadow:none}
