@@ -207,10 +207,10 @@
       <a class="btn trial" href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;utm_source=stream_guide&amp;utm_medium=referral&amp;utm_campaign=derby_stream_app_v1&amp;referrer=utm_source%3Dstream_guide%26utm_medium%3Dreferral%26utm_campaign%3Dderby_stream_app_v1">Get Critter Derby on Google Play</a>
       <a class="setup-link" href="#obs">Set up OBS ↓</a>
     </div>
-    <h2>Separate browser game for chat</h2>
-    <p class="lead">Glacier Slide is a 12-marble time trial with different controls. Visit dumhawk.com/ice to race on the same grid and compare times in chat without installing the app.</p>
+    <h2>Turbo Chaos with your chat</h2>
+    <p class="lead">Race as Loki against 24 rivals on Glacier Slide. Visit dumhawk.com/ice to race on the same grid and compare times in chat without installing the app.</p>
     <div class="btn-row">
-      <a class="btn btn-sapphire" id="trial" href="https://dumhawk.com/critter-derby/play/?biome=glacier_slide&amp;beat=2400&amp;grid=42&amp;utm_source=stream_guide&amp;utm_medium=referral&amp;utm_campaign=derby_stream_v1" target="_blank" rel="noopener noreferrer">Try the browser race ↗</a>
+      <a class="btn btn-sapphire" id="trial" href="https://dumhawk.com/critter-derby/play/?biome=glacier_slide&amp;beat=2614&amp;grid=42&amp;race=v2&amp;utm_source=stream_guide&amp;utm_medium=referral&amp;utm_campaign=derby_stream_v1" target="_blank" rel="noopener noreferrer">Try the browser race ↗</a>
       <button class="btn btn-sapphire" type="button" id="chatCopy">Copy challenge for chat</button>
     </div>
     <div id="chatNote" role="status"></div>
@@ -413,7 +413,7 @@
       const link = new URL(document.getElementById('trial').href);
       link.searchParams.set('utm_source', 'stream_chat');
       link.searchParams.set('utm_campaign', 'derby_chat_v1');
-      const prompt = 'Can you beat 24.00s on Glacier Slide? Play Critter Derby in your browser and share your time! ' + link.href;
+      const prompt = 'Can you beat Loki’s 26.14s on Glacier Slide? Play Critter Derby in your browser and share your time! ' + link.href;
       const note = document.getElementById('chatNote');
       const field = document.getElementById('chatText');
       try {

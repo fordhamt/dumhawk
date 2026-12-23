@@ -1,0 +1,20 @@
+Critter Derby · DUMHAWK
+The race uses the following libraries and resources. Files below are in this directory.
+
+Kotlin standard library (JetBrains), TeaVM 0.17.1 (Alexey Andreev and contributors)
+Apache-2.0.txt
+https://github.com/JetBrains/kotlin
+https://github.com/konsoletyper/teavm
+
+dyn4j 5.0.2 (William Bittle). The app redirects floating point functions and uses ordered collections.
+dyn4j.txt
+https://github.com/dyn4j/dyn4j
+
+Nunito Project Authors
+Nunito-OFL.txt
+
+OpenJDK 21.0.10+7 FdLibm (Oracle and contributors)
+OpenJDK.txt and FdLibm.java.txt
+The modified library source with its original notices is provided alongside this file.
+Changes retain the Classpath exception. The adapter, renderer and application are separate components.
+https://github.com/openjdk/jdk21u/tree/jdk-21.0.10%2B7
