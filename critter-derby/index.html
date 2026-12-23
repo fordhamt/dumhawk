@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Critter Derby: Pet Marble Run — 萌宠弹珠 / 萌寵彈珠大亂鬥 | DUMHAWK</title>
-  <meta name="description" content="Race up to 100 critter marbles down 9 handcrafted 3D outdoor biome courses! Supports English, 简体中文, 繁體中文, 日本語, 한국어, Español, Português, Deutsch, Français &amp; Nederlands." />
+  <title>Critter Derby: 3D Marble Run for Android | DUMHAWK</title>
+  <meta name="description" content="Tilt to steer and tap to hop in Turbo Chaos. Pick Loki, Nala or Midi, race up to 100 marbles and open a private room for your friends on Android." />
   <link rel="canonical" href="https://dumhawk.com/critter-derby/" />
   <link rel="alternate" hreflang="en" href="https://dumhawk.com/critter-derby/">
   <link rel="alternate" hreflang="zh-CN" href="https://dumhawk.com/critter-derby/zh-cn/">
@@ -18,19 +18,19 @@
   <link rel="alternate" hreflang="nl" href="https://dumhawk.com/critter-derby/nl/">
   <link rel="alternate" hreflang="x-default" href="https://dumhawk.com/critter-derby/">
   <link rel="icon" type="image/png" href="/critter-derby/icon.png" />
-  <meta property="og:title" content="Critter Derby: Pet Marble Run (萌宠弹珠 / 萌寵彈珠大亂鬥)" />
-  <meta property="og:description" content="Chaotic 100-marble 3D biome derbies across 9 courses, collectible critter spheres, Sumo Royale, Free Track Studio &amp; live Twitch !play!" />
+  <meta property="og:title" content="Critter Derby: 3D Marble Run for Android" />
+  <meta property="og:description" content="Tilt to steer and tap to hop in Turbo Chaos. Pick Loki, Nala or Midi, race up to 100 marbles and open a private room for your friends on Android." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://dumhawk.com/critter-derby/" />
   <meta property="og:image" content="https://dumhawk.com/critter-derby/assets/og-card-1200x630.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Critter Derby: Pet Marble Run" />
-  <meta name="twitter:description" content="Race up to 100 critter marbles across 9 handcrafted 3D courses, Sumo Royale, Tilt &amp; Tumble, and live Twitch !play!" />
+  <meta name="twitter:title" content="Critter Derby: 3D Marble Run" />
+  <meta name="twitter:description" content="Tilt to steer and tap to hop in Turbo Chaos. Pick Loki, Nala or Midi, race up to 100 marbles and open a private room for your friends on Android." />
   <meta name="twitter:image" content="https://dumhawk.com/critter-derby/assets/og-card-1200x630.png" />
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"MobileApplication","name":"Critter Derby: Pet Marble Run","alternateName":["萌宠弹珠冲冲冲","萌寵彈珠大亂鬥","ころころアニマルダービー"],"operatingSystem":"Android","applicationCategory":"GameApplication","screenshot":"https://dumhawk.com/critter-derby/assets/og-card-1200x630.png","featureList":["100-marble 3D physics derby races across 9 courses","Collectible critter spheres & custom apparel items","Sumo Royale & Tilt & Tumble modes","Free Modular Track Studio (CD-TRK)","Live Twitch, YouTube Live & Kick !play streamer mode & OBS overlay"],"inLanguage":["en","zh-CN","zh-TW","zh-HK","ja","ko","es","pt-BR","de","fr","nl"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"DUMHAWK","url":"https://dumhawk.com"}}
+  {"@context":"https://schema.org","@type":"MobileApplication","name":"Critter Derby: 3D Marble Run","alternateName":["萌宠收藏弹珠：3D百球竞速","萌寵收藏彈珠：3D百球競速","クリッターダービー：3Dアニマルマーブル","크리터 더비: 3D 애니멀 마블런"],"operatingSystem":"Android","applicationCategory":"GameApplication","installUrl":"https://play.google.com/store/apps/details?id=com.critterderby.app","screenshot":"https://dumhawk.com/critter-derby/assets/og-card-1200x630.png","featureList":["100-marble 3D physics derby races across 9 courses","Collectible critter spheres & custom apparel items","Sumo Royale & Tilt & Tumble modes","Free Modular Track Studio (CD-TRK)","Live Twitch, YouTube Live & Kick !play streamer mode & OBS overlay"],"inLanguage":["en","zh-CN","zh-TW","zh-HK","ja","ko","es","pt-BR","de","fr","nl"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"DUMHAWK","url":"https://dumhawk.com"}}
   </script>
   <style>
     :root {
@@ -159,8 +159,8 @@
       cursor: pointer; transition: transform 0.12s ease;
     }
     .btn:hover { transform: translateY(-2px); }
-    .btn-play-live {
-      background: linear-gradient(180deg, #FF9E2C, #EA580C);
+    .btn-android {
+      background: linear-gradient(180deg, #FFE98A, #FFC039); color:#0D2348;
       border-color: #FFF7D6;
       font-size: 1.12rem; padding: 14px 28px;
     }
@@ -173,6 +173,19 @@
       background: linear-gradient(180deg, #17346B, #0D1E40);
       color: #FFD84D; border-color: #FFD84D; box-shadow: 0 4px 0 #071126;
       font-size: 0.96rem; padding: 11px 18px;
+    }
+
+    .hero-inner .availability { margin:18px auto 0; font-size:.95rem; color:#e1ecff; }
+    .web-options { margin: 4px auto 24px; }
+    @media (max-width: 440px) {
+      .mascot-ball { width: 24vw; height: 24vw; }
+      .mascot-ball.sm { width: 17vw; height: 17vw; }
+      .mascot-crown { width: 13vw; height: 13vw; margin-bottom: -5vw; }
+      .pedestal-stage { gap: 3vw; min-height: 0; }
+      .btn { padding-inline: 14px; font-size: .95rem; }
+      .hero-stage { padding: 20px 12px; }
+      .brand-pills .pill-cyan { display: none; }
+      .topbar .pill { padding-inline: 10px; font-size: .7rem; }
     }
 
     /* Section Cards */
@@ -270,8 +283,8 @@
   <div class="wrap">
     <div class="topbar">
       <div class="brand-pills">
-        <span class="pill">DUMHAWK GAMES • ANDROID &amp; WEB 3D</span>
-        <span class="pill pill-cyan">🌊 OCEAN REEF &amp; ❄️ GLACIER SLIDE LIVE</span>
+        <span class="pill">DUMHAWK GAMES · ANDROID</span>
+        <span class="pill pill-cyan">UP TO 100 MARBLES</span>
       </div>
       <details class="languages"><summary>English</summary><nav aria-label="Language">
   <a data-language href="/critter-derby/" lang="en" hreflang="en" aria-current="page">English</a>
@@ -291,39 +304,68 @@
     <section class="hero-stage">
       <div class="hero-inner">
         <h1 id="tTitle">CRITTER DERBY</h1>
-        <p id="tSub" class="hero-sub">Lock in your favorite critter marble and drop into 100-marble 3D outdoor biome courses, Sumo Royale &amp; Tilt &amp; Tumble!</p>
+        <p id="tSub" class="hero-sub">Pick Loki, Nala or Midi. In Turbo Chaos, tilt your phone to take the inside line and tap to hop past a rival.</p>
 
         <div class="pedestal-stage" aria-label="Featured 3D Critter Marbles">
           <div class="mascot-orbit side">
-            <img class="mascot-ball sm" src="assets/critters/shark.webp" alt="Chomp Shark Marble" />
-            <span class="mascot-name cyan">🌊 REEF</span>
+            <img class="mascot-ball sm" src="assets/critters/loki.webp" alt="Loki the husky" />
+            <span class="mascot-name cyan">LOKI</span>
           </div>
           <div class="mascot-orbit">
             <img class="mascot-crown" src="assets/apparel/hat_royal_crown.webp" alt="24K Royal Crown" />
-            <img class="mascot-ball" src="assets/critters/capy.webp" alt="Capy Starter Marble" />
-            <span class="mascot-name">👑 CAPY • FREE STARTER</span>
+            <img class="mascot-ball" src="assets/critters/nala.webp" alt="Nala the husky" />
+            <span class="mascot-name">NALA</span>
           </div>
           <div class="mascot-orbit side-r">
-            <img class="mascot-ball sm" src="assets/critters/polar_bear.webp" alt="Polar Bear Marble" />
-            <span class="mascot-name cyan">❄️ SNOW</span>
+            <img class="mascot-ball sm" src="assets/critters/midi.webp" alt="Midi the collie" />
+            <span class="mascot-name cyan">MIDI</span>
           </div>
         </div>
 
         <div class="cta-row">
-          <a class="btn btn-play-live" data-practice href="/critter-derby/play/?biome=glacier_slide&amp;beat=2400&amp;grid=42&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=glacier_24s_v1">▶ BEAT 24 SECONDS ON GLACIER SLIDE</a>
-          <a id="tPlayBtn" class="btn btn-sec" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;utm_source=web_home&amp;utm_medium=organic&amp;utm_campaign=derby_home_v1&amp;referrer=utm_source%3Dweb_home%26utm_medium%3Dorganic%26utm_campaign%3Dderby_home_v1">GET IT ON GOOGLE PLAY</a>
-          <a id="tWebBtn" class="btn btn-sec" href="/critter-derby/settle-it/">🎲 TRY WEB SETTLE IT! PICKER</a>
-          <a class="btn btn-gold" href="/critter-derby/twitch/">🎙️ STREAMERS &amp; 3D OBS (TWITCH · YOUTUBE · KICK)</a>
+          <a id="tPlayBtn" class="btn btn-android" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;utm_source=web_home&amp;utm_medium=organic&amp;utm_campaign=derby_home_v1&amp;referrer=utm_source%3Dweb_home%26utm_medium%3Dorganic%26utm_campaign%3Dderby_home_v1">GET IT ON GOOGLE PLAY</a>
         </div>
-        <p class="hero-sub">Play free with 11 rivals in your browser. The Android game is free to download with ads and in-app purchases. iOS is not available yet.</p>
+        <p class="availability">Free on Android with ads and in-app purchases. iOS is not available yet.</p>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Inside the Android game">
+      <div class="grid">
+        <div class="feat"><h3>Race your friends</h3><p>Share a four-character room code for a private race. Computer-controlled racers fill the empty spots.</p></div>
+        <div class="feat"><h3>Hold your ground</h3><p>In Sumo Royale, knock your rivals out before the ring shrinks. In Tilt &amp; Tumble, balance your way across moving boards.</p></div>
+        <div class="feat"><h3>Save a close finish</h3><p>Watch a photo finish in slow motion and share the finish as a vertical clip. <a href="/critter-derby/twitch/" style="color:#ffdf73">Streamer guide</a></p></div>
+      </div>
+    </section>
+
+    <!-- Collectible Critter Marbles & Drip Roster Preview -->
+    <section class="card">
+      <div class="sec-head">
+        <h2 class="sec-title">Collect your favorite critters</h2>
+        <span class="sec-badge">Start with Loki, Nala or Midi</span>
+      </div>
+      <div class="roster-strip">
+        <div class="critter-chip"><img class="hat" src="assets/apparel/hat_royal_crown.webp" alt="" /><img class="ball" src="assets/critters/capy.webp" alt="Capy" /><span>Capy</span></div>
+        <div class="critter-chip"><img class="ball" src="assets/critters/marmalade.webp" alt="Marmalade" /><span>Marmalade</span></div>
+        <div class="critter-chip"><img class="hat" src="assets/apparel/hat_snapback.webp" alt="" /><img class="ball" src="assets/critters/peachy.webp" alt="Peachy" /><span>Peachy</span></div>
+        <div class="critter-chip"><img class="ball" src="assets/critters/loki.webp" alt="Loki" /><span>Loki</span></div>
+        <div class="critter-chip"><img class="hat" src="assets/apparel/hat_crystal_crown.webp" alt="" /><img class="ball" src="assets/critters/axolotl.webp" alt="Axolotl" /><span>Axolotl</span></div>
+        <div class="critter-chip"><img class="ball" src="assets/critters/narwhal.webp" alt="Narwhal" /><span>Narwhal</span></div>
+        <div class="critter-chip"><img class="ball" src="assets/critters/yeti.webp" alt="Yeti" /><span>Yeti</span></div>
+        <div class="critter-chip"><img class="hat" src="assets/apparel/hat_propeller.webp" alt="" /><img class="ball" src="assets/critters/party_duck.webp" alt="Party Duck" /><span>Party Duck</span></div>
+        <div class="critter-chip"><img class="ball" src="assets/critters/kitsune.webp" alt="Kitsune" /><span>Kitsune</span></div>
+        <div class="critter-chip"><img class="ball" src="assets/critters/dragon.webp" alt="Dragon" /><span>Dragon</span></div>
       </div>
     </section>
 
     <!-- 9 Handcrafted 3D Courses Showcase -->
     <section class="card">
       <div class="sec-head">
-        <h2 class="sec-title">🗺️ 9 Handcrafted 3D Courses</h2>
-        <span class="sec-badge">Pick a course to try a free browser race.</span>
+        <h2 class="sec-title">Separate browser games</h2>
+        <span class="sec-badge">The web race has 12 marbles and different controls.</span>
+      </div>
+      <div class="cta-row web-options">
+          <a class="btn btn-sec" data-practice href="/critter-derby/play/?biome=glacier_slide&amp;beat=2400&amp;grid=42&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=glacier_24s_v1">Race Capy in your browser</a>
+          <a id="tWebBtn" class="btn btn-sec" href="/critter-derby/settle-it/">Settle It in your browser</a>
       </div>
       <div class="course-grid">
         <a class="course-tile featured" data-practice href="/critter-derby/play/?biome=ocean_reef&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=derby_practice_v1">
@@ -392,37 +434,8 @@
       </div>
     </section>
 
-    <!-- Collectible Critter Marbles & Drip Roster Preview -->
-    <section class="card">
-      <div class="sec-head">
-        <h2 class="sec-title">👑 Collectible Critter Marbles &amp; Snap-On Drip</h2>
-        <span class="sec-badge">10 Free Day-1 Starters • Zero Pay-to-Win</span>
-      </div>
-      <div class="roster-strip">
-        <div class="critter-chip"><img class="hat" src="assets/apparel/hat_royal_crown.webp" alt="" /><img class="ball" src="assets/critters/capy.webp" alt="Capy" /><span>Capy</span></div>
-        <div class="critter-chip"><img class="ball" src="assets/critters/marmalade.webp" alt="Marmalade" /><span>Marmalade</span></div>
-        <div class="critter-chip"><img class="hat" src="assets/apparel/hat_snapback.webp" alt="" /><img class="ball" src="assets/critters/peachy.webp" alt="Peachy" /><span>Peachy</span></div>
-        <div class="critter-chip"><img class="ball" src="assets/critters/loki.webp" alt="Loki" /><span>Loki</span></div>
-        <div class="critter-chip"><img class="hat" src="assets/apparel/hat_crystal_crown.webp" alt="" /><img class="ball" src="assets/critters/axolotl.webp" alt="Axolotl" /><span>Axolotl</span></div>
-        <div class="critter-chip"><img class="ball" src="assets/critters/narwhal.webp" alt="Narwhal" /><span>Narwhal</span></div>
-        <div class="critter-chip"><img class="ball" src="assets/critters/yeti.webp" alt="Yeti" /><span>Yeti</span></div>
-        <div class="critter-chip"><img class="hat" src="assets/apparel/hat_propeller.webp" alt="" /><img class="ball" src="assets/critters/party_duck.webp" alt="Party Duck" /><span>Party Duck</span></div>
-        <div class="critter-chip"><img class="ball" src="assets/critters/kitsune.webp" alt="Kitsune" /><span>Kitsune</span></div>
-        <div class="critter-chip"><img class="ball" src="assets/critters/dragon.webp" alt="Dragon" /><span>Dragon</span></div>
-      </div>
-    </section>
-
-    <!-- Core Pillars (localized across all 10 languages) -->
-    <section class="card">
-      <div class="grid">
-        <div class="feat"><h3 id="f1h">🏁 100-Marble Biomes + Track Studio</h3><p id="f1p">Bash bumpers, dodge swinging log pendulums &amp; launch off magma geysers across 9 handcrafted 3D courses, or share custom tracks (CD-TRK)!</p></div>
-        <div class="feat"><h3 id="f2h">👑 Collectible Critters &amp; Snap-On Drip</h3><p id="f2p">Start free with 10 Day-1 starters (Capy, Marmalade, Peachy &amp; Loki) — collect smooth 3D vinyl critter marbles, 24K Crowns, Trail Visors &amp; Gold Chains!</p></div>
-        <div class="feat"><h3 id="f3h">🎙️ Friend Rooms &amp; Live Stream !play</h3><p id="f3p">Host 4-letter friend rooms, run hands-free Twitch, YouTube Live &amp; Kick !play stream races with !vote 1/2/3, or settle group choices!</p></div>
-      </div>
-    </section>
-
     <footer>
-      © 2026 DUMHAWK · <a href="/critter-derby/play/">Play Browser Demo</a> · <a href="/critter-derby/obs/">3D OBS Showcase</a> · <a href="/critter-derby/twitch/">Twitch Streamer Overlay</a> · <a href="/critter-derby/settle-it/">Settle It!</a> · <a href="/critter-derby/privacy/">Privacy Policy</a> · <a href="/critter-derby/terms/">Terms of Service</a> · <a href="/critter-derby/delete-account/">Delete Account</a> · <a href="https://dumhawk.com">dumhawk.com</a>
+      © 2026 DUMHAWK · <a href="/critter-derby/play/">Browser race</a> · <a href="/critter-derby/obs/">3D OBS Showcase</a> · <a href="/critter-derby/twitch/">Twitch Streamer Overlay</a> · <a href="/critter-derby/settle-it/">Settle It!</a> · <a href="/critter-derby/privacy/">Privacy Policy</a> · <a href="/critter-derby/terms/">Terms of Service</a> · <a href="/critter-derby/delete-account/">Delete Account</a> · <a href="https://dumhawk.com">dumhawk.com</a>
     </footer>
   </div>
   <script>
