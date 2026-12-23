@@ -43,18 +43,25 @@ h1{font-size:1.38em;color:#fff6bb;text-shadow:0 2px 2px #562901,0 0 6px #160c05}
 .links>*{min-height:41px}.links a{flex:1}.links button{width:38%}
 .credits{display:inline-block;font-size:.73em;color:#c3d8f8;margin-top:.4em;text-decoration:underline}
 .message{position:absolute;left:7%;right:7%;top:21%;background:#10234df5;border:2px solid var(--yellow);padding:1em;border-radius:1em;text-align:center}
-#racing{pointer-events:none;text-align:center;padding-inline:4cqw}
+/* Flow the race HUD under the actual header. The condition may wrap or disappear. */
+#racing{
+  --left:max(4cqw,env(safe-area-inset-left,0px));
+  --right:max(4cqw,env(safe-area-inset-right,0px));
+  pointer-events:none;text-align:center;padding-inline:var(--left) var(--right);
+  display:grid;grid-template-columns:minmax(0,38.6%) minmax(0,1fr);
+  grid-template-rows:auto auto auto;align-content:start;align-items:start
+}
 #racing button{pointer-events:auto;touch-action:none}
-#racing header{gap:.28em}
+#racing header{grid-area:1/1/2/-1;gap:.28em;width:100%}
 #clock{flex:1;min-width:0;font-size:.94em;background:#132343f2;white-space:nowrap;gap:.35em;padding:.6em .25em;font-weight:900}
-#timer{color:#9dcafa}#condition{display:flex;margin:.42em auto 0;width:max-content;max-width:100%;font:900 .81em Nunito;border:1px solid var(--yellow);background:#142945c9;padding:.15em .7em}
-#rank{position:absolute;top:max(14.5%,calc(env(safe-area-inset-top) + 5.3em));left:4%;width:35.5%;font-size:.74em;padding:.3em;background:#172746ed;border:1.5px solid var(--yellow);border-radius:1.3em;text-align:left}
+#timer{color:#9dcafa}#condition{grid-area:2/1/3/-1;display:flex;margin:.42em auto 0;width:max-content;max-width:100%;font:900 .81em Nunito;border:1px solid var(--yellow);background:#142945c9;padding:.15em .7em}
+#rank{grid-area:3/1;margin-top:.55em;min-width:0;font-size:.74em;padding:.3em;background:#172746ed;border:1.5px solid var(--yellow);border-radius:1.3em;text-align:left}
 .racer{display:flex;align-items:center;gap:.36em;min-height:3em;padding:.3em .4em;font-weight:800}
 .racer img{width:1.95em;height:1.95em;object-fit:contain}
 .racer i{opacity:.72;min-width:1.22em;text-align:center;font:900 1.07em Nunito}
 .racer span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1}
 .racer.me{background:#f5d33836;border-radius:.75em;color:var(--gold)}.racer.me strong{color:#43e588;font-size:1.29em}
-#callout{font-size:.76em;position:absolute;right:4%;top:max(14.5%,calc(env(safe-area-inset-top) + 5.3em));border-color:#ffc437;color:#ffd962;font-weight:900;max-width:53%}
+#callout{grid-area:3/2;justify-self:end;font-size:.76em;margin-top:.54em;border-color:#ffc437;color:#ffd962;font-weight:900;max-width:94%}
 #mini{position:absolute;right:4%;top:40%;height:29%;border-radius:999px;width:1.54em;background:#1a2c4ad9;border:1px solid #ffc554}
 #mini>span{position:absolute;bottom:.35em;left:15%;font-size:.78em}
 .pin{position:absolute;top:0;left:50%;width:.4em;height:.4em;background:#c9dfff;border-radius:100%;transform:translate(-50%,-50%)}
@@ -69,7 +76,7 @@ h1{font-size:1.38em;color:#fff6bb;text-shadow:0 2px 2px #562901,0 0 6px #160c05}
 #lead:after{display:none}
 #hint{position:absolute;bottom:max(14%,calc(env(safe-area-inset-bottom) + 4.6em));left:6%;width:88%;border:1px solid #f0bc47;border-radius:1.1em;min-height:3.25em;padding:.66em .5em;font-size:.91em;background:#132441f5;font-weight:800}
 #hint b{font-size:1.5em;position:absolute;right:5%;color:#ffcd45}#hint span{max-width:85%}
-#bottom{position:absolute;inset:auto 4% max(env(safe-area-inset-bottom),3cqh);gap:.55em;justify-content:flex-start}
+#bottom{position:absolute;inset:auto var(--right) max(env(safe-area-inset-bottom),3cqh) var(--left);gap:.55em;justify-content:flex-start}
 #fireworks{padding:.1em;width:3em;height:3em;min-height:0;overflow:hidden;border:2px solid #ffda68;border-radius:32%;background:linear-gradient(#477ee1,#112444)}
 #fireworks img{height:100%}
 #hop{display:flex;flex-direction:column;margin-left:auto;width:3.8em;height:3.8em;font-size:.94em;background:#17294bf7;border:3px solid #ffcd46;box-shadow:0 0 0 2px #233b63,0 2px 10px #34303c}
@@ -104,8 +111,8 @@ progress{width:100%;height:.87em;accent-color:var(--yellow)}
 #manual{width:100%;padding:.5em;border:0;border-radius:.5em}
 @keyframes bob{50%{transform:translateY(-3%)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-@media(max-height:635px){.credits{display:none}#loki{top:42%}#loki b{display:none}.card{gap:.4em;padding:3%}#results .card{gap:.32em}#podium{min-height:8em}.winner>img{max-width:8cqh}.winner.champ>img{max-width:10cqh}#ready .links{margin-top:.6em}#ready h1{font-size:1.08em}#ready p{font-size:.8em}#rank{top:18%}}
-@media(orientation:landscape) and (max-height:540px){#stage{width:100%}#lobby{background-size:cover}#loki{top:19%;width:34cqh}#ready{max-width:430px;margin-inline:auto}#lobby header{font-size:.88em}#racing header{max-width:400px;margin:auto}#rank{width:132px;top:25%}#hint{max-width:375px;margin:auto;right:6%;bottom:5%}#bottom{bottom:4%}#condition{font-size:.73em}#mini{display:none}.card{max-width:460px}#results .card>*{flex-shrink:0}}
+@media(max-height:635px){.credits{display:none}#loki{top:42%}#loki b{display:none}.card{gap:.4em;padding:3%}#results .card{gap:.32em}#podium{min-height:8em}.winner>img{max-width:8cqh}.winner.champ>img{max-width:10cqh}#ready .links{margin-top:.6em}#ready h1{font-size:1.08em}#ready p{font-size:.8em}}
+@media(orientation:landscape) and (max-height:540px){#stage{width:100%}#lobby{background-size:cover}#loki{top:19%;width:34cqh}#ready{max-width:430px;margin-inline:auto}#lobby header{font-size:.88em}#racing header{max-width:400px;margin:auto}#rank{width:min(132px,100%)}#hint{max-width:375px;margin:auto;right:6%;bottom:max(5%,env(safe-area-inset-bottom))}#bottom{bottom:max(4%,env(safe-area-inset-bottom))}#condition{font-size:.73em}#mini{display:none}.card{max-width:460px}#results .card>*{flex-shrink:0}}
 @media(orientation:landscape) and (max-height:540px) and (min-width:560px){
   .shade{padding:2cqh}
   #results .card{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto auto auto;align-items:center;max-width:760px;padding:.75em;column-gap:1em}
@@ -115,5 +122,5 @@ progress{width:100%;height:.87em;accent-color:var(--yellow)}
   #summary{grid-row:1/3}#times{grid-row:3}#results .row{grid-row:4}#retry{grid-row:5}#results .store{grid-row:6}
   #results #manual{grid-row:7}
   .winner>img{max-width:12cqh}.winner.champ>img{max-width:16cqh}
-  #hint{max-width:min(375px,53cqw)}
+  #hint{max-width:min(375px,53cqw,calc(100% - var(--left) - var(--right) - 15em));left:calc(var(--left) + 3em);right:var(--right)}
 }
