@@ -3,20 +3,21 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Marble Race Decision Maker &amp; 弹珠抽签器 — Critter Derby Settle It!</title>
-  <meta name="description" content="Free instant marble race random picker! Export 9:16 winner clips or unlock 9 wild 3D courses &amp; collectible critter marbles in Critter Derby on Google Play." />
+  <meta name="referrer" content="no-referrer" />
+  <title>Marble Race Picker · Settle It with Critter Derby</title>
+  <meta name="description" content="What’s for dinner? Who goes first? Race 2 to 16 choices, then send the race to friends. They can guess the winner and watch the same finish for free." />
   <link rel="canonical" href="https://dumhawk.com/critter-derby/settle-it/" />
   <link rel="icon" type="image/png" href="/critter-derby/icon.png" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://dumhawk.com/critter-derby/settle-it/" />
-  <meta property="og:title" content="🎲 Settle It! Marble Race Decision Maker — Critter Derby" />
-  <meta property="og:description" content="Drop custom choices as racing marbles! Share your poll link, export 9:16 winner clips, or play 9 wild 3D courses in Critter Derby." />
+  <meta property="og:title" content="Which critter wins? · Critter Derby" />
+  <meta property="og:description" content="Pick a critter and watch the marbles fly. Everyone gets the same finish. No install needed." />
   <meta property="og:image" content="https://dumhawk.com/critter-derby/assets/og-card-1200x630.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="🎲 Settle It! Marble Race Decision Maker — Critter Derby" />
-  <meta name="twitter:description" content="Drop custom choices as racing marbles and share the poll with friends!" />
+  <meta name="twitter:title" content="Which critter wins? · Critter Derby" />
+  <meta name="twitter:description" content="Guess the winner of a marble race, then start one for your friends." />
   <meta name="twitter:image" content="https://dumhawk.com/critter-derby/assets/og-card-1200x630.png" />
   <style>
 :root { --surface:#162B54; --border:#38BDF8; --gold:#FFD84D; --cta:#EA580C; --cta-dark:#9A3412; --ink:#F4F8FF; --footer:#CBE2FF; }
@@ -36,13 +37,62 @@ canvas { width:100%; max-width:440px; height:520px; background:linear-gradient(1
 input { width:100%; padding:12px 14px; border-radius:14px; border:2px solid var(--border); background:var(--surface); color:var(--ink); font-size:1rem; font-weight:700; margin-bottom:10px; }
 footer { margin-top:28px; font-size:0.9rem; color:var(--footer); font-weight:700; }
 footer a { color:var(--footer); margin:0 8px; }
+[hidden] { display:none !important; }
+.btn:focus-visible, input:focus-visible { outline:3px solid #fff; outline-offset:5px; }
+.btn:disabled { cursor:default; opacity:.58; box-shadow:none; }
+canvas { height:auto; aspect-ratio:11 / 13; }
+#sHint, #winnerBanner, #clipStatus, .btn { overflow-wrap:anywhere; }
+#shareNote { font-size:.88rem; line-height:1.45; color:var(--footer); margin:14px auto 4px; max-width:34rem; }
+#guest { max-width:520px; margin:auto; }
+#grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr)); gap:12px; margin:20px auto; }
+#grid a { display:flex; text-align:left; padding:10px; gap:12px; align-items:center; border:2px solid #669de2; border-radius:18px; background:#10254d; color:white; text-decoration:none; font-weight:800; }
+#grid a:focus-visible, #grid a:hover { border-color:#ffd84d; outline:2px solid #ffd84d; outline-offset:2px; }
+#grid img { flex:none; width:54px; height:54px; object-fit:contain; }
+#grid span { overflow-wrap:anywhere; min-width:0; }
+#buttons { display:flex; align-items:stretch; justify-content:center; gap:6px; margin:12px auto; }
+#buttons .btn { margin:0; padding:12px 16px; }
+#buttons .btn:enabled { color:#351500; background:linear-gradient(180deg,#ffe05a,#ffa42f); border-color:#fff3bd; }
+#buttons #sharePollBtn:enabled { background:linear-gradient(180deg,#5ce9fa,#31b8fa); color:#092553; border-color:#c7faff; box-shadow:0 5px 0 #155c9f; }
+#buttons .btn:disabled { color:#d7e2f5; border-color:#6594bc; background:#143565; }
+body[data-friend] #buttons { margin-top:16px; }
+body:not([data-friend]) #actions { display:flex; flex-direction:column; }
+body:not([data-friend]) #buttons { order:-1; }
+#grid:empty { margin:0; }
+#again { color:#fff; display:inline-block; font-weight:750; padding:15px; }
+body[data-friend] .topbar { justify-content:center; }
+body[data-friend] .wrap { max-width:630px; }
+body[data-friend] .card { padding:18px; }
+@media(max-width:520px){
+  .wrap { padding:12px 9px 34px; }
+  .card { padding:16px 9px; }
+  .btn { padding:11px 13px; font-size:.94rem; }
+  .topbar, .selectors { justify-content:center; }
+  select { min-width:0; max-width:100%; padding:6px; font-size:.8rem; }
+  #grid { grid-template-columns:1fr 1fr; gap:9px; }
+  #grid a { flex-direction:column; text-align:center; padding:9px 4px; gap:4px; }
+  #grid span { max-width:100%; }
+  body[data-friend] .card { padding:16px 10px; }
+  #sTitle { font-size:1.8rem; }
+  input, select { font-size:16px; }
+  .selectors { width:100%; }
+  .selectors select { font-size:.86rem; }
+  #originSel { flex:1.5; }
+  #langSel { flex:1; }
+  #buttons .btn { padding:10px 9px; font-size:.85rem; min-height:44px; }
+  #buttons { margin:10px auto; }
+  .preset-row .btn { margin:1px; padding:5px !important; font-size:12px !important; }
+  #sHint { margin-bottom:10px; }
+  h1 { margin:4px auto; }
+  #shareNote { font-size:.82rem; margin-top:8px; }
+  #actions #clipStatus:empty { min-height:0 !important; }
+}
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="topbar">
       <span id="sPill" class="pill">FREE INSTANT MARBLE RACE PICKER</span>
-      <div class="selectors">
+      <div id="selectors" class="selectors">
         <select id="originSel" aria-label="Origin" onchange="setOrigin(this.value)">
           <option value="AUTO">📍 Auto Origin</option>
           <option value="US">🇺🇸 United States</option>
@@ -85,23 +135,38 @@ footer a { color:var(--footer); margin:0 8px; }
     <h1 id="sTitle">SETTLE IT! DERBY</h1>
     <div class="card">
       <p id="sHint" style="margin-top:0;font-weight:700;"></p>
-      <input id="choices" value="Pizza, Tacos, Burgers, Wings, BBQ, Sushi" aria-label="Choices" />
+      <div id="guest" hidden>
+        <div id="grid"></div>
+        <a id="skip" class="btn btn-sec" hidden></a>
+      </div>
+      <div id="editor">
+      <input autocomplete="off" spellcheck="false" aria-describedby="shareNote" id="choices" value="Pizza, Tacos, Burgers, Wings, BBQ, Sushi" aria-label="Choices" />
       <div class="preset-row" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0 4px;">
         <button class="btn btn-sec" style="padding:5px 10px;font-size:11.5px;min-height:30px;" type="button" onclick="applyPreset('food')">🍽️ Food</button>
         <button class="btn btn-sec" style="padding:5px 10px;font-size:11.5px;min-height:30px;" type="button" onclick="applyPreset('squad')">👥 Squad</button>
         <button class="btn btn-sec" style="padding:5px 10px;font-size:11.5px;min-height:30px;" type="button" onclick="applyPreset('movie')">🎬 Movie</button>
         <button class="btn btn-sec" style="padding:5px 10px;font-size:11.5px;min-height:30px;" type="button" onclick="applyPreset('game')">🎮 Game</button>
       </div>
-      <div class="action-row">
-        <button id="sDrop" class="btn" type="button" onclick="startRace()">🏁 DROP MARBLES!</button>
-        <button id="sharePollBtn" class="btn btn-sec" type="button" onclick="shareSettleLink()">🔗 SHARE LINK</button>
-        <button id="exportClipBtn" class="btn btn-sec" type="button" onclick="exportWinnerClip()">🎬 EXPORT 9:16 CLIP</button>
       </div>
-      <div id="winnerBanner" style="font-size:1.3rem;font-weight:900;color:#FFD84D;min-height:32px;margin-top:6px;"></div>
-      <div id="clipStatus" style="font-size:0.9rem;font-weight:800;min-height:22px;color:var(--ink);"></div>
-      <canvas id="track" width="440" height="520"></canvas>
+      <div id="winnerBanner" role="status" style="font-size:1.3rem;font-weight:900;color:#FFD84D;min-height:32px;margin-top:6px;"></div>
+      <div id="actions">
+        <div id="buttons">
+          <button id="sDrop" class="btn" type="button" onclick="startRace()">DROP MARBLES</button>
+          <button id="sharePollBtn" class="btn" type="button" disabled onclick="shareSettleLink()">Share this race</button>
+        </div>
+        <p id="shareNote"></p>
+        <div id="clipStatus" role="status" style="font-size:0.9rem;font-weight:800;min-height:22px;color:var(--ink);"></div>
+        <canvas id="track" width="440" height="520"></canvas>
+        <button id="exportClipBtn" class="btn btn-sec" type="button" disabled onclick="exportWinnerClip()">Export clip</button>
+      </div>
+      <div id="next" hidden>
+        <a id="again" hidden></a>
+        <a id="create" class="btn btn-sec" href="/critter-derby/settle-it/"></a>
+      </div>
+      <div id="store">
       <p id="sUpsell" style="font-weight:800;margin-bottom:6px;"></p>
       <a id="sCta" class="btn" href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;utm_source=web_settle_it&amp;utm_medium=referral&amp;utm_campaign=derby_settle_v1&amp;referrer=utm_source%3Dweb_settle_it%26utm_medium%3Dreferral%26utm_campaign%3Dderby_settle_v1">RACE 100 NAMES IN 9 3D COURSES ON GOOGLE PLAY</a>
+    </div>
     </div>
     <footer><a href="/critter-derby/">Critter Derby Home</a> · <a href="/critter-derby/privacy/">Privacy Policy</a> · <a href="/critter-derby/terms/">Terms of Service</a></footer>
   </div>
@@ -323,8 +388,8 @@ footer a { color:var(--footer); margin:0 8px; }
       startRace();
     }
 
-    function setLang(code, forceOriginSync) {
-      curLang = STR[code] ? code : 'en';
+    function setLang(code, forceOriginSync, keepChoices = false) {
+      curLang = isLanguage(code) ? code : 'en';
       document.documentElement.lang = curLang;
       const s = STR[curLang];
       document.getElementById('langSel').value = curLang;
@@ -341,33 +406,124 @@ footer a { color:var(--footer); margin:0 8px; }
         curOrigin = LANG_PRIMARY_ORIGIN[curLang];
         syncOriginSelect(curOrigin);
       }
-      if (forceOriginSync || isBuiltInDefaultChoices(choicesEl.value)) {
+      if (!keepChoices && (forceOriginSync || isBuiltInDefaultChoices(choicesEl.value))) {
         choicesEl.value = resolveOriginChoices(curOrigin, curLang);
       }
       startRace();
     }
 
-    function startRace() {
-      const s = STR[curLang];
-      const items = document.getElementById('choices').value.split(/[,，、;；\n]+/).map(x => x.trim()).filter(Boolean).slice(0, 16);
-      if (items.length < 2) items.push('A', 'B');
-      winner = null;
+    const friendStrings = {
+      "en": ["Pick the winner","Tap a critter to see the same race your friend saw.","Watch without guessing","Your pick","You called it!","Start your own race","Share this race","Anyone with the link can read your choices. Use nicknames.","Enter 2–16 choices, up to 32 characters each.","This race link is incomplete. Ask for a new one.","Race link copied","Replay","Who wins this marble race?"],
+      "es": ["¿Quién gana?","Elige un animal para ver la misma carrera que vio tu amigo.","Ver sin elegir","Tu elección","¡Acertaste!","Crea tu carrera","Compartir carrera","Quien tenga el enlace verá tus opciones. Usa apodos.","Escribe de 2 a 16 opciones de hasta 32 caracteres.","Falta parte del enlace. Pide uno nuevo.","Enlace copiado","Repetición","¿Quién gana esta carrera de canicas?"],
+      "pt": ["Quem vai ganhar?","Escolha um bichinho e veja a mesma corrida que seu amigo viu.","Ver sem escolher","Seu palpite","Acertou!","Criar uma corrida","Compartilhar corrida","Quem tiver o link verá suas opções. Use apelidos.","Digite de 2 a 16 opções com até 32 caracteres cada.","Link incompleto. Peça um novo.","Link copiado","Replay","Quem vence esta corrida de bolinhas?"],
+      "de": ["Wer gewinnt?","Wähle ein Tier und sieh dir dasselbe Rennen an.","Ohne Tipp ansehen","Dein Tipp","Richtig getippt!","Eigenes Rennen starten","Rennen teilen","Wer den Link hat, sieht alle Einträge. Verwende Spitznamen.","Gib 2 bis 16 Einträge mit jeweils bis zu 32 Zeichen ein.","Der Link ist unvollständig. Bitte um einen neuen.","Link kopiert","Wiederholung","Wer gewinnt dieses Murmelrennen?"],
+      "fr": ["Qui va gagner ?","Choisis un animal et regarde la même course que ton ami.","Voir sans choisir","Ton choix","Bien vu !","Créer une course","Partager la course","Toute personne ayant le lien peut lire tes choix. Utilise des pseudos.","Entre 2 à 16 choix de 32 caractères maximum chacun.","Lien incomplet. Demande un nouveau lien.","Lien copié","Revoir la course","Qui va gagner cette course de billes ?"],
+      "nl": ["Wie wint er?","Kies een dier en kijk naar dezelfde race als je vriend.","Kijken zonder te kiezen","Jouw keuze","Goed geraden!","Start je eigen race","Deel deze race","Iedereen met de link ziet je keuzes. Gebruik bijnamen.","Vul 2 tot 16 keuzes in van elk maximaal 32 tekens.","De link is onvolledig. Vraag een nieuwe aan.","Link gekopieerd","Herhaling","Wie wint deze knikkerrace?"],
+      "ja": ["勝つのはどの子？","動物を選んで、友だちと同じレースを見よう。","選ばずに見る","あなたの予想","大当たり！","自分のレースを作る","このレースを共有","リンクを知っている人には選択肢が見えます。ニックネームを使いましょう。","選択肢は2～16個、各32文字以内で入力してください。","リンクが不完全です。もう一度送ってもらいましょう。","リンクをコピーしました","リプレイ","このビー玉レース、勝つのはどの子？"],
+      "ko": ["누가 이길까요?","동물을 선택하고 친구가 본 경기를 똑같이 즐겨 보세요.","선택 없이 보기","내 선택","맞혔어요!","새 경기 만들기","경기 공유","링크가 있는 사람은 선택지를 볼 수 있어요. 별명을 사용하세요.","선택지를 2~16개 입력하세요. 하나에 최대 32자까지 가능해요.","링크가 불완전해요. 새 링크를 요청하세요.","링크를 복사했어요","다시 보기","이 구슬 경주에서 누가 이길까요?"],
+      "zh-CN": ["猜猜谁会赢","选一只小动物，看看朋友发来的同一场比赛。","直接观看","你选了","猜对了！","发起新比赛","分享这场比赛","拿到链接的人都能看到选项，请使用昵称。","请输入 2 至 16 个选项，每项最多 32 个字符。","链接不完整，请朋友再发一次。","已复制链接","比赛回放","这场弹珠比赛谁会赢？"],
+      "zh-TW": ["猜猜誰會贏","選一隻小動物，看看朋友傳來的同一場比賽。","直接觀看","你選了","猜對了！","發起新比賽","分享這場比賽","拿到連結的人都能看到選項，請使用暱稱。","請輸入 2 至 16 個選項，每項最多 32 個字元。","連結不完整，請朋友再傳一次。","已複製連結","比賽重播","這場彈珠比賽誰會贏？"]
+    };
+    // Version 1 uses a 60 Hz fixed step. A display can skip draws without changing the race.
+    const id = key => document.getElementById(key);
+    const friendPath = /^\/critter-derby\/(pick|replay|watch)\/?$/.exec(location.pathname)?.[1];
+    const copyFor = code => {
+      const [pick, hint, skip, guess, right, create, share, note, limits, invalid, copied, replay, challenge] = friendStrings[code] || friendStrings.en;
+      return {pick, hint, skip, guess, right, create, share, note, limits, invalid, copied, replay, challenge};
+    };
+    const isLanguage = code => Object.prototype.hasOwnProperty.call(STR, code);
+    const splitChoices = value => value.split(/[,，、;；|\n]+/).map(x => x.trim()).filter(Boolean);
+    function validChoices(items) {
+      return items.length >= 2 && items.length <= 16 && items.every(x =>
+        x && x === x.trim() && [...x].length <= 32 && !/[,，、;；|\u0000-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069\uFFFD]/.test(x));
+    }
+    function raceLink(page, race, pick) {
+      const q = new URLSearchParams({v:'1', lang:race.lang, roll:String(race.seed), n:String(race.items.length)});
+      if (page === 'replay') q.set('pick', String(pick));
+      for (const item of race.items) q.append('c', item);
+      return 'https://dumhawk.com/critter-derby/' + page + '/#' + q.toString();
+    }
+    function readRace() {
+      const fragment = location.hash || '';
+      if (!friendPath || fragment.length > 6800) return null;
+      const q = new URLSearchParams(fragment.slice(1));
+      const lang = q.get('lang'), roll = q.get('roll'), items = q.getAll('c');
+      if (q.get('v') !== '1' || !isLanguage(lang) || !/^\d{1,10}$/.test(roll) || +roll > 4294967295 ||
+          q.get('n') !== String(items.length) || !validChoices(items)) return null;
+      const guess = q.get('pick');
+      if (friendPath === 'replay' && (!/^\d{1,2}$/.test(guess) || +guess >= items.length)) return null;
+      return {lang, items, seed:+roll, guess:friendPath === 'replay' ? +guess : -1};
+    }
+    const guestRace = readRace();
+    let currentRace = null, randomState = 0, ticks = 0, remainder = 0;
+    // Cosmetic game randomness only. The link is editable. Never use it to award a prize.
+    function nextRoll() {
+      randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
+      return randomState / 4294967296;
+    }
+    function setButtons() {
+      const list = splitChoices(id('choices').value);
+      const ready = currentRace && winner && currentRace.items.length === list.length &&
+        currentRace.items.every((x, i) => x === list[i]);
+      id('sharePollBtn').disabled = id('exportClipBtn').disabled = !ready;
+      id('sharePollBtn').textContent = copyFor(curLang).share;
+      id('shareNote').textContent = copyFor(curLang).note;
+    }
+    function abandonRace() {
+      if (animId) cancelAnimationFrame(animId);
+      id('track').setAttribute?.('aria-label', STR[curLang].racing);
+      animId = null;
+      currentRace = winner = null;
       historyFrames = [];
-      document.getElementById('winnerBanner').textContent = s.racing;
-      document.getElementById('clipStatus').textContent = '';
+      id('clipStatus').textContent = '';
+      id('winnerBanner').textContent = '';
+      id('track').hidden = true;
+      setButtons();
+    }
+    function startRace(replay) {
+      const items = replay ? replay.items : splitChoices(id('choices').value);
+      abandonRace();
+      if (!validChoices(items)) {
+        id('winnerBanner').textContent = copyFor(curLang).limits;
+        return;
+      }
+      currentRace = replay || {items, lang:curLang, seed:Math.floor(Math.random() * 4294967296), guess:-1};
+      randomState = currentRace.seed;
+      id('track').hidden = false;
+      id('winnerBanner').textContent = STR[curLang].racing;
+      for (const peg of pegs) peg.pulse = 0;
+      // Edge lanes encounter fewer pegs. Give every entry a fresh, replayable lane.
+      const lanes = items.map((_, i) => i);
+      for (let i = lanes.length - 1; i > 0; --i) {
+        const j = Math.floor(nextRoll() * (i + 1));
+        [lanes[i], lanes[j]] = [lanes[j], lanes[i]];
+      }
       marbles = items.map((label, i) => ({
         label, color: palette[i % palette.length], species: SETTLE_CRITTERS[i % SETTLE_CRITTERS.length],
-        x: 60 + (320 / Math.max(1, items.length - 1)) * i + (Math.random() - 0.5) * 10,
-        y: 28 + Math.random() * 10, vx: (Math.random() - 0.5) * 1.6, vy: 0, r: 17
+        x: 60 + (320 / (items.length - 1)) * lanes[i] + (nextRoll() - 0.5) * 10,
+        y: 28 + nextRoll() * 10, vx: (nextRoll() - 0.5) * 1.6, vy: 0, r: 17
       }));
-      if (animId) cancelAnimationFrame(animId);
-      lastStepMs = 0;
+      ticks = remainder = 0;
+      lastStepMs = -1;
       step();
     }
     function step() {
       const nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-      const dt60 = lastStepMs > 0 ? Math.max(0.25, Math.min(2.0, ((nowMs - lastStepMs) / 1000) * 60)) : 1.0;
+      remainder += lastStepMs < 0 ? 1 : Math.max(0, Math.min(6, (nowMs - lastStepMs) * 0.06));
       lastStepMs = nowMs;
+      while (remainder >= 1 && ticks < 1200) {
+        remainder -= 1;
+        ticks++;
+        advance();
+        if (marbles.every(m => m.y >= 500) || (winner && ticks - winner.at >= 48)) {
+          showFinish();
+          return;
+        }
+      }
+      if (ticks < 1200) animId = requestAnimationFrame(step);
+    }
+    function advance() {
+      const dt60 = 1;
       ctx.clearRect(0, 0, 440, 520);
       for (let x = 0; x < 440; x += 22) {
         ctx.fillStyle = ((x / 22) % 2 === 0) ? '#102A52' : '#FAFCFF';
@@ -387,24 +543,28 @@ footer a { color:var(--footer); margin:0 8px; }
         if (m.x < m.r + 10) { m.x = m.r + 10; m.vx = Math.abs(m.vx) * 0.78 + 0.4; }
         if (m.x > 430 - m.r) { m.x = 430 - m.r; m.vx = -Math.abs(m.vx) * 0.78 - 0.4; }
         for (const p of pegs) {
-          const dx = m.x - p.x, dy = m.y - p.y, d = Math.hypot(dx, dy);
+          if (ticks > 960) break; // Release any marble that has settled on a peg.
+          const dx = m.x - p.x, dy = m.y - p.y, d = Math.sqrt(dx * dx + dy * dy);
           if (d < m.r + p.r && d > 0.01) {
             const nx = dx / d, ny = dy / d;
             m.x = p.x + nx * (m.r + p.r + 0.5); m.y = p.y + ny * (m.r + p.r + 0.5);
             if (p.bumper) {
-              m.vx = nx * 4.6 + (Math.random() - 0.5) * 1.1;
+              m.vx = nx * 4.6 + (nextRoll() - 0.5) * 1.1;
               m.vy = ny * 4.2;
               p.pulse = 1;
             } else {
               const dot = m.vx * nx + m.vy * ny;
-              m.vx = (m.vx - 2 * dot * nx) * 0.76 + (Math.random() - 0.5) * 0.95;
+              m.vx = (m.vx - 2 * dot * nx) * 0.76 + (nextRoll() - 0.5) * 0.95;
               m.vy = (m.vy - 2 * dot * ny) * 0.76;
             }
           }
         }
         if (!winner && m.y >= 476) {
           winner = m;
-          document.getElementById('winnerBanner').textContent = STR[curLang].win + m.label + '!';
+          winner.at = ticks;
+          const hit = currentRace.guess === marbles.indexOf(m);
+          id('winnerBanner').textContent = (hit ? copyFor(curLang).right + ' ' : '') + STR[curLang].win + m.label + '!';
+          setButtons();
         }
         const my = Math.min(m.y, 496);
         const im = critterImgs[m.species];
@@ -416,15 +576,42 @@ footer a { color:var(--footer); margin:0 8px; }
           ctx.strokeStyle = '#0E1A33'; ctx.lineWidth = 2.5; ctx.stroke();
         }
         ctx.fillStyle = 'rgba(14,26,51,0.88)';
-        const lw = Math.max(38, ctx.measureText(m.label).width + 12);
-        drawRoundedBox(ctx, m.x - lw / 2, my - m.r - 21, lw, 16, 8);
+        ctx.font = 'bold 14px sans-serif';
+        const lw = Math.min(140, Math.max(38, ctx.measureText(m.label).width + 12));
+        const cx = Math.max(lw / 2, Math.min(440 - lw / 2, m.x));
+        drawRoundedBox(ctx, cx - lw / 2, my - m.r - 21, lw, 19, 8);
         ctx.fill();
-        ctx.fillStyle = '#FFFDF7'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(m.label, m.x, my - m.r - 9);
+        ctx.fillStyle = '#FFFDF7'; ctx.textAlign = 'center';
+        ctx.fillText(m.label, cx, my - m.r - 7, lw - 6);
       }
       historyFrames.push(marbles.map(m => ({ x: m.x, y: Math.min(m.y, 496), color: m.color, species: m.species, label: m.label, r: m.r })));
       if (historyFrames.length > 72) historyFrames.shift();
-      if (marbles.some(m => m.y < 500)) animId = requestAnimationFrame(step);
+    }
+    function showFinish() {
+      const image = critterImgs[winner.species];
+      id('track').setAttribute?.('aria-label', id('winnerBanner').textContent);
+      ctx.fillStyle = 'rgba(7,25,61,.52)';
+      ctx.fillRect(0,0,440,520);
+      drawRoundedBox(ctx,49,98,342,314,36);
+      ctx.fillStyle = '#102854'; ctx.fill();
+      ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 5; ctx.stroke();
+      for (let i = 0; i < 24; i++) {
+        const x = 23 + i * 131 % 396, y = 16 + i * 83 % 452;
+        if (x > 91 && x < 349 && y > 94 && y < 412) continue;
+        ctx.fillStyle = palette[i % palette.length]; ctx.fillRect(x,y,8,13);
+      }
+      ctx.fillStyle = '#ffd84d'; ctx.textAlign = 'center'; ctx.font = 'bold 23px sans-serif';
+      ctx.fillText(STR[curLang].win.replace(/[:：\s]+$/u,''),220,149,280);
+      ctx.beginPath(); ctx.arc(220,240,75,0,Math.PI*2);
+      ctx.fillStyle = '#2b5596'; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = '#5bd7ff'; ctx.stroke();
+      if (image.complete && image.naturalWidth > 0) ctx.drawImage(image,150,170,140,140);
+      else {
+        const race = currentRace;
+        image.addEventListener?.('load', () => { if (race === currentRace) showFinish(); }, {once:true});
+      }
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 38px sans-serif';
+      ctx.fillText(winner.label,220,372,308);
     }
     function drawRoundedBox(ectx, x, y, w, h, rad) {
       ectx.beginPath();
@@ -567,11 +754,10 @@ footer a { color:var(--footer); margin:0 8px; }
       statusEl.textContent = s.clipFallback;
     }
     function exportWinnerClip() {
-      if (clipExporting) return;
+      if (clipExporting || !winner || id('exportClipBtn').disabled) return;
       const s = STR[curLang];
       const statusEl = document.getElementById('clipStatus');
-      const sorted = marbles.slice().sort((a, b) => b.y - a.y);
-      const champ = winner || sorted[0] || { label: 'Winner', color: '#FFB800' };
+      const champ = winner;
       const snapList = historyFrames.length > 0
         ? historyFrames.slice()
         : [marbles.map(m => ({ x: m.x, y: Math.min(m.y, 500), color: m.color, label: m.label, r: m.r }))];
@@ -667,81 +853,117 @@ footer a { color:var(--footer); margin:0 8px; }
       }
     }
 
-    function currentChoicesList() {
-      const el = document.getElementById('choices');
-      const raw = (el && el.value) ? el.value : '';
-      return raw.split(/[,，、;；|\n]+/).map(s => s.trim()).filter(Boolean).slice(0, 32);
-    }
-
     function syncSettleCtaLink() {
-      const cta = document.getElementById('sCta');
-      if (!cta) return;
-      const pageParams = new URLSearchParams(location.search);
-      const list = currentChoicesList();
-      const ref = new URLSearchParams();
-      ref.set('utm_source', pageParams.get('utm_source') || 'web_settle_it');
-      if (list.length >= 2) {
-        ref.set('choices', list.slice(0, 12).join('|'));
+      const query = new URLSearchParams(location.search);
+      const follow = Boolean(guestRace);
+      const ref = new URLSearchParams({
+        utm_source:follow ? 'derby_friend' : 'web_settle_it',
+        utm_medium:'referral',
+        utm_campaign:follow ? 'derby_replay_v1' : 'derby_settle_v1'
+      });
+      if (!follow && query.get('utm_source') && query.get('utm_campaign')) {
+        for (const key of ['utm_source','utm_medium','utm_campaign']) {
+          if (/^[a-zA-Z0-9_-]{1,64}$/.test(query.get(key) || '')) ref.set(key, query.get(key));
+        }
       }
-      for (const uk of ['utm_medium', 'utm_campaign']) {
-        const uv = pageParams.get(uk);
-        if (uv !== null && uv !== '') ref.set(uk, uv);
-      }
-      if (ref.get('utm_source') === 'web_settle_it' && !ref.has('utm_campaign')) {
-        ref.set('utm_campaign', 'derby_settle_v1');
-        if (!ref.has('utm_medium')) ref.set('utm_medium', 'referral');
-      }
-      cta.href = typeof derbyPlayUrl === 'function' ? derbyPlayUrl(ref)
+      id('sCta').href = typeof derbyPlayUrl === 'function' ? derbyPlayUrl(ref)
         : 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' + encodeURIComponent(ref.toString());
     }
-
     async function shareSettleLink() {
-      const list = currentChoicesList();
-      const statusEl = document.getElementById('clipStatus');
-      const q = new URLSearchParams();
-      if (list.length >= 2) q.set('choices', list.join('|'));
-      if (typeof curLang === 'string' && curLang) q.set('lang', curLang);
-      const url = 'https://dumhawk.com/critter-derby/settle-it/' + (q.toString() ? ('?' + q.toString()) : '');
-      const text = '🎲 Help us decide in Critter Derby Settle It! ' + list.slice(0, 4).join(' vs ') + ' — ' + url;
+      setButtons();
+      if (id('sharePollBtn').disabled) return;
+      const race = currentRace;
+      const s = copyFor(curLang), url = raceLink('pick', race);
+      const status = id('clipStatus');
+      status.textContent = '';
+      if (navigator.share) {
+        try {
+          await navigator.share({title:'Critter Derby', text:s.challenge, url});
+          return;
+        } catch (error) {
+          if (error?.name === 'AbortError' || currentRace !== race) return;
+        }
+      }
       try {
-        if (navigator.share) {
-          await navigator.share({ title: 'Critter Derby Settle It!', text, url });
-          if (statusEl) statusEl.textContent = '✅ Share link sent!';
-          return;
-        }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(url);
-          if (statusEl) statusEl.textContent = '✅ Shareable poll link copied!';
-          return;
-        }
-      } catch (_) {}
-      if (statusEl) statusEl.textContent = url;
+        await navigator.clipboard.writeText(url);
+        if (currentRace === race) status.textContent = s.copied;
+      } catch (_) {
+        if (currentRace === race) status.textContent = url;
+      }
     }
-
+    function guestView() {
+      curLang = guestRace?.lang || detectLangForOrigin('', navigator.language);
+      document.documentElement.lang = curLang;
+      document.body.dataset.friend = friendPath;
+      const s = copyFor(curLang);
+      id('selectors').hidden = id('editor').hidden = id('track').hidden = id('actions').hidden = true;
+      id('guest').hidden = id('next').hidden = false;
+      id('sDrop').hidden = id('store').hidden = id('winnerBanner').hidden = true;
+      id('sPill').textContent = 'CRITTER DERBY';
+      id('sTitle').textContent = guestRace ? (friendPath === 'pick' ? s.pick : s.replay) : STR[curLang].title;
+      id('create').textContent = s.create;
+      id('create').href = '/critter-derby/settle-it/?lang=' + encodeURIComponent(curLang);
+      id('sHint').textContent = guestRace ? s.hint : s.invalid;
+      if (!guestRace) return;
+      if (friendPath === 'pick') {
+        guestRace.items.forEach((label, i) => {
+          const link = document.createElement('a');
+          link.href = raceLink('replay', guestRace, i);
+          const im = document.createElement('img');
+          im.src = critterImgs[SETTLE_CRITTERS[i]].src;
+          im.alt = '';
+          const name = document.createElement('span');
+          name.textContent = label;
+          name.dir = 'auto';
+          link.append(im, name);
+          id('grid').append(link);
+        });
+        id('skip').textContent = s.skip;
+        id('skip').href = raceLink('watch', guestRace);
+        id('skip').hidden = false;
+        return;
+      }
+      const pick = guestRace.guess;
+      id('sHint').textContent = pick < 0 ? '' : s.guess + ' · ' + guestRace.items[pick];
+      id('grid').hidden = true;
+      id('choices').value = guestRace.items.join(', ');
+      id('again').href = raceLink('pick', guestRace);
+      id('again').textContent = s.pick;
+      id('again').hidden = false;
+      id('sUpsell').textContent = STR[curLang].up;
+      id('sCta').textContent = STR[curLang].cta;
+      id('actions').hidden = id('store').hidden = id('winnerBanner').hidden = false;
+      id('actions').prepend(id('track'));
+      id('exportClipBtn').textContent = STR[curLang].clipBtn;
+      id('sharePollBtn').textContent = s.share;
+      syncSettleCtaLink();
+      startRace(guestRace);
+    }
     (function initOriginAndLanguage() {
-      const params = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
-      const paramOrigin = (params.get('origin') || '').trim().toUpperCase();
-      const paramLang = (params.get('lang') || '').trim();
-      const rawChoicesParam = (params.get('choices') || '').trim();
-      const parsedChoices = rawChoicesParam
-        ? rawChoicesParam.split(/[|,，、;；]+/).map(s => s.trim()).filter(Boolean).slice(0, 32)
-        : [];
-      const tz = (typeof Intl !== 'undefined' && Intl.DateTimeFormat) ? (Intl.DateTimeFormat().resolvedOptions().timeZone || '') : '';
-      const navLangs = (typeof navigator !== 'undefined' && navigator.languages && navigator.languages.length)
-        ? navigator.languages
-        : [(typeof navigator !== 'undefined' && navigator.language) || 'en'];
-      const detectedLang = STR[paramLang] ? paramLang : detectLangForOrigin(paramOrigin, navLangs[0]);
-      curOrigin = resolveOriginCode(paramOrigin, navLangs, tz, detectedLang);
-      userPickedOrigin = /^[A-Z]{2}$/.test(paramOrigin);
+      if (friendPath) {
+        guestView();
+        return;
+      }
+      const params = new URLSearchParams(location.search);
+      const origin = (params.get('origin') || '').trim().toUpperCase();
+      const lang = (params.get('lang') || '').trim();
+      const tz = typeof Intl !== 'undefined' && Intl.DateTimeFormat ? Intl.DateTimeFormat().resolvedOptions().timeZone || '' : '';
+      const navLangs = navigator.languages?.length ? navigator.languages : [navigator.language || 'en'];
+      const code = isLanguage(lang) ? lang : detectLangForOrigin(origin, navLangs[0]);
+      curOrigin = resolveOriginCode(origin, navLangs, tz, code);
+      userPickedOrigin = /^[A-Z]{2}$/.test(origin);
       syncOriginSelect(curOrigin);
-      const choicesInput = document.getElementById('choices');
-      if (parsedChoices.length >= 2 && choicesInput) {
-        choicesInput.value = parsedChoices.join(', ');
+      const legacy = params.has('choices');
+      if (legacy) {
+        id('choices').value = splitChoices(params.get('choices')).join(', ');
+        params.delete('choices');
+        try {
+          history.replaceState(null, '', location.pathname + (params.size ? '?' + params : ''));
+        } catch (_) {}
       }
-      setLang(detectedLang, parsedChoices.length < 2);
-      if (choicesInput && choicesInput.addEventListener) {
-        choicesInput.addEventListener('input', syncSettleCtaLink);
-      }
+      setLang(code, !legacy, legacy);
+      id('choices').addEventListener('input', abandonRace);
+      id('choices').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) startRace(); });
       syncSettleCtaLink();
     })();
   </script>

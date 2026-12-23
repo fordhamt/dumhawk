@@ -42,3 +42,6 @@
 /critter-derby/cup-coast/ /critter-derby/play/ 200
 /critter-derby/cup-score/ /critter-derby/play/ 200
 /critter-derby/cup-final/ /critter-derby/play/ 200
+/critter-derby/pick/ /critter-derby/settle-it/ 200
+/critter-derby/replay/ /critter-derby/settle-it/ 200
+/critter-derby/watch/ /critter-derby/settle-it/ 200

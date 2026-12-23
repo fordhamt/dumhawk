@@ -10,7 +10,7 @@ function derbyPlayUrl(ref) {
     ['dumhawk', ['glacier_24s_v1', 'derby_practice_v1', 'derby_catalog', 'derby_guide',
       ...['de','es','fr','ja','ko','nl','pt_br','zh_cn','zh_tw'].map(code => 'derby_locale_' + code + '_v1')]],
     ['playable', ['instant_race']],
-    ['derby_friend', ['beat_my_time_v1']],
+    ['derby_friend', ['beat_my_time_v1', 'derby_replay_v1']],
     ['ice', ['derby_ice_v1']],
     ['cup', ['derby_cup_v1']],
     ['stream_guide', ['derby_stream_v1']],
