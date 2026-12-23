@@ -159,6 +159,10 @@
   "id": 40,
   "src": "critter_marmalade.webp"
  },
+ "critter_peachy": {
+  "id": 60,
+  "src": "critter_peachy.webp"
+ },
  "critter_loki": {
   "id": 41,
   "src": "critter_loki.webp"
@@ -171,29 +175,85 @@
   "id": 43,
   "src": "critter_midi.webp"
  },
+ "critter_chicken": {
+  "id": 61,
+  "src": "critter_chicken.webp"
+ },
+ "critter_pig": {
+  "id": 62,
+  "src": "critter_pig.webp"
+ },
  "critter_browncow": {
   "id": 44,
   "src": "critter_browncow.webp"
+ },
+ "critter_duck": {
+  "id": 63,
+  "src": "critter_duck.webp"
+ },
+ "critter_goat": {
+  "id": 64,
+  "src": "critter_goat.webp"
+ },
+ "critter_mouse": {
+  "id": 65,
+  "src": "critter_mouse.webp"
  },
  "critter_hen": {
   "id": 45,
   "src": "critter_hen.webp"
  },
+ "critter_holstein": {
+  "id": 66,
+  "src": "critter_holstein.webp"
+ },
+ "critter_sheep": {
+  "id": 67,
+  "src": "critter_sheep.webp"
+ },
+ "critter_mallard": {
+  "id": 68,
+  "src": "critter_mallard.webp"
+ },
+ "critter_horse": {
+  "id": 69,
+  "src": "critter_horse.webp"
+ },
  "critter_boba": {
   "id": 46,
   "src": "critter_boba.webp"
+ },
+ "critter_bramble": {
+  "id": 70,
+  "src": "critter_bramble.webp"
+ },
+ "critter_taro": {
+  "id": 71,
+  "src": "critter_taro.webp"
  },
  "critter_coral_crab": {
   "id": 47,
   "src": "critter_coral_crab.webp"
  },
+ "critter_acorn_squirrel": {
+  "id": 72,
+  "src": "critter_acorn_squirrel.webp"
+ },
  "critter_wolf": {
   "id": 48,
   "src": "critter_wolf.webp"
  },
+ "critter_raccoon": {
+  "id": 73,
+  "src": "critter_raccoon.webp"
+ },
  "critter_sloth": {
   "id": 49,
   "src": "critter_sloth.webp"
+ },
+ "critter_monkey": {
+  "id": 74,
+  "src": "critter_monkey.webp"
  },
  "critter_bear": {
   "id": 50,
@@ -203,9 +263,53 @@
   "id": 51,
   "src": "critter_hippo.webp"
  },
+ "critter_yuzu": {
+  "id": 75,
+  "src": "critter_yuzu.webp"
+ },
+ "critter_mochi": {
+  "id": 76,
+  "src": "critter_mochi.webp"
+ },
+ "critter_pip": {
+  "id": 77,
+  "src": "critter_pip.webp"
+ },
+ "critter_nori": {
+  "id": 78,
+  "src": "critter_nori.webp"
+ },
  "critter_sakura": {
   "id": 52,
   "src": "critter_sakura.webp"
+ },
+ "critter_cinnamon": {
+  "id": 79,
+  "src": "critter_cinnamon.webp"
+ },
+ "critter_matcha": {
+  "id": 80,
+  "src": "critter_matcha.webp"
+ },
+ "critter_pebble": {
+  "id": 81,
+  "src": "critter_pebble.webp"
+ },
+ "critter_kelp_turtle": {
+  "id": 82,
+  "src": "critter_kelp_turtle.webp"
+ },
+ "critter_owl": {
+  "id": 83,
+  "src": "critter_owl.webp"
+ },
+ "critter_elephant": {
+  "id": 84,
+  "src": "critter_elephant.webp"
+ },
+ "critter_giraffe": {
+  "id": 85,
+  "src": "critter_giraffe.webp"
  },
  "critter_dolphin": {
   "id": 53,
@@ -215,24 +319,132 @@
   "id": 54,
   "src": "critter_eagle.webp"
  },
+ "critter_cheetah": {
+  "id": 86,
+  "src": "critter_cheetah.webp"
+ },
  "critter_chameleon": {
   "id": 55,
   "src": "critter_chameleon.webp"
+ },
+ "critter_axolotl": {
+  "id": 87,
+  "src": "critter_axolotl.webp"
  },
  "critter_narwhal": {
   "id": 56,
   "src": "critter_narwhal.webp"
  },
+ "critter_berry": {
+  "id": 88,
+  "src": "critter_berry.webp"
+ },
+ "critter_cloud": {
+  "id": 89,
+  "src": "critter_cloud.webp"
+ },
+ "critter_sunny": {
+  "id": 90,
+  "src": "critter_sunny.webp"
+ },
+ "critter_dino": {
+  "id": 91,
+  "src": "critter_dino.webp"
+ },
+ "critter_party_duck": {
+  "id": 92,
+  "src": "critter_party_duck.webp"
+ },
+ "critter_octo": {
+  "id": 93,
+  "src": "critter_octo.webp"
+ },
+ "critter_lynx": {
+  "id": 94,
+  "src": "critter_lynx.webp"
+ },
+ "critter_tiger": {
+  "id": 95,
+  "src": "critter_tiger.webp"
+ },
+ "critter_shark": {
+  "id": 96,
+  "src": "critter_shark.webp"
+ },
+ "critter_polar_bear": {
+  "id": 97,
+  "src": "critter_polar_bear.webp"
+ },
+ "critter_whale": {
+  "id": 98,
+  "src": "critter_whale.webp"
+ },
+ "critter_croc": {
+  "id": 99,
+  "src": "critter_croc.webp"
+ },
+ "critter_mongo": {
+  "id": 100,
+  "src": "critter_mongo.webp"
+ },
  "critter_unicorn": {
   "id": 57,
   "src": "critter_unicorn.webp"
+ },
+ "critter_dragon": {
+  "id": 101,
+  "src": "critter_dragon.webp"
  },
  "critter_capybara": {
   "id": 58,
   "src": "critter_capybara.webp"
  },
+ "critter_nebula": {
+  "id": 102,
+  "src": "critter_nebula.webp"
+ },
+ "critter_phoenix": {
+  "id": 103,
+  "src": "critter_phoenix.webp"
+ },
+ "critter_koi": {
+  "id": 104,
+  "src": "critter_koi.webp"
+ },
+ "critter_stag": {
+  "id": 105,
+  "src": "critter_stag.webp"
+ },
+ "critter_yeti": {
+  "id": 106,
+  "src": "critter_yeti.webp"
+ },
+ "critter_sasquatch": {
+  "id": 107,
+  "src": "critter_sasquatch.webp"
+ },
+ "critter_griffin": {
+  "id": 108,
+  "src": "critter_griffin.webp"
+ },
  "critter_kraken": {
   "id": 59,
   "src": "critter_kraken.webp"
+ },
+ "critter_pegasus": {
+  "id": 109,
+  "src": "critter_pegasus.webp"
+ },
+ "critter_kitsune": {
+  "id": 110,
+  "src": "critter_kitsune.webp"
+ },
+ "critter_cerberus": {
+  "id": 111,
+  "src": "critter_cerberus.webp"
+ },
+ "critter_donut": {
+  "id": 112,
+  "src": "critter_donut.webp"
  }
 }
