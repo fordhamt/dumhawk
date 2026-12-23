@@ -1,5 +1,5 @@
 import {createDriver} from './webgl.js';
-import {Sound} from './sound.js?mix=1';
+import {Sound} from './sound.js?mix=2';
 import {load} from './runtime.js';
 
 const el=id=>document.getElementById(id);

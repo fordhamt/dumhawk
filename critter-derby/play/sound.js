@@ -18,13 +18,31 @@ export class Sound {
       if(this.enabled)this.ctx.resume().catch(()=>{});
     } catch {}
   }
+  async decode(name,format){
+    const response=await fetch(new URL('audio/sfx_'+name+'.'+format,import.meta.url));
+    if(!response.ok)throw Error('Unavailable sound');
+    const buffer=await this.ctx.decodeAudioData(await response.arrayBuffer());
+    if(!buffer?.length)throw Error('Empty sound');
+    return buffer;
+  }
+  async sample(name){
+    // WebKit may support Ogg in a media element but reject it in Web Audio.
+    // Share one real decode before choosing a format for the rest of the field.
+    this.probe??=this.decode(name,'ogg').then(buffer=>({name,buffer})).catch(()=>null);
+    const first=await this.probe;
+    if(first?.name===name)return first.buffer;
+    if(first){
+      try {return await this.decode(name,'ogg');} catch {}
+    }
+    return this.decode(name,'wav');
+  }
   fetch(name){
     if(!this.ctx)return;
     if(!this.effects.has(name)){
-      const task=fetch(new URL('audio/sfx_'+name+'.ogg',import.meta.url)).then(r=>{
-        if(!r.ok)throw Error('Unavailable sound');
-        return r.arrayBuffer();
-      }).then(b=>this.ctx.decodeAudioData(b)).catch(()=>null);
+      const task=this.sample(name).catch(()=>{
+        this.effects.delete(name);
+        return null;
+      });
       this.effects.set(name,task);
     }
     return this.effects.get(name);
