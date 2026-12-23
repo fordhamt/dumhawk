@@ -17,6 +17,7 @@ function derbyPlayUrl(ref) {
     ['stream_chat', ['derby_chat_v1', 'derby_viewer_v1']],
     ['just1more', ['derby_just1more_v1']],
     ['foundplay', ['derby_foundplay_v1']],
+    ['indieradar', ['derby_indieradar_v1']],
     ['youtube', ['derby_profile']],
     ['room_join', ['derby_room_v1']],
     ['friend_ref', ['derby_invite_v1']],
