@@ -9,3 +9,9 @@
   Content-Type: application/json
 /sobremesa/quien-fue.pdf
   X-Robots-Tag: noindex
+/critter-derby/pick/
+  X-Robots-Tag: noindex
+/critter-derby/replay/
+  X-Robots-Tag: noindex
+/critter-derby/watch/
+  X-Robots-Tag: noindex
