@@ -132,6 +132,11 @@
   /* Paws vs Claws (secondary) */
   .sub { font-size:13px; text-transform:uppercase; letter-spacing:.5px; color:#8e8e9a; font-weight:700; margin:8px 0 12px; }
   .pvc { display:flex; gap:22px; align-items:center; background:#15151b; border:1px solid #23232c; border-radius:22px; padding:24px 26px; margin:0 0 30px; }
+  .derby-stores { display:flex; flex-wrap:wrap; gap:12px; margin:14px 0; align-items:center; }
+  .derby-stores .android { color:#111321; background:#ffda65; }
+  .derby-stores .android:hover { background:#ffebaa; text-decoration:none; }
+  .derby-browser { font-size:.94rem; color:#c1c1cd; }
+  @media(max-width:700px){ .derby-stores { justify-content:center; } }
   .pvc img.icon { width:88px; height:88px; border-radius:20px; }
   .pvc h2 { margin:0 0 4px; font-size:23px; color:#fff; } .pvc p { margin:0 0 10px; color:#b6b6c2; }
   .follow { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin:-34px 0 30px; color:#8e8e9a; font-size:14px; }
@@ -220,9 +225,12 @@
     <img class="icon" src="/critter-derby/icon.png" alt="Critter Derby app icon">
     <div style="flex:1">
       <h2>Critter Derby: 3D Marble Run</h2>
-      <p>Race up to 100 critter marbles down 3D coaster tracks. Can you beat 24 seconds on Glacier Slide? Play the browser challenge and send your time to a friend.</p>
-      <a class="btn btn-ghost" href="/critter-derby/play/?biome=glacier_slide&amp;beat=2400&amp;grid=42&amp;utm_source=dumhawk&amp;utm_medium=referral&amp;utm_campaign=glacier_24s_v1">Race a friend</a>
-      <a class="btn btn-ghost" href="/critter-derby/">Explore Critter Derby</a>
+      <p>Pick Loki, Nala or Midi. In Turbo Chaos, tilt your phone to cut inside the pack and tap to hop past a rival. Up to 100 marbles can race at once.</p>
+      <div class="derby-stores">
+        <a class="btn android" href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=derby_studio_v1&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_studio_v1">Get it on Google Play</a>
+        <a href="/critter-derby/">Explore the Android game</a>
+      </div>
+      <div class="derby-browser">Separate browser game · <a href="/critter-derby/play/?biome=glacier_slide&amp;beat=2400&amp;grid=42&amp;utm_source=dumhawk&amp;utm_medium=referral&amp;utm_campaign=glacier_24s_v1">Race a friend</a> on Glacier Slide</div>
     </div>
   </section>
   <section class="pvc">
