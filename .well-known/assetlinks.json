@@ -24,5 +24,17 @@
         "39:8A:4B:B0:97:62:60:9F:AD:ED:20:DA:7D:ED:9A:49:E0:B4:C4:69:A8:22:C4:1A:6A:AA:BF:80:44:76:44:1D"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "game.graftborn.app",
+      "sha256_cert_fingerprints": [
+        "A3:90:E0:83:CA:FF:BC:84:86:5D:CD:DD:C4:DE:DE:B3:1F:D7:B9:15:C7:D1:FD:F3:18:0B:8F:F6:E4:1A:6A:3D"
+      ]
+    }
   }
 ]

@@ -61,6 +61,11 @@ const STATIC = [
   { loc: `${SITE}/critter-derby/twitch/`, priority: "0.8", changefreq: "weekly" },
   { loc: `${SITE}/critter-derby/settle-it/`, priority: "0.8", changefreq: "weekly" },
   { loc: `${SITE}/critter-derby/privacy/`, priority: "0.2", changefreq: "yearly" },
+  // Graftborn: Step & Monster RPG
+  { loc: `${SITE}/graftborn/`, priority: "1.0", changefreq: "weekly" },
+  { loc: `${SITE}/graftborn/support`, priority: "0.3", changefreq: "monthly" },
+  { loc: `${SITE}/graftborn/privacy`, priority: "0.2", changefreq: "yearly" },
+  { loc: `${SITE}/graftborn/terms`, priority: "0.2", changefreq: "yearly" },
 ];
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>

@@ -45,3 +45,9 @@
 /critter-derby/pick/ /critter-derby/settle-it/ 200
 /critter-derby/replay/ /critter-derby/settle-it/ 200
 /critter-derby/watch/ /critter-derby/settle-it/ 200
+
+# Graftborn shortlinks
+/graft /graftborn/ 301
+/graft/* /graftborn/:splat 301
+/changeling /graftborn/ 301
+/changeling/* /graftborn/:splat 301
