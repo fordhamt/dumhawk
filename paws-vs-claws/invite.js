@@ -31,7 +31,7 @@
     const side = selected === "claws" ? "claws" : "paws";
     const other = side === "claws" ? "paws" : "claws";
     const text = "I’m Team " + teams[side] + " in Paws vs Claws. You’re Team " + teams[other] +
-      "! First to reach 10 on Platforms Landed in one run and send a screenshot wins.";
+      "! First to clear 10 gaps in one Endless run wins. Send a screenshot of your Crossed count!";
     const url = "https://dumhawk.com/paws-vs-claws/#" + side;
     const invitation = text + "\n" + url;
     reset();
