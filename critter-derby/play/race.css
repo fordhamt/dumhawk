@@ -185,3 +185,40 @@ progress{width:100%;height:.87em;accent-color:var(--yellow)}
   .winner>img{max-width:12cqh}.winner.champ>img{max-width:16cqh}
   #hint{max-width:min(375px,53cqw,calc(100% - var(--left) - var(--right) - 15em));left:calc(var(--left) + 3em);right:var(--right)}
 }
+
+/* For the two published video links, keep the featured Android mode
+   and the playable Turbo Chaos race together, with distinct controls. */
+#lobby.from-clip{display:grid;grid-template-rows:auto minmax(min-content,1fr) auto;gap:1.4cqh;overflow:auto;
+  background-image:linear-gradient(0deg,#081938 1%,#0c214ac9 27%,#0c214a26 72%),url(res/bg_home_pedestal.jpg)}
+.from-clip #ready{position:static;max-width:none;margin:0}
+.from-clip #ready h1{font-size:1.11em;color:white;text-shadow:0 2px 4px #071331}
+.from-clip .links{justify-content:center;gap:1.6em;margin-top:.72em}
+.from-clip .links button{width:auto;min-height:44px;font-size:.95em}
+.from-clip .credits{position:absolute;right:5%;bottom:max(3.3cqh,env(safe-area-inset-bottom));margin:0}
+#clip{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;align-self:stretch}
+#clipCast{display:flex;flex:1;align-items:end;justify-content:center;width:100%;min-height:4em;max-height:26cqh;margin-bottom:-.65em;z-index:1}
+#clipCast img{object-fit:contain;object-position:center bottom;width:39%;height:100%;max-height:26cqh;margin-inline:-2.5%;filter:drop-shadow(0 .38em .24em #0318396b)}
+#clipCast img:nth-child(2):not(:last-child){z-index:1;transform:scale(1.11);transform-origin:center bottom}
+#clipCast img:first-child{transform:rotate(-8deg)}
+#clipCast img:last-child{transform:rotate(8deg)}
+#clipCopy{background:linear-gradient(165deg,#244581f7,#102349 80%);border:2px solid #ffd370;border-radius:1.55em;padding:1.18em .9em .9em;
+  box-shadow:0 .32em 0 #0b1e41,0 .75em 1.5em #07132b59,inset 0 2px #ffffff33;width:100%}
+#clipTitle{font-size:1.65em;color:var(--gold)}
+#clipDetail{font-size:1em;line-height:1.26;margin:.42em auto .83em;max-width:32ch;text-wrap:balance}
+#clipCopy .store{display:flex;align-items:center;justify-content:center;min-height:48px;font-size:1.13em;
+  padding:.58em .4em;border:2px solid #fff1b1;border-radius:999px;box-shadow:0 4px #a95b0a,0 6px 9px #06143277}
+@media(max-height:650px){
+  #clipCopy{padding:.78em .65em .65em}
+  #clipTitle{font-size:1.45em}
+  #clipDetail{margin:.28em auto .55em}
+  #clipCast{max-height:19cqh}
+  #clipCast img{max-height:19cqh}
+}
+@media(orientation:landscape) and (max-height:540px){
+  #lobby.from-clip{grid-template: auto 1fr / 1fr 1fr;gap:1.6cqh 4cqw;padding-inline:max(4cqw,env(safe-area-inset-left),env(safe-area-inset-right))}
+  .from-clip header{grid-column:1/-1}
+  .from-clip #ready{align-self:center}
+  .from-clip .credits{position:static;display:inline-block;margin-top:.5em}
+  #clipCast,#clipCast img{max-height:23cqh}
+  #clipDetail{font-size:.93em}
+}

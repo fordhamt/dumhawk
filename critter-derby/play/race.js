@@ -39,9 +39,27 @@ referral.set('starter','loki');
 for(const key of ['ref','room','track','n','ghost','c','s','t','k','gift','club','creator']) {
   const v=params.get(key);if(v&&v.length<=256)referral.set(key,v);
 }
-const playLink=typeof window.derbyPlayUrl==='function'?window.derbyPlayUrl(referral):
+const clipMode=!cup&&location.pathname==='/critter-derby/play/'&&window.derbyShortMode?.(params);
+const playLink=typeof window.derbyPlayUrl==='function'?window.derbyPlayUrl(referral,clipMode?params:null):
  'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer='+encodeURIComponent(referral);
 for(const a of document.querySelectorAll('.store'))a.href=playLink;
+if(clipMode){
+  const sumo=clipMode==='sumo';
+  el('clipTitle').textContent=sumo?'Sumo Royale':'Pick your critter';
+  el('clipDetail').textContent=sumo?
+    'Knock your rivals out of the shrinking ring in the Android game.':
+    'Choose your racer in the Android game and take on your friends in a private room.';
+  for(const id of sumo?['griffin','dolphin']:['boba','loki','yuzu']){
+    const racer=new Image();
+    racer.alt='';
+    racer.src=resource('critter_'+id+'.webp');
+    el('clipCast').append(racer);
+  }
+  el('clipCopy').append(el('playStoreLink'));
+  el('loki').hidden=true;
+  el('lobby').classList.add('from-clip');
+  el('clip').hidden=false;
+}
 const sound=new Sound(), view=el('view'), stage=el('stage');
 const reduce=matchMedia('(prefers-reduced-motion:reduce)');
 const byId=new Map(),art=new Map();
@@ -63,8 +81,9 @@ function setTrack(key){
   track=key;seed=track===original&&challenge?Number(grid):randomGrid();
   scores=[];selectedRound=1;
   el('track').textContent=courses[track][0];
-  el('target').textContent=cup?'Chat Cup • Beat 26.14s':goal()?'Beat '+time(goal()):'⚡ Turbo Chaos';
+  el('target').textContent=cup?'Chat Cup • Beat 26.14s':goal()?'Beat '+time(goal()):clipMode?'Turbo Chaos in your browser':'⚡ Turbo Chaos';
   el('instructions').textContent=cup?'Two runs, same grid. After GO, tap HOP or steer to score.':'Drag to steer. Tap to hop. Or use ← → and Space.';
+  if(clipMode)el('instructions').textContent='Race as Loki. Drag to steer and tap to hop.';
 }
 
 function notice(text,sticky=false){

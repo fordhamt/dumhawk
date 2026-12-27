@@ -1,6 +1,18 @@
+// Older Shorts already link to Quick Play. Never turn a shared invitation
+// or an unrelated campaign into an app promotion.
+function derbyShortMode(params) {
+  if (params.get('utm_source') !== 'youtube_shorts' || params.get('utm_medium') !== 'short' ||
+      [...params].length !== 3) return null;
+  switch (params.get('utm_campaign')) {
+    case 'v01_asmr_pick_critter': return 'pick';
+    case 'v04_sumo_knockouts_9x16': return 'sumo';
+    default: return null;
+  }
+}
+
 // Keep the app's deep link inside referrer. Only fixed campaign pairs may
 // also appear on the listing URL. No storage, callbacks or analytics requests.
-function derbyPlayUrl(ref) {
+function derbyPlayUrl(ref, entry) {
   const link = new URL('https://play.google.com/store/apps/details?id=com.critterderby.app');
   const source = ref.get('utm_source');
   const campaign = ref.get('utm_campaign');
@@ -28,9 +40,11 @@ function derbyPlayUrl(ref) {
     ['web_settle_it', ['derby_settle_v1']],
     ['twitch', ['derby_host_v1']]
   ]);
-  if ((campaigns.get(source) || []).includes(campaign)) {
+  const clip = entry && derbyShortMode(entry) && source === 'youtube_shorts' &&
+    campaign === entry.get('utm_campaign') && medium === 'short';
+  if (clip || (campaigns.get(source) || []).includes(campaign)) {
     link.searchParams.set('utm_source', source);
-    if (['organic', 'referral', 'social'].includes(medium)) link.searchParams.set('utm_medium', medium);
+    if (clip || ['organic', 'referral', 'social'].includes(medium)) link.searchParams.set('utm_medium', medium);
     link.searchParams.set('utm_campaign', campaign);
   }
   link.searchParams.set('referrer', ref.toString());
