@@ -382,6 +382,9 @@ function position(){
       const x=clip(sx*w,55,w-55),y=clip((sy-.031)*h,Math.max(58,h*.115),h*.88);
       you.style.left=x+'px';you.style.top=y+'px';
       marked.push({x,y:y-13*scale,width:116*scale});
+      // The YOU tag is raised and clamped. Keep rival names clear of the
+      // projected racer and pointer as well, even near an edge of the screen.
+      marked.push({x:sx*w,y:sy*h+6*scale,width:36*scale,clearance:31*scale});
     }
   }else you.hidden=true;
   if(stats.canPickLane){
@@ -406,7 +409,7 @@ function position(){
     const first=r.id===stats.leaderId;
     const x=r.x, width=r.width, lift=23*scale;
     let y=r.y;
-    const overlaps=()=>marked.some(tag=>Math.abs(x-tag.x)<(width+tag.width)*.5&&Math.abs(y-tag.y)<lift);
+    const overlaps=()=>marked.some(tag=>Math.abs(x-tag.x)<(width+tag.width)*.5&&Math.abs(y-tag.y)<(tag.clearance??lift));
     if(overlaps()){y-=lift;if(overlaps())continue;}
     // Leave the standings, countdown, temporary callouts and minimap clear.
     if(y<Math.max(.115*h,88)||y<.44*h&&x<.45*w||
