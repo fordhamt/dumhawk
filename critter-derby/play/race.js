@@ -160,7 +160,7 @@ async function loadRace(){
   gl??=view.getContext('webgl2',{alpha:false,antialias:false,depth:true,powerPreference:'high-performance'});
   if(!gl||gl.isContextLost())throw new Error('WebGL 2 unavailable');
   size();
-  const module=engine?Promise.resolve(engine):load(new URL('derby.wasm?mix=1',root).href).then(v=>v.exports);
+  const module=engine?Promise.resolve(engine):load(new URL('derby.wasm?mix=2',root).href).then(v=>v.exports);
   const atlas=fetch(new URL('art.json?field=1',root)).then(r=>{
     if(!r.ok)throw new Error('Missing race art');
     return r.json();
@@ -267,18 +267,22 @@ lane.addEventListener('keydown',e=>{
   chooseLane(e.code==='Home'?0:e.code==='End'?1:stats.lane+step);
 });
 function callout(text,duration=1300){
-  alertUntil=performance.now()+duration;el('callout').textContent=text;el('callout').hidden=false;
+  const banner=el('callout');
+  alertUntil=performance.now()+duration;
+  if(banner.textContent!==text)banner.textContent=text;
+  banner.hidden=false;
 }
 function hop(){
   if(mode!=='race'||dialog||!stats?.canSteer)return;
   if(engine.hop()){
-    playerInput=true;stats=renderedHUD();sound.play('tap_wood_1',stats.action==='PARRY'?.675:.6425);callout(stats.action==='PARRY'?'PARRY!':'⚡ HOP!');
+    playerInput=true;stats=renderedHUD();sound.play('tap_wood_1',stats.action==='PARRY'?.675:.6425);
+    callout(stats.action==='PARRY'?'⚡ PERFECT BOING! NICE NUDGE!':'⚡ TURBO HOP BOOST!');
     updateStats(performance.now());
   }
 }
 function shift(direction){
   if(!engine.juke(direction))return false;
-  playerInput=true;callout('⚡ JUKE!');return true;
+  playerInput=true;callout(direction>0?'💨 SIDE JUKE RIGHT!':'💨 SIDE JUKE LEFT!');return true;
 }
 view.addEventListener('pointerdown',e=>{
   if(mode!=='race'||dialog||pointer||lanePointer!==null||e.button!==0)return;
@@ -356,17 +360,22 @@ function frame(now){
       drawCount=drawTime=0;
     }
     accum+=dt;clock=now;
-    let event=false;
+    let event=false,cue='';
     while(accum+1e-10>=fixed){
       step();accum-=fixed;
       sound.frame(engine);
       if(engine.hasEvents()){
         event=true;
+        // Read every fixed step, including steps between draws. The camera
+        // and the course determine which mobile alerts belong on screen.
+        cue=engine.sceneCue?.()||cue;
       }
       if(engine.finished())break;
     }
     if(event||now-lastHUD>=110||engine.finished()){
-      stats=renderedHUD();lastHUD=now;updateStats(now);
+      stats=renderedHUD();
+      if(cue&&!stats.canPickLane&&!stats.finished)callout(cue);
+      lastHUD=now;updateStats(now);
     }
     engine.draw(dt);position();
     if(stats.finished){settle();return;}
