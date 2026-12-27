@@ -54,6 +54,7 @@ const svgSound = document.querySelectorAll('.audio');
 const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
 const renderedHUD=()=>JSON.parse(engine.hud());
 const fixed=1/60;
+const qualifies=()=>playerInput||steered>=9;
 const goodTimes=()=>scores.filter(x=>x.played).map(x=>x.cs);
 const best=()=>goodTimes().length?Math.min(...goodTimes()):0;
 const goal=()=>track===original&&challenge?Number(beat):best();
@@ -63,7 +64,7 @@ function setTrack(key){
   scores=[];selectedRound=1;
   el('track').textContent=courses[track][0];
   el('target').textContent=cup?'Chat Cup • Beat 26.14s':goal()?'Beat '+time(goal()):'⚡ Turbo Chaos';
-  el('instructions').textContent=cup?'Two runs. Hop or steer to post a time.':'Drag to steer. Tap to hop. Or use ← → and Space.';
+  el('instructions').textContent=cup?'Two runs, same grid. After GO, tap HOP or steer to score.':'Drag to steer. Tap to hop. Or use ← → and Space.';
 }
 
 function notice(text,sticky=false){
@@ -437,7 +438,8 @@ function chip(racer,full=false){
 }
 function updateStats(now){
   const h=stats, line=el('rank');
-  el('phase').textContent=h.canPickLane?'🏁 GET READY':h.finishTime?'🏁 FINISHED':h.phase==='PHOTO_FINISH'?'📸 PHOTO':'🏁 RACING';
+  const racing=cup&&qualifies()?'✓ CUP RUN':'🏁 RACING';
+  el('phase').textContent=h.canPickLane?'🏁 GET READY':h.finishTime?'🏁 FINISHED':h.phase==='PHOTO_FINISH'?'📸 PHOTO':racing;
   el('timer').textContent=h.canPickLane?(cup?selectedRound+'/2':''):(h.finishTime??h.elapsed).toFixed(1)+'s';
   if(h.countdownDigit!==lastDigit){
     if(!h.countdownDigit){sound.play('countdown_go',1);callout('GO! GO! GO!',2000);}
@@ -488,8 +490,13 @@ function updateStats(now){
     const amount=Math.trunc(Math.abs(steer)*100)+'%';
     el('carve').textContent=steer<0?'◀ CARVING LEFT • '+amount:'CARVING RIGHT • '+amount+' ▶';
   }
-  el('hint').hidden=h.canPickLane||carving||hintDismissed||h.elapsed>6;
-  el('hint').querySelector('span').textContent=h.canPickLane?'Drag to choose your starting lane':tiltEnabled?'Tilt to steer • tap anywhere to hop':'Drag to steer • tap anywhere to hop';
+  if(cup){
+    el('hint').hidden=!h.canSteer||!!h.finishTime||carving||hintDismissed||qualifies();
+    el('hint').querySelector('span').textContent='Tap HOP or steer for a Cup time';
+  }else{
+    el('hint').hidden=h.canPickLane||carving||hintDismissed||h.elapsed>6;
+    el('hint').querySelector('span').textContent=h.canPickLane?'Drag to choose your starting lane':tiltEnabled?'Tilt to steer • tap anywhere to hop':'Drag to steer • tap anywhere to hop';
+  }
 }
 
 function panel(kind){
@@ -535,11 +542,12 @@ function settle(){
   el('racing').hidden=true;
   const me=stats.results.find(r=>r.id===stats.playerId);
   if(!me||stats.results.length!==stats.count)throw new Error('Incomplete finish');
-  const cs=Math.round(me.finishTime*100),played=playerInput||steered>=9;
+  const cs=Math.round(me.finishTime*100),played=qualifies();
   scores.push({cs,played,rank:me.rank});
   cupState(!played?'coast':scores.length===1?'score':'final');
-  el('place').textContent='FINISHED #'+me.rank+'!';
-  el('stats').replaceChildren(Object.assign(document.createElement('span'),{textContent:courses[track][0]}),
+  el('place').textContent=cup?(played?'CUP TIME RECORDED':'NO CUP TIME'):'FINISHED #'+me.rank+'!';
+  const label=cup?'Run '+selectedRound+'/2 • '+ordinal(me.rank)+' place':courses[track][0];
+  el('stats').replaceChildren(Object.assign(document.createElement('span'),{textContent:label}),
     Object.assign(document.createElement('span'),{textContent:'🏁 '+time(cs)}));
   const stage=el('winners');stage.replaceChildren();
   const results=[...stats.results].sort((a,b)=>a.rank-b.rank);
@@ -554,13 +562,16 @@ function settle(){
   }
   let result=el('summary'),detail=document.createElement('b');
   const target=currentTarget;
-  if(!played){
+  if(cup&&!played){
+    detail.textContent='Picking a lane alone doesn’t count.';
+    result.replaceChildren(detail,document.createElement('br'),'After GO, tap HOP or steer.'+(best()?' Best '+time(best()):''));
+  }else if(!played){
     detail.textContent='Coast run • no challenge time';
     result.replaceChildren(detail,document.createElement('br'),'Hop or steer during the race to post a time.');
   }else{
     const message=target?(cs===target?'Tied '+time(target):cs<target?'Beat '+time(target)+' by '+time(target-cs):time(cs-target)+' behind '+time(target)):'Time to beat • '+time(cs);
     detail.textContent=message;
-    result.replaceChildren(detail,document.createElement('br'),cup?'Run '+selectedRound+' / 2 • Best '+time(best()):'Best on this grid • '+time(best()));
+    result.replaceChildren(detail,document.createElement('br'),cup?'Cup best • '+time(best()):'Best on this grid • '+time(best()));
   }
   el('manual').hidden=true;el('challenge').textContent=best()?'Challenge':'Share track';
   el('retry').textContent=cup?(scores.length===1?'↻ RUN 2 OF 2':'↻ NEW CUP'):'↻ RUN IT BACK!';
