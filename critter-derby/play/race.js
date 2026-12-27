@@ -202,7 +202,8 @@ async function loadRace(){
   driver=createDriver(gl,art);globalThis.derbyGL=driver;
   engine.attach(stats.playerId,view.width,view.height);attached=true;
   engine.resetTilt();tilt=0;rotation=null;drawCount=drawTime=0;
-  engine.reduce(reduce.matches);engine.draw(1/60);el('meter').value=100;
+  // Match RaceGLRenderer's first frame before a previous timestamp exists.
+  engine.reduce(reduce.matches);engine.draw(.0083);el('meter').value=100;
   await nextFrame();
 }
 function cupState(page){
@@ -377,7 +378,9 @@ function frame(now){
       if(cue&&!stats.canPickLane&&!stats.finished)callout(cue);
       lastHUD=now;updateStats(now);
     }
-    engine.draw(dt);position();
+    // Match the app's animation clock. CameraDirector uses race time to catch
+    // up on delayed frames. Keep every physics step and sound command above.
+    engine.draw(clip(dt,.001,.05));position();
     if(stats.finished){settle();return;}
     raf=requestAnimationFrame(frame);
   }catch(e){fail(e);}
