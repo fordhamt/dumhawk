@@ -68,6 +68,7 @@ let scores=[],currentTarget=0,selectedRound=1,playerInput=false;
 let clock=0,accum=0,lastHUD=0,lastDigit=0,alertUntil=0,hintDismissed=false,highlighted='';
 let pointer=null,steer=0,keys=new Set(),steered=0,tiltEnabled=false,tilt=0,rotation=null;
 let renderScale=1,drawCount=0,drawTime=0;
+let detailed=false,keepLight=false;
 const svgSound = document.querySelectorAll('.audio');
 const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
 const renderedHUD=()=>JSON.parse(engine.hud());
@@ -153,14 +154,38 @@ function fail(e){
   el('lobby').hidden=false;el('race').disabled=false;el('race').textContent='RETRY';
   notice('The 3D race needs a recent browser with WebGL 2 and WebAssembly. Try reloading, or open Critter Derby on Google Play.',true);
 }
-view.addEventListener('webglcontextlost',e=>{e.preventDefault();fail(new Error('Graphics context lost'));});
+view.addEventListener('webglcontextlost',e=>{e.preventDefault();keepLight=true;fail(new Error('Graphics context lost'));});
 new ResizeObserver(()=>size()).observe(stage);
 
+function openScene(rich){
+  detailed=rich;
+  driver=createDriver(gl,art);globalThis.derbyGL=driver;
+  engine.sceneDetail?.(rich);
+  engine.attach(stats.playerId,view.width,view.height);attached=true;
+  // Match RaceGLRenderer's first frame before a previous timestamp exists.
+  engine.reduce(reduce.matches);engine.draw(.0083);
+}
+function prepareScene(){
+  // Use mobile MID only where the floating-point scene targets are supported.
+  // Keep the original mobile LOW path for older engines and slower devices.
+  if(!keepLight&&engine.sceneDetail&&gl.getExtension('EXT_color_buffer_float')){
+    try{
+      openScene(true);
+      if(gl.getError()===gl.NO_ERROR)return;
+    }catch(e){
+      if(gl.isContextLost())throw e;
+    }
+    keepLight=true;
+    engine.detach();attached=false;driver?.close();driver=null;
+    if(gl.isContextLost())throw new Error('Graphics context lost');
+  }
+  openScene(false);
+}
 async function loadRace(){
   gl??=view.getContext('webgl2',{alpha:false,antialias:false,depth:true,powerPreference:'high-performance'});
   if(!gl||gl.isContextLost())throw new Error('WebGL 2 unavailable');
   size();
-  const module=engine?Promise.resolve(engine):load(new URL('derby.wasm?mix=2',root).href).then(v=>v.exports);
+  const module=engine?Promise.resolve(engine):load(new URL('derby.wasm?mix=3',root).href).then(v=>v.exports);
   const atlas=fetch(new URL('art.json?field=1',root)).then(r=>{
     if(!r.ok)throw new Error('Missing race art');
     return r.json();
@@ -199,11 +224,8 @@ async function loadRace(){
   el('loadName').textContent=stats.courseName;
   el('loadDetail').textContent=stats.layout+' • '+stats.count+' racers';
   el('meter').value=85;await nextFrame();
-  driver=createDriver(gl,art);globalThis.derbyGL=driver;
-  engine.attach(stats.playerId,view.width,view.height);attached=true;
   engine.resetTilt();tilt=0;rotation=null;drawCount=drawTime=0;
-  // Match RaceGLRenderer's first frame before a previous timestamp exists.
-  engine.reduce(reduce.matches);engine.draw(.0083);el('meter').value=100;
+  prepareScene();el('meter').value=100;
   await nextFrame();
 }
 function cupState(page){
@@ -353,10 +375,12 @@ function frame(now){
   if(dialog||mode!=='race')return;
   try{
     const dt=clock?clip((now-clock)/1000,0,.45):fixed;
-    // Keep 60 Hz physics independent of delayed draws. Lower only the backbuffer
-    // after sustained slow frames. The HUD, controls and renderer viewport stay aligned.
+    // Change graphics only. Preserve 60 Hz physics and the current camera.
     drawCount++;drawTime+=dt;
     if(drawTime>=1.4){
+      if(detailed&&drawCount/drawTime<36){
+        engine.sceneDetail(false);detailed=false;keepLight=true;
+      }
       if(drawCount/drawTime<24&&renderScale>.66){renderScale=Math.max(.66,renderScale*.82);size();}
       drawCount=drawTime=0;
     }
