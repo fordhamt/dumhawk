@@ -115,6 +115,7 @@ background:linear-gradient(92deg,#ff5fb6,#9b8cff 45%,#41b6e6);-webkit-background
 background:linear-gradient(90deg,#db3eb1,#41b6e6);box-shadow:0 12px 30px rgba(219,62,177,.40)}
 .btn-primary:hover{text-decoration:none;opacity:.95}
 .appstore{line-height:0}.appstore img{height:54px;width:auto}
+#play-badge img{height:80px;margin:-13px 0}
 .trust{margin:16px 0 0;color:#c4c0d4;font-size:14px}
 .rating{margin:4px 0 0;font-size:14px;color:#ded9ef}
 .rating b{color:#ffcf74}
@@ -169,7 +170,25 @@ footer a{color:#a9a9b8}
 #copy-round{border:1px solid #9872cc;background:#261a40;color:#ffdf89}
 #round-status{font-size:14px;margin:6px auto}
 #round-link{max-width:100%;width:390px;font:inherit;padding:8px}
-@media(max-width:370px){.audience button{font-size:14px;padding:8px 10px}}
+@media(max-width:420px){
+  .wrap{padding:16px 16px 48px}
+  .nav{margin-bottom:18px}
+  .brand-lockup{margin-bottom:14px}
+  .audience{margin-bottom:14px}
+  .round-how{margin:12px auto 14px;line-height:1.5}
+  .hero .cta{gap:8px}
+  .hero .appstore{display:inline-flex;align-items:center;min-height:48px}
+  .hero .appstore img{height:44px}
+  #play-badge img{height:65px;margin:-10px 0}
+}
+@media(max-width:370px){
+  .nav .home[href="/"]{display:none}
+  .nav .logo{font-size:16px;gap:6px}
+  .nav a[lang="es"]{font-size:13px}
+  .audience button{font-size:14px;padding:8px 10px}
+  .hero .appstore img{height:40px}
+  #play-badge img{height:59px;margin:-9px 0}
+}
 @media(forced-colors:active){.audience [aria-pressed="true"]{outline:2px solid ButtonText}h1{-webkit-text-fill-color:CanvasText}}
 </style>
 </head>
@@ -210,7 +229,7 @@ footer a{color:#a9a9b8}
 <img src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store" height="54">
 </a>
 <a class="appstore" id="play-badge" href="https://play.google.com/store/apps/details?id=com.onlyfloofs.app&amp;utm_source=dumhawk&amp;utm_medium=referral&amp;utm_campaign=of_landing&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dreferral%26utm_campaign%3Dof_landing" aria-label="Get Only Floofs on Google Play">
-<img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="54" style="height:80px;margin:-13px 0">
+<img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="54">
 </a>
 </div>
 <p class="trust">Free to download. Browse without an account. Optional in-app purchases.</p>
