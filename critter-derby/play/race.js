@@ -66,6 +66,9 @@ const byId=new Map(),art=new Map();
 let engine,gl,driver,attached=false,track=original,seed,mode='lobby',dialog='',stats,cam=0,raf=0;
 let scores=[],currentTarget=0,selectedRound=1,playerInput=false;
 let clock=0,accum=0,lastHUD=0,lastDigit=0,alertUntil=0,hintDismissed=false,highlighted='';
+let lastRank=null;
+const pacePin=document.createElement('i');
+pacePin.id='pacePin';
 let pointer=null,steer=0,keys=new Set(),steered=0,tiltEnabled=false,tilt=0,rotation=null;
 let renderScale=1,drawCount=0,drawTime=0;
 let detailed=false,keepLight=false;
@@ -242,12 +245,14 @@ async function start(){
   if(cup&&scores.length===2)scores=[];
   selectedRound=scores.length+1;
   currentTarget=goal();steered=0;playerInput=false;
-  lastHUD=lastDigit=cam=accum=alertUntil=0;highlighted='';hintDismissed=false;
+  lastHUD=lastDigit=cam=accum=alertUntil=0;highlighted='';hintDismissed=false;lastRank=null;
   try{
     await nextFrame();await loadRace();
     mode='race';cupState(selectedRound===1?'run':'rematch');
     el('loading').hidden=el('lobby').hidden=true;el('racing').hidden=false;
     el('mini').replaceChildren(Object.assign(document.createElement('span'),{textContent:'🏁'}));
+    if(currentTarget>100)el('mini').append(pacePin);
+    el('condition').classList.remove('timed');
     el('condition').textContent='⚡ TURBO CHAOS • '+('★'.repeat(({CHILL:1,CLASSIC:2,WILD:3,MAYHEM:4})[stats.difficulty]||2))+' • '+(conditions[stats.condition]||'');
     sound.resume();updateStats(performance.now());position();
     clock=0;raf=requestAnimationFrame(frame);
@@ -485,14 +490,26 @@ function chip(racer,full=false){
   row.className='racer'+(entry.player?' me':'');
   const rank=document.createElement('i');rank.textContent=racer.rank;
   const icon=new Image();icon.src=resource(entry.texture+'.webp');icon.alt='';
-  const name=document.createElement('span');name.textContent=entry.name;
-  row.append(rank,icon,name);
+  const name=document.createElement('span');name.textContent=full?entry.name:entry.name.slice(0,8);
+  if(full||!entry.player)row.append(rank);
+  row.append(icon,name);
   if(full){
     const right=document.createElement('b');right.textContent=racer.finishTime?time(Math.round(racer.finishTime*100)):Math.round(racer.progress*100)+'%';row.append(right);
   }else if(entry.player){
-    const place=document.createElement('strong');place.textContent=ordinal(racer.rank).toUpperCase();row.append(place);
+    const place=document.createElement('strong'),total=document.createElement('small');
+    place.textContent=ordinal(racer.rank).toUpperCase();
+    total.textContent=' / '+stats.count;
+    if(lastRank!==null&&lastRank!==racer.rank)place.className=racer.rank<lastRank?'gained':'lost';
+    place.append(total);row.append(place);
   }
   return row;
+}
+// Timed links contain a goal, not a recording. Match GhostPaceEvaluator's
+// TargetPace fallback using the simulation clock, even when rendering stalls.
+function paceProgress(elapsed,centiseconds){
+  const seconds=Math.fround(centiseconds/100);
+  if(!Number.isFinite(elapsed)||elapsed<=0||!Number.isFinite(seconds)||seconds<=.1)return 0;
+  return Math.min(1,Math.fround(Math.fround(elapsed)/seconds));
 }
 function updateStats(now){
   const h=stats, line=el('rank');
@@ -514,13 +531,20 @@ function updateStats(now){
   if(h.canPickLane)showLane(h.lane);
   el('count').textContent=h.countdownDigit||'';
   el('condition').hidden=h.elapsed>2.8&&!currentTarget;
-  if(h.elapsed>2.8&&currentTarget)el('condition').textContent='🏁 BEAT '+time(currentTarget);
+  if(currentTarget>100){
+    pacePin.style.top=(8+paceProgress(h.elapsed,currentTarget)*84)+'%';
+    if(h.elapsed>2.8&&!el('condition').classList.contains('timed')){
+      el('condition').classList.add('timed');
+      el('condition').textContent='TARGET PACE • '+time(currentTarget);
+    }
+  }
   const sorted=h.runners.slice().sort((a,b)=>a.rank-b.rank);
   const from=clip(h.rank-2,0,sorted.length-3),close=sorted.slice(from,from+3);
   const key=close.map(r=>r.id+r.rank).join('|');
   if(key!==highlighted){
     highlighted=key;line.replaceChildren(...close.map(r=>chip(r)));
-    const more=document.createElement('div');more.textContent='▾ +'+(sorted.length-3)+'  •  '+h.rank+' / '+h.count;
+    lastRank=h.rank;
+    const more=document.createElement('div');more.textContent='▾ +'+(sorted.length-3);
     more.style.cssText='padding:.25em .6em;font-size:.9em;color:#a2c0e5';line.append(more);
   }
   if(lastLeader!==h.leaderId){
@@ -532,13 +556,12 @@ function updateStats(now){
   const mini=el('mini');
   for(const r of sorted){
     let p=el('pin'+r.id);
-    const me=r.id===h.playerId,hero=me||r.rank===1;
+    const me=r.id===h.playerId,first=r.rank===1;
     if(!p){p=document.createElement('div');p.id='pin'+r.id;mini.append(p);}
     p.hidden=r.rank>18&&!me;
-    p.className='pin'+(hero?' hero':'')+(r.rank===1&&!me?' first':'');
+    p.className='pin'+(me?' hero':'')+(first?' first':'');
     p.style.top=(8+clip(r.progress,0,1)*84)+'%';
-    if(hero&&!p.firstChild){const img=new Image();img.src=resource(byId.get(r.id).texture+'.webp');img.alt='';p.append(img);}
-    if(!hero&&p.firstChild)p.replaceChildren();
+    if(me&&!p.firstChild){const img=new Image();img.src=resource(byId.get(r.id).texture+'.webp');img.alt='';p.append(img);}
   }
   if(now>alertUntil)el('callout').hidden=true;
   el('hop').disabled=!h.canSteer;el('hop').querySelector('span').textContent=h.hopCooldown>.01?h.hopCooldown.toFixed(1):'HOP!';
