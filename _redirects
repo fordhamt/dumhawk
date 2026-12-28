@@ -7,6 +7,9 @@
 /floofs/* /only-floofs/:splat 301
 /onlyfloofs /only-floofs/ 301
 /onlyfloofs/* /only-floofs/:splat 301
+# Keep shared photo challenges on the web even with Android App Links installed.
+/only-floofs/photo-challenge/ /only-floofs/ 200
+/only-floofs/photo-challenge /only-floofs/ 200
 /derby /critter-derby/ 301
 /derby/* /critter-derby/:splat 301
 /critterderby /critter-derby/ 301
