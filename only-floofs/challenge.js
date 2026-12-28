@@ -23,8 +23,13 @@
   ];
   const byId = id => document.getElementById(id);
   const enter = byId('enter-mode'), vote = byId('vote-mode');
-  const shareUrl = 'https://dumhawk.com/only-floofs/#challenge-friend';
-  const isOwner = () => ['#challenge', '#challenge-friend'].includes(location.hash);
+  // The Android app claims the home path. A separate web path keeps the
+  // prompt visible even when a messenger drops the fragment.
+  const sharePath = '/only-floofs/photo-challenge/';
+  const shareUrl = 'https://dumhawk.com' + sharePath;
+  const friend = () => location.hash === '#challenge-friend' ||
+    (location.pathname === sharePath || location.pathname === sharePath.slice(0, -1));
+  const isOwner = () => location.hash === '#challenge' || (friend() && location.hash !== '#vote');
   let timer;
 
   function prompt() {
@@ -58,7 +63,7 @@
       byId('vote-intro').hidden = owner;
       byId('round-status').textContent = '';
       byId('round-link').hidden = true;
-      const campaign = location.hash === '#challenge-friend' ? 'of_theme_friend' : 'of_theme';
+      const campaign = friend() ? 'of_theme_friend' : 'of_theme';
       for (const [a,original] of links) {
         const url = new URL(original);
         const q = url.searchParams;
