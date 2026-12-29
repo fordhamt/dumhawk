@@ -7,11 +7,8 @@
 // loads; this serves everyone else (desktop, Android, browsers, link-preview and
 // search bots) and returns a true 200.
 //
-// DESIGN: a phone-sized "bite" first — one tidy card: a small Only Floofs wordmark
-// up top (the app icon, not the umbrella DUMHAWK mark), the pet photo with its name
-// + love overlaid, and the official App Store badge. The brand name appears exactly
-// ONCE (the header) so it reads clean, not spammy.
-//
+// The card starts at the top of the page on short phones. The photo, the
+// opt-in share control and both stores are reachable before related pets.
 // Robustness: the pet is the whole point, so we retry the fetch and never cache the
 // no-pet fallback, so a shared pet can't freeze on the generic page.
 //
@@ -237,9 +234,17 @@ function page(post, canonical, related = [], rawOg = false) {
   // a UA-picked badge would be frozen for whichever platform hit the URL
   // first. Two badges is cache-safe and correct for desktop too.
   const stores = storeUrls("of_post");
+  const forwarded = storeUrls("of_post_shared");
   const PLAY_BADGE = "https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png";
-  const store = `<a class="store" id="app-store-link" href="${esc(stores.ios)}" aria-label="Download Only Floofs on the App Store"><img src="${BADGE}" alt="Download on the App Store"></a>`
-    + `<a class="store" id="play-store-link" href="${esc(stores.android)}" aria-label="Get Only Floofs on Google Play"><img src="${PLAY_BADGE}" alt="Get it on Google Play" style="height:60px;margin:-10px 0"></a>`;
+  const store = `<div class="stores">
+    <a class="store" id="app-store-link" href="${esc(stores.ios)}" data-forwarded="${esc(forwarded.ios)}" aria-label="Download Only Floofs on the App Store"><img src="${BADGE}" alt="Download on the App Store"></a>
+    <a class="store" id="play-store-link" href="${esc(stores.android)}" data-forwarded="${esc(forwarded.android)}" aria-label="Get Only Floofs on Google Play"><img src="${PLAY_BADGE}" alt="Get it on Google Play"></a>
+  </div>`;
+  const share = post && (post.imageURL || post.thumbURL) ? `
+    <button type="button" id="share-post" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M6 10H4v10h16V10h-2"/></svg>
+      <span>Share</span>
+    </button>` : "";
 
   // ---- The substance Google was missing -------------------------------------
   // A real <h1>, the owner's caption, and a plain-English factual line. All built
@@ -260,7 +265,6 @@ function page(post, canonical, related = [], rawOg = false) {
     ${caption ? `<blockquote class="cap">${esc(caption)}</blockquote>` : ""}
     ${facts.length ? `<p class="facts">${esc(facts.join(" "))}</p>` : ""}
     ${bio ? `<p class="bio">${esc(bio)}</p>` : ""}
-    <p class="love">${hearts} hearts from the Only Floofs community.</p>
   </section>` : "";
 
   // Pinterest "Save" — pet photos are catnip on Pinterest (a visual search engine
@@ -291,25 +295,32 @@ function page(post, canonical, related = [], rawOg = false) {
 
   const card = post ? `
   <div class="card">
-    <div class="brand"><img src="${ICON}" alt="" width="30" height="30"><span>Only Floofs</span></div>
+    <header>
+      <a class="brand" href="/only-floofs/"><img src="${ICON}" alt="" width="30" height="30"><span>Only Floofs</span></a>
+      ${share}
+    </header>
+    ${share ? `<div id="share-status" role="status"></div><input id="share-url" aria-label="Public post link" readonly hidden>` : ""}
     <div class="frame${clip ? " clip-frame" : ""}">
       ${clip ? `<video id="zoomie-video" class="photo clip-video" src="${esc(clip)}" poster="${esc(photo)}" autoplay muted loop playsinline width="1080" height="1920" aria-label="${esc(photoAlt)}"></video>
-      <button type="button" id="unmute-btn" class="unmute-pill" aria-label="Toggle sound">Tap for sound</button>`
+      <button type="button" hidden id="unmute-btn" class="unmute-pill" aria-label="Toggle sound">Tap for sound</button>`
              : `<img class="photo" src="${esc(photo)}" alt="${esc(photoAlt)}" width="360" height="360" data-pin-description="${esc(pinDesc)}">`}
       <div class="scrim"></div>
       <div class="meta">
         <div class="name">${esc(name)}</div>
-        <div class="stats"><span>${HEART}<b>${hearts}</b></span></div>
+        <div class="stats"><span>${HEART}<b aria-label="${esc(hearts)} hearts">${esc(hearts)}</b></span></div>
       </div>
     </div>
-    ${store}
-    <p class="sub">Tap to meet ${esc(name)} and thousands more pets.</p>
-    ${pin}
-    ${reddit}
+    <div class="download">
+      <p class="invitation">Vote in today’s pet matchups in the app.</p>
+      ${store}
+      <p class="sub">After installing, tap the original link again to find <bdi>${esc(name)}</bdi>.</p>
+    </div>
+    <div class="community">${pin}${reddit}</div>
   </div>` : `
   <div class="card">
     <div class="brand"><img src="${ICON}" alt="" width="30" height="30"><span>Only Floofs</span></div>
-    <h1 class="headline">Meet the cutest pets on the internet.</h1>
+    <h1 class="headline">This post is unavailable.</h1>
+    <p class="sub">Try again later or <a href="/only-floofs/">explore Only Floofs</a>.</p>
     ${store}
     ${reddit}
   </div>`;
@@ -324,7 +335,7 @@ function page(post, canonical, related = [], rawOg = false) {
 <meta name="author" content="Paul Fordham">
 <meta name="robots" content="${robots}">
 <link rel="canonical" href="${esc(canonical)}">
-<meta name="apple-itunes-app" content="app-id=${APP_ID}, app-clip-bundle-id=com.onlyfloofs.app.Clip, app-argument=${esc(canonical)}">
+${post ? `<meta name="apple-itunes-app" content="app-id=${APP_ID}, app-clip-bundle-id=com.onlyfloofs.app.Clip, app-argument=${esc(canonical)}">` : ""}
 <meta property="og:site_name" content="Only Floofs">
 <meta property="og:title" content="${esc(cardTitle)}">
 <meta property="og:description" content="${esc(desc)}">
@@ -344,37 +355,52 @@ ${clip ? `<meta property="og:video" content="${esc(clip)}">
 ${ld ? `<script type="application/ld+json">${ldJson(ld)}</script>` : ""}
 ${crumbs ? `<script type="application/ld+json">${ldJson(crumbs)}</script>` : ""}
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%}
+*{box-sizing:border-box}html,body{margin:0}html{background:#0b0b0f}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #5af1ce;outline-offset:4px}
 body{font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#f2f2f7;
  background:
   radial-gradient(900px 500px at 50% -10%, rgba(219,62,177,.22), transparent 60%),
   radial-gradient(700px 460px at 50% 4%, rgba(65,182,230,.14), transparent 55%),
   #0b0b0f;
- min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px}
-.card{width:100%;max-width:360px;text-align:center}
-.brand{display:inline-flex;align-items:center;gap:9px;margin-bottom:16px}
+ min-height:100vh;min-height:100svh;padding:14px max(16px,env(safe-area-inset-right)) 32px max(16px,env(safe-area-inset-left));overflow-wrap:anywhere}
+.col{width:100%;max-width:390px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.card{text-align:center;min-width:0}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.brand{display:inline-flex;align-items:center;gap:9px;min-height:44px}
 .brand img{width:30px;height:30px;border-radius:8px}
-.brand span{font-size:16px;font-weight:800;letter-spacing:.2px;color:#fff}
-.frame{position:relative;border-radius:24px;overflow:hidden;border:1px solid rgba(255,255,255,.08);box-shadow:0 22px 60px rgba(0,0,0,.55)}
+.brand span{font-size:17px;font-weight:800;letter-spacing:-.4px;color:#fff}
+#share-post{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#342a40;color:#fff;
+ border:1px solid #ffffff38;min-height:44px;padding:0 14px;font:inherit;font-size:14px;font-weight:650;border-radius:999px;cursor:pointer}
+#share-post:hover{background:#483959}
+#share-status:not(:empty){margin:0 0 10px;color:#8af7de;font-size:14px}
+#share-url{margin:0 0 14px;padding:10px;background:#211b29;border:1px solid #cbaceb;border-radius:8px;color:white;width:100%;font:inherit}
+.frame{position:relative;overflow:hidden;border-radius:24px;border:1px solid #ffffff20;background:#16131c}
 .frame.clip-frame{background:#000}
-.photo{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
 .photo.clip-video{aspect-ratio:9/16;max-height:76vh;width:100%;object-fit:contain;background:#000}
 .unmute-pill{position:absolute;top:14px;right:14px;z-index:3;border:1px solid rgba(255,255,255,.25);background:rgba(15,15,22,.72);color:#fff;font:600 13px/1 -apple-system,BlinkMacSystemFont,sans-serif;padding:9px 13px;border-radius:999px;cursor:pointer;backdrop-filter:blur(8px)}
 .unmute-pill:hover{background:rgba(25,25,36,.88)}
+.photo{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain}
 .scrim{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 46%,rgba(0,0,0,.82))}
 .meta{position:absolute;left:16px;right:16px;bottom:14px;text-align:left}
-.name{font-size:27px;font-weight:800;letter-spacing:-.3px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.55);margin-bottom:7px}
+.name{font-size:clamp(21px,6vw,28px);line-height:1.11;font-weight:800;letter-spacing:-.5px;color:#fff;text-shadow:0 2px 12px #000b;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:7px}
 .stats{display:flex;gap:16px;font-size:14px;color:#fff}
 .stats span{display:inline-flex;align-items:center;gap:5px}
 .stats .ic{width:15px;height:15px;display:block}
 .stats b{font-weight:800}
 .headline{font-size:24px;font-weight:800;letter-spacing:-.3px;color:#fff;margin:18px 0 4px}
-.store{display:inline-block;margin-top:18px;line-height:0}
-.store img{height:52px;width:auto}
-.sub{margin:12px 0 0;color:#9a93ad;font-size:12.5px}
-a{color:#b9a3ff;text-decoration:none}
-.col{display:flex;flex-direction:column;align-items:center;gap:24px;width:100%;max-width:360px}
-.pin{display:inline-block;margin-top:9px;color:#b9a3ff;font-size:12.5px}
+.stores{display:flex;align-items:center;justify-content:center}
+.store{display:flex;justify-content:center;align-items:center;min-height:44px;min-width:0;border-radius:8px}
+.store img{display:block;width:100%;height:auto}
+#app-store-link{width:132px;max-width:43%}
+#play-store-link{width:171px;max-width:56%}
+.invitation{margin:15px 0 0;font-size:16px;line-height:1.35;font-weight:700;text-wrap:balance}
+.sub,.pin{margin:0;color:#c7c1d5;font-size:13px;line-height:1.45;text-wrap:balance}
+a{color:#d4c5ff;text-decoration:none}
+a:hover{text-decoration:underline}
+.community{display:flex;gap:4px 16px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.community a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:#d4c5ff}
 .more{width:100%;text-align:center}
 .more-h{font-size:12px;color:#9a93ad;margin-bottom:10px;text-transform:uppercase;letter-spacing:.07em}
 .more-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -390,8 +416,33 @@ a{color:#b9a3ff;text-decoration:none}
  color:#e6e2f0;font-size:15px;font-style:italic}
 .facts{margin:0 0 6px;color:#b9b3c7;font-size:13.5px}
 .bio{margin:0 0 6px;color:#b9b3c7;font-size:13.5px}
-.love{margin:0;color:#9a93ad;font-size:12.5px}
-</style></head><body><main class="col">${card}${about}${more}</main><script>(function(){var v=document.getElementById("zoomie-video"),b=document.getElementById("unmute-btn");if(v&&b){var sync=function(){b.textContent=v.muted?"Tap for sound":"Sound on";};b.addEventListener("click",function(){v.muted=!v.muted;if(!v.muted){v.play().catch(function(){});}sync();});sync();}var ref=new URLSearchParams(location.search).get("ref");if(!ref||!/^[A-Z0-9]{4,12}$/i.test(ref))return;ref=ref.toUpperCase();
+.about{border-top:1px solid #ffffff26;padding-top:18px;min-width:0}
+.more-links a{display:inline-flex;min-height:44px;align-items:center}
+@media(max-height:680px){
+ body{padding-top:6px}
+ header{margin-bottom:6px}
+ .invitation{margin-top:10px;font-size:14px}
+}
+@media(min-width:740px),(min-width:534px) and (max-height:460px){
+ body{padding-top:clamp(12px,5vh,56px)}
+ .col.post{max-width:870px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px clamp(14px,3vw,36px)}
+ .post .card{display:contents}
+ .post header{grid-column:1/-1;margin:0}
+ .post #share-status:empty{display:none}
+ .post #share-status,.post #share-url{grid-column:1/-1;text-align:right;margin:0}
+ .post .frame{grid-column:1;grid-row:span 4;align-self:start}
+ .post .download,.post .community,.post .about,.post .more{grid-column:2;min-width:0}
+ .post .invitation{margin-top:0}
+ .post .community{order:1;align-self:start;margin:0}
+ .post .more-grid{max-width:330px;margin:auto}
+}
+@media(min-width:534px) and (max-height:460px){
+ body{padding-block:5px 18px}
+ .col.post{max-width:720px;grid-template-columns:minmax(0,1fr) minmax(260px,1.2fr);gap:8px 14px}
+ .post .frame{width:min(100%,calc(100svh - 66px));justify-self:center}
+ .post .about{padding-top:10px}
+}
+</style></head><body><main class="col${post ? " post" : ""}">${card}${about}${more}</main>${share ? '<script src="/only-floofs/post-share.js?v=1" defer></script>' : ""}${clip ? '<script>(function(){var v=document.getElementById("zoomie-video"),b=document.getElementById("unmute-btn");if(v&&b){b.hidden=false;var sync=function(){b.textContent=v.muted?"Tap for sound":"Sound on";};b.addEventListener("click",function(){v.muted=!v.muted;if(!v.muted){v.play().catch(function(){});}sync();});sync();}})();</script>' : ""}<script>(function(){var ref=new URLSearchParams(location.search).get("ref");if(!ref||!/^[A-Z0-9]{4,12}$/i.test(ref))return;ref=ref.toUpperCase();
   var play = document.getElementById("play-store-link");
   if (play) {
     var url = new URL(play.href);
@@ -416,6 +467,14 @@ a{color:#b9a3ff;text-decoration:none}
       : c.replace(/app-argument=[^,]*/, "app-argument=" + arg.href));
   }
 })();</script></body></html>`;
+}
+
+// Public endpoints already filter posts. Never display or forward a response
+// that explicitly says the pet or post is unavailable.
+function visible(post) {
+  return post && !post.isPrivate && !post.petPrivate && !post.pet?.isPrivate &&
+    !post.hidden && !post.ghosted && !post.suspended && !post.duplicateOf &&
+    !post.deleted && !post.deletedAt && (post.moderation == null || post.moderation === "approved");
 }
 
 async function fetchPost(id) {
@@ -449,6 +508,7 @@ async function fetchRelated(post, excludeId, want = 6) {
     if (!Array.isArray(batch)) return [];
     const out = [];
     for (const p of batch) {
+      if (!visible(p)) continue;
       const pid = p.id || p.postId;
       if (!pid || pid === excludeId) continue;
       const sp = String(p.species || p.pet?.species || "").toLowerCase();
@@ -472,7 +532,10 @@ async function dailyPage(post, key, canonical, ref) {
     } catch {}
   }
   const stores = storeUrls("of_matchup");
-  const valid = !!(pair && pair.matchupId === key && pair.a?.id === post && pair.b?.id);
+  const count = n => Number.isSafeInteger(n) && n >= 0;
+  const valid = !!(pair && pair.matchupId === key && pair.a?.id === post &&
+    pair.b?.id && pair.b.id !== post && typeof pair.closed === "boolean" &&
+    (!pair.closed || (count(pair.aVotes) && count(pair.bVotes))));
   const link = new URL(canonical);
   link.searchParams.set("matchup", key);
   if (ref && /^[\w-]{1,64}$/.test(ref)) link.searchParams.set("ref", ref);
@@ -484,19 +547,23 @@ async function dailyPage(post, key, canonical, ref) {
       (pair.closed ? "<strong>" + esc(votes) + (votes === 1 ? " vote" : " votes") + "</strong>" : "") + "</article>";
   };
   const title = valid ? name(pair.a) + " vs " + name(pair.b) : "This matchup is unavailable";
-  const prompt = !valid ? "The link may have expired or a photo is no longer public."
-    : !pair.closed ? "Open this link in Only Floofs to vote. Guests can play too."
-    : pair.aVotes === pair.bVotes ? "Final result · A draw"
-    : "Winner · " + name(pair.aVotes > pair.bVotes ? pair.a : pair.b);
+  const prompt = !valid
+    ? '<p>This pair could not be loaded. Try again later or <a href="/only-floofs/champions">see past winners</a></p>'
+    : !pair.closed
+      ? '<p><strong>Who’s your pick?</strong> Tell your friend, then check this page tomorrow for the result.</p>' +
+        '<p>Guests can vote in Only Floofs. After installing, tap the original invitation again. ' +
+        'Older versions may show just one photo.</p>'
+      : '<p><strong>' + (pair.aVotes === pair.bVotes ? "Final result · A draw"
+        : "Winner · " + name(pair.aVotes > pair.bVotes ? pair.a : pair.b)) + '</strong></p>';
   const html = '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">' +
-    '<meta name="apple-itunes-app" content="app-id=' + APP_ID + ', app-argument=' + esc(link.href) + '">' +
+    (valid ? '<meta name="apple-itunes-app" content="app-id=' + APP_ID + ', app-argument=' + esc(link.href) + '">' : '') +
     '<title>' + title + ' · Only Floofs</title><meta property="og:title" content="' + title + ' · Only Floofs">' +
     '<style>body{margin:0;background:#fff5ed;font:17px/1.5 system-ui;color:#35172c;text-align:center}' +
-    'main{max-width:600px;margin:6vh auto;padding:18px}section{display:flex;gap:14px}article{flex:1;min-width:0;background:white;border-radius:24px;padding:8px 8px 16px}img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:18px}h2{font-size:20px;margin:8px 0}h1,h2{overflow-wrap:anywhere}b{color:#ad135c}a{background:#941050;color:white;padding:12px 20px;margin:5px;border-radius:40px;text-decoration:none;display:inline-block;font-weight:700}</style></head>' +
+    'main{max-width:600px;margin:6vh auto;padding:18px}section{display:flex;gap:14px}article{flex:1;min-width:0;background:white;border-radius:24px;padding:8px 8px 16px}img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:18px}h2{font-size:20px;margin:8px 0}h1,h2{overflow-wrap:anywhere}b{color:#ad135c}p a{color:#941050}main>a{background:#941050;color:white;padding:12px 20px;margin:5px;border-radius:40px;text-decoration:none;display:inline-block;font-weight:700}</style></head>' +
     '<body><main><b>Only Floofs · Daily Matchup</b><h1>' + title + '</h1>' +
     (valid ? '<section>' + tile(pair.a, pair.aVotes) + tile(pair.b, pair.bVotes) + '</section>' : '') +
-    '<p>' + prompt + '</p><a href="' + esc(stores.ios) + '">App Store</a><a href="' + esc(stores.android) + '">Google Play</a></main></body></html>';
+    prompt + '<a href="' + esc(stores.ios) + '">App Store</a><a href="' + esc(stores.android) + '">Google Play</a></main></body></html>';
   return new Response(html, { status: valid ? 200 : 404, headers: {
     "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store",
     "referrer-policy": "no-referrer",
@@ -508,7 +575,8 @@ export const onRequestGet = async ({ params, request }) => {
   const canonical = `${SITE}/only-floofs/p/${encodeURIComponent(id || "")}`;
   const query = request?.url && new URL(request.url).searchParams;
   if (id && query?.has("matchup")) return dailyPage(id, query.get("matchup"), canonical, query.get("ref"));
-  const post = id ? await fetchPost(id) : null;
+  const found = id ? await fetchPost(id) : null;
+  const post = visible(found) && (found.id || found.postId) === id ? found : null;
   const related = post ? await fetchRelated(post, id) : [];
   // The app appends ?og=raw only on r/onlyfloofs shares, so the unfurl uses the plain
   // photo instead of the branded card. A distinct query string is its own edge-cache
