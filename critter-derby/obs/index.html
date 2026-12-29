@@ -3791,7 +3791,7 @@
         h.hVx = Math.cos(h.angle) * h.sweep * Math.cos(arg) * 0.82 * h.freq;
       });
 
-      let finishedCount = marbles.filter(m => m.finishedRank > 0).length;
+      let finishedCount = marbles.filter(m => !m.isBoss && m.finishedRank > 0).length;
       const railLim = TRACK_HALF_W - MARBLE_R - 0.22;
 
       marbles.forEach(m => {
@@ -3956,6 +3956,10 @@
         });
 
         if (m.z >= LIVE_FINISH_Z) {
+          if (m.isBoss) {
+            m.finishedRank = 999;
+            return;
+          }
           finishedCount++;
           m.finishedRank = finishedCount;
           if (finishedCount === 1) {
@@ -3965,7 +3969,7 @@
             claimSecs = WINNER_CLAIM_WINDOW_SEC;
             recordStandaloneRaceResult(m);
             spawnConfettiBurst();
-            const ranked = [...marbles].sort((a, b) => (a.finishedRank || 999) - (b.finishedRank || 999) || b.z - a.z);
+            const ranked = [...marbles.filter(x => !x.isBoss)].sort((a, b) => (a.finishedRank || 999) - (b.finishedRank || 999) || b.z - a.z);
             showPodium(winnerName, ranked);
             if (autoStandalone && !overlayKey && !showcaseMode) {
               openStandaloneBiomeVote();
@@ -4446,7 +4450,7 @@
       if (standaloneAutoPilot && autoStandalone && !overlayKey) {
         document.getElementById('autoPilotBar').style.display = 'flex';
         if (statePhase === 'LOBBY') {
-          if (entrants.length < 2) {
+          if (entrants.filter(e => !e.isBoss).length < 2) {
             window.__apSec = 35;
             document.getElementById('apText').textContent = '🔁 AUTO-PILOT • Waiting for 2+ !play';
           } else {
@@ -4618,7 +4622,7 @@
       }
     }
 
-    const STANDALONE_SLUR_RE = /\b(nigg(?:a|er)s?|fagg?ot(?:s)?|kike(?:s)?|chink(?:s)?|spic(?:s)?|wetback(?:s)?|tranny|retard(?:ed|s)?|cunt(?:s)?|hitler|nazi)\b/i;
+    const STANDALONE_SLUR_RE = /(?:^|[^a-z])(nigg(?:a|er)s?|fagg?ot(?:s)?|kike(?:s)?|chink(?:s)?|spic(?:s)?|wetback(?:s)?|tranny|retard(?:ed|s)?|cunt(?:s)?|hitler|nazi)(?:[^a-z]|$)/i;
     function parseIrcTags(rawLine) {
       const tags = Object.create(null);
       if (typeof rawLine !== 'string' || !rawLine.startsWith('@')) return tags;
@@ -4693,11 +4697,13 @@
     }
     function recordStandaloneRaceResult(winMarble) {
       marbles.forEach(m => {
+        if (m.isBoss) return;
         const key = normalizeWinnerLogin(m.login || m.name);
         if (!key) return;
         if (!standaloneStats[key]) standaloneStats[key] = { login: key, wins: 0, races: 0 };
         standaloneStats[key].races++;
       });
+      if (winMarble && winMarble.isBoss) return;
       const wk = normalizeWinnerLogin(winMarble && (winMarble.login || winMarble.name));
       if (wk && standaloneStats[wk]) standaloneStats[wk].wins++;
     }
@@ -4825,7 +4831,13 @@
                 claimedLive = false;
                 claimedByStreamer = false;
                 claimSecs = WINNER_CLAIM_WINDOW_SEC;
-                showPodium(winnerName);
+                const rerolledRanked = [...marbles.filter(m => !m.isBoss)].sort((a, b) => {
+                  const aPick = normalizeWinnerLogin(a.login || a.name) === pick.login ? 0 : 1;
+                  const bPick = normalizeWinnerLogin(b.login || b.name) === pick.login ? 0 : 1;
+                  if (aPick !== bPick) return aPick - bPick;
+                  return (a.finishedRank || 999) - (b.finishedRank || 999) || b.z - a.z;
+                });
+                showPodium(winnerName, rerolledRanked);
               }
             } else if (isMod && (lowerMsg === '!derby open' || lowerMsg === '!derby clear' || lowerMsg === '!derby reset')) {
               entrants = [];
@@ -4871,7 +4883,10 @@
               const pet = resolveRequestedPet(arg, entrants.length);
               const existing = entrants.find(e => e.login === login);
               if (existing) {
-                if (arg) existing.species = pet;
+                if (arg) {
+                  existing.species = pet;
+                  lastLobbyCount = -1;
+                }
               } else {
                 entrants.push({
                   login,
