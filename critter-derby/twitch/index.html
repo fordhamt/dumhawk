@@ -319,7 +319,7 @@
         <a class="nav-pill" href="/critter-derby/">🏠 Home</a>
         <a class="nav-pill" id="navPlayLink" href="/critter-derby/play/">🎮 Play in Browser</a>
         <a class="nav-pill" href="/critter-derby/settle-it/">🎲 Settle-It</a>
-        <a class="nav-pill cta-pill" id="topStoreBtn" href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;referrer=utm_source%3Dtwitch_studio">📱 Get Mobile App</a>
+        <a class="nav-pill cta-pill" id="topStoreBtn" href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;utm_source=twitch&amp;utm_medium=referral&amp;utm_campaign=derby_host_v1&amp;referrer=utm_source%3Dtwitch%26utm_medium%3Dreferral%26utm_campaign%3Dderby_host_v1">📱 Get Android App</a>
       </nav>
     </header>
 
@@ -463,7 +463,7 @@
         </div>
         <div class="mini-card">
           <h3>2. Tier-1 Phone Stream Deck</h3>
-          <p>Open <b>Friends → Stream</b> in the Critter Derby app on Android or iOS for 1-click Channel Point Reward installs (with automatic refunds outside races), 4-Squad Twitch Predictions, and 1,000-viewer Battle Royale Qualifier Heats.</p>
+          <p>Open <b>Friends → Stream</b> in the Critter Derby app on Android for 1-click Channel Point Reward installs (with automatic refunds outside races), 4-Squad Twitch Predictions, and 1,000-viewer Battle Royale Qualifier Heats.</p>
         </div>
         <div class="mini-card">
           <h3>3. Viewer Mobile Drip &amp; Loot Sync</h3>
@@ -564,32 +564,57 @@
       <div style="max-width:650px;">
         <h2>📱 Unlock the Full Phone Stream Deck &amp; Viewer Wardrobe</h2>
         <p class="sub-copy" style="margin-bottom:0;">
-          Download Critter Derby free on Android or iOS to host 1,000-viewer Qualifier Heats, Sumo Royale &amp; Tilt modes, sync custom 56-item outfits to any Twitch stream, and earn Coins while watching!
+          On Android, open Friends → Stream to host a race. Copy the Google Play link below to share the Android game with your viewers.
         </p>
       </div>
       <div class="btn-row" style="margin-top:0;">
-        <a class="btn" id="playStoreCta" href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;referrer=utm_source%3Dtwitch_studio">▶ Google Play</a>
-        <a class="btn btn-sec" id="appStoreCta" href="https://apps.apple.com/app/id6847931316"> App Store</a>
-        <a class="btn btn-sec" id="webPlayCta" href="/critter-derby/play/">🌐 Play Now in Browser</a>
+        <a class="btn" id="playStoreCta" href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;utm_source=twitch&amp;utm_medium=referral&amp;utm_campaign=derby_host_v1&amp;referrer=utm_source%3Dtwitch%26utm_medium%3Dreferral%26utm_campaign%3Dderby_host_v1">▶ Google Play</a>
+        <button class="btn btn-sec" type="button" id="copyViewerLink" hidden>Copy viewer link</button>
+        <a class="btn btn-sec" id="webPlayCta" href="/critter-derby/play/">🌐 Try a solo browser race</a>
       </div>
     </section>
   </div>
 
   <div class="copy-toast" id="copyToast">Copied!</div>
 
+  <script src="/critter-derby/play-link.js" referrerpolicy="no-referrer"></script>
   <script>
     const incomingParams = new URLSearchParams(location.search);
     const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'creator'];
 
-    function buildPlayStoreUrl(creatorSlug) {
-      const ref = new URLSearchParams();
-      ref.set('utm_source', incomingParams.get('utm_source') || 'twitch_studio');
-      if (incomingParams.get('utm_medium')) ref.set('utm_medium', incomingParams.get('utm_medium'));
-      if (incomingParams.get('utm_campaign')) ref.set('utm_campaign', incomingParams.get('utm_campaign'));
-      const creator = creatorSlug || incomingParams.get('creator') || '';
+    function buildPlayStoreUrl(creatorSlug, viewer = false) {
+      const ref = new URLSearchParams(viewer
+        ? 'utm_source=stream_chat&utm_medium=referral&utm_campaign=derby_viewer_v1'
+        : 'utm_source=twitch&utm_medium=referral&utm_campaign=derby_host_v1');
+      // Preserve incoming attribution without mixing it with the default host campaign.
+      if (!viewer && ['utm_source', 'utm_campaign'].some(k => incomingParams.get(k))) {
+        for (const key of ['utm_source', 'utm_medium', 'utm_campaign']) {
+          if (incomingParams.get(key)) ref.set(key, incomingParams.get(key));
+          else ref.delete(key);
+        }
+      }
+      const creator = normalizeChannel(creatorSlug);
       if (creator) ref.set('creator', creator);
-      return 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' + encodeURIComponent(ref.toString());
+      if (typeof derbyPlayUrl === 'function') return derbyPlayUrl(ref);
+      const url = new URL('https://play.google.com/store/apps/details?id=com.critterderby.app');
+      if (viewer || (!incomingParams.get('utm_source') && !incomingParams.get('utm_campaign'))) {
+        for (const key of ['utm_source', 'utm_medium', 'utm_campaign']) url.searchParams.set(key, ref.get(key));
+      }
+      url.searchParams.set('referrer', ref.toString());
+      return url.href;
     }
+
+    const viewerButton = document.getElementById('copyViewerLink');
+    viewerButton.hidden = false;
+    viewerButton.addEventListener('click', async () => {
+      const link = buildPlayStoreUrl(document.getElementById('channelInput').value, true);
+      try {
+        await navigator.clipboard.writeText(link);
+        showToast('Viewer link copied!');
+      } catch {
+        window.prompt('Copy this Google Play link for viewers', link);
+      }
+    });
 
     function applyUtmLinks(creatorSlug) {
       const storeUrl = buildPlayStoreUrl(creatorSlug);
