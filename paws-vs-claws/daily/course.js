@@ -82,7 +82,7 @@
   function campaign(friend,query){
     if(friend)return "paws_daily_friend";
     const source=new URLSearchParams(query).get("utm_source");
-    return new Map([["listdle","paws_listdle"],["dailygamehub","paws_dailyhub"],["playlin","paws_playlin"]]).get(source)||"paws_daily";
+    return new Map([["dailygamesatlas","paws_atlas"],["listdle","paws_listdle"],["dailygamehub","paws_dailyhub"],["playlin","paws_playlin"]]).get(source)||"paws_daily";
   }
 
   // At most one day of scores per mode plus the last win and current streak.

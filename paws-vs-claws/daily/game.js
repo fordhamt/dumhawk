@@ -40,7 +40,6 @@
       }catch{get("memory").textContent="Use browser settings to clear saved scores."}
     };
     get("daily-date").textContent="Daily #"+number+" · "+date+" UTC";
-    get("install").href="https://apps.apple.com/app/apple-store/id6759199023?pt=126899949&ct="+D.campaign(guest,location.search)+"&mt=8";
     const rival=get("rival");
     if(guest){
       rival.hidden=false;
@@ -96,7 +95,7 @@
       get("settings").hidden=old;
       if(state.over)clock();
     }
-    return {Round,guest,invite,show,number,day};
+    return {Round,guest,invite,show,number,day,campaign:D.campaign(guest,location.search)};
   }
   root.ParkDaily={mount};
 })(globalThis);

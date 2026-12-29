@@ -11,7 +11,16 @@
   const daily=window.ParkDaily?.mount($,window.Hop,location);
   const {Round,invite}=daily||window.Hop;
   const friend=daily?daily.guest:challenge(location.hash);
-  if(friend&&!daily) $("install").href="https://apps.apple.com/app/apple-store/id6759199023?pt=126899949&ct=paws_practice_friend&mt=8";
+  // Daily and practice choose fixed tags. Never pass through a caller's query or score.
+  const tag=daily ? daily.campaign : (friend ? "paws_practice_friend" : "paws_practice");
+  if(tag){
+    $("install").href="https://apps.apple.com/app/apple-store/id6759199023?pt=126899949&ct="+tag+"&mt=8";
+    const android=$("android");
+    if(android){
+      const attribution="utm_source=dumhawk&utm_campaign="+tag;
+      android.href="https://play.google.com/store/apps/details?id=com.dumhawk.pawsvsclaws&"+attribution+"&referrer="+encodeURIComponent(attribution);
+    }
+  }
   let side=friend?.team||"paws", state, frame=0, last=0, active=null, paused=false;
   let stamp=0,sharing=false;
   const cards=window.ParkCards?.mount($,invite,()=>sharing,daily);
