@@ -17,14 +17,14 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="../play/style.css">
+  <link rel="stylesheet" href="../play/style.css?stores=2">
   <link rel="stylesheet" href="daily.css">
   <script defer src="../play/course.js"></script>
   <script defer src="../play/pets.js"></script>
   <script defer src="../play/cards.js?daily=1"></script>
-  <script defer src="course.js"></script>
-  <script defer src="game.js"></script>
-  <script defer src="../play/game.js?daily=1"></script>
+  <script defer src="course.js?stores=2"></script>
+  <script defer src="game.js?stores=2"></script>
+  <script defer src="../play/game.js?daily=1&amp;stores=2"></script>
 </head>
 <body>
 <header>
@@ -60,7 +60,8 @@
     <p id="compare" role="status" hidden></p>
     <div class="actions">
       <button class="share" id="share" hidden>Challenge a friend ↗</button>
-      <a id="install" href="https://apps.apple.com/app/apple-store/id6759199023?pt=126899949&amp;ct=paws_daily&amp;mt=8">Get the full iOS game ↗</a>
+      <a id="install" href="https://apps.apple.com/app/apple-store/id6759199023?pt=126899949&amp;ct=paws_daily&amp;mt=8">App Store ↗</a>
+      <a id="android" href="https://play.google.com/store/apps/details?id=com.dumhawk.pawsvsclaws&amp;utm_source=dumhawk&amp;utm_campaign=paws_daily&amp;referrer=utm_source%3Ddumhawk%26utm_campaign%3Dpaws_daily">Google Play ↗</a>
     </div>
     <div role="status" id="notice"></div>
     <textarea readonly hidden id="manual" aria-label="Daily invite to copy"></textarea>
@@ -92,7 +93,7 @@
       <label class="memory"><input type="checkbox" id="remember"> Keep scores on this device</label>
       <p id="memory" role="status">On this browser only. Uncheck to clear saved scores.</p>
     </details>
-    <p class="fine">The full iPhone and iPad game adds Levels and Marathon. Daily results stay separate from your app scores.</p>
+    <p class="fine">In the app, race three computer rivals or see how far you can go in Endless. Daily results stay separate from your app scores.</p>
   </section>
 </main>
 <footer><a href="../../">DUMHAWK</a><a href="../privacy">Privacy</a><a href="../../support">Help</a></footer>

@@ -59,3 +59,9 @@ canvas{display:block;width:100%;height:auto;pointer-events:none}
 #card-status:not(:empty){margin-top:10px;font-size:14px;line-height:1.3}
 @media(max-width:450px){#card{gap:10px;grid-template-columns:88px minmax(0,1fr);padding:9px}#earned{font-size:15px}.card-actions{gap:6px}.card-actions a,.card-actions button{font-size:13px;flex:1 0 auto;padding:8px}}
 @media(max-width:355px){#card{grid-template-columns:75px minmax(0,1fr)}#earned{font-size:14px}}
+/* Keep the two stores together below the challenge on narrow screens. */
+@media(max-width:1200px){
+  .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center}
+  .actions .share{grid-column:1/-1}
+  .actions a{padding-inline:4px}
+}
