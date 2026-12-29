@@ -1,9 +1,17 @@
 # Advertise machine-readable resources to AI agents (RFC 8288 Link headers).
-# NOTE: on Cloudflare Pages, header lines MUST be indented under their path, or the
-# whole rule silently no-ops. The AASA content-type is now guaranteed by the Pages
-# Function at functions/.well-known/apple-app-site-association.js (kept here too as
-# belt-and-suspenders / documentation).
 /*
   Link: </llms.txt>; rel="describedby"; type="text/markdown"
+# Apple requires the app-site-association file served as application/json.
+# Cloudflare serves this extensionless file as application/octet-stream, which
+# passes universal links but fails App Clip domain validation (share links
+# open the App Clip then close).
 /.well-known/apple-app-site-association
   Content-Type: application/json
+/sobremesa/quien-fue.pdf
+  X-Robots-Tag: noindex
+/critter-derby/pick/
+  X-Robots-Tag: noindex
+/critter-derby/replay/
+  X-Robots-Tag: noindex
+/critter-derby/watch/
+  X-Robots-Tag: noindex
