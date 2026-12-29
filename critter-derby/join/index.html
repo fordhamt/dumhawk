@@ -66,6 +66,7 @@ footer a { color:var(--footer); margin:0 8px; }
         <a id="openAppLink" class="btn" style="background:linear-gradient(180deg,#3B82F6,#1D5BD6);box-shadow:0 5px 0 #103A96;" hidden>OPEN IN CRITTER DERBY APP</a>
         <button id="copyBtn" hidden class="btn" type="button" style="background:linear-gradient(180deg,#2563EB,#1E40AF);box-shadow:0 5px 0 #102A52;">📋 COPY ROOM CODE</button>
         <a id="playLink" class="btn" href="https://play.google.com/store/apps/details?id=com.critterderby.app">OPEN / INSTALL ON GOOGLE PLAY</a>
+        <a id="appStoreLink" class="btn" style="background:linear-gradient(180deg,#1F2937,#0F172A);box-shadow:0 5px 0 #050C1C;" href="https://apps.apple.com/app/id6847931316">OPEN / INSTALL ON APP STORE</a>
         <a id="webPlayFallback" class="btn" style="background:#0A1633;color:#FFD84D;border-color:#FFD84D;box-shadow:0 5px 0 #050C1C;" href="/critter-derby/play/">TRY A SOLO BROWSER RACE</a>
       </div>
       <p id="copyNote" role="status" style="font-size:0.9rem;font-weight:800;color:#FFD84D;min-height:1.2em;margin-top:8px;"></p>
@@ -105,10 +106,14 @@ footer a { color:var(--footer); margin:0 8px; }
     const appLink = document.getElementById('openAppLink');
     if (appLink && hasRealCode) {
       appLink.hidden = false;
-      appLink.href = 'intent://dumhawk.com/critter-derby/join/?room=' + encodeURIComponent(code) + '#Intent;scheme=https;package=com.critterderby.app;S.browser_fallback_url=' + encodeURIComponent(playUrl) + ';end';
       const ua = navigator.userAgent || '';
-      if (ua && !/Android/i.test(ua) && appLink.style) {
-        appLink.style.display = 'none';
+      if (/iPhone|iPad|iPod/i.test(ua)) {
+        appLink.href = 'critterderby://join?room=' + encodeURIComponent(code);
+      } else {
+        appLink.href = 'intent://dumhawk.com/critter-derby/join/?room=' + encodeURIComponent(code) + '#Intent;scheme=https;package=com.critterderby.app;S.browser_fallback_url=' + encodeURIComponent(playUrl) + ';end';
+        if (ua && !/Android/i.test(ua) && appLink.style) {
+          appLink.style.display = 'none';
+        }
       }
     }
     const webPlay = document.getElementById('webPlayFallback');
