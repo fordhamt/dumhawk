@@ -18,11 +18,10 @@ img{user-select:none;pointer-events:none;-webkit-user-drag:none}
 #view,#racing{touch-action:none}
 .layer{padding:max(env(safe-area-inset-top),2.4cqh) 4cqw max(env(safe-area-inset-bottom),2cqh)}
 .round{padding:0;border-radius:50%;width:2.8em;height:2.8em;min-height:0;flex-shrink:0}
-.audio,#camera{color:#4096ff}
+.audio,#camera{color:#f7faff}
 .audio[aria-pressed="false"]{position:relative}
 .audio[aria-pressed="false"]:after{content:"";position:absolute;height:8%;width:71%;background:currentColor;transform:rotate(-45deg);border-radius:2px;box-shadow:0 1px #15233a}
 .gold,.links a.gold{background:linear-gradient(#ffe575,#f6aa1a);border-color:#fff1b1;color:#3d2101}
-.gold.audio{color:#2271dd}
 .orange{background:linear-gradient(#ff9939,#ed5b0c);border:0;box-shadow:0 5px 0 #ac3403,0 9px 13px #160a113b;font-size:1.25em;letter-spacing:.01em;min-height:2.55em}
 header,.row,.links,#bottom{display:flex;align-items:center;gap:.42em;justify-content:space-between}
 #lobby{background:linear-gradient(0deg,#09244e 0%,#0b2140ab 11%,transparent 30%),url(res/bg_home_pedestal.jpg) center/100% 100%;padding-inline:3.5cqw}
@@ -154,10 +153,8 @@ h1{font-size:1.38em;color:#fff6bb;text-shadow:0 2px 2px #562901,0 0 6px #160c05}
 }
 #tags{position:absolute;inset:0;z-index:0}
 #racing header,#rank,#callout,#condition{z-index:1}
-.tag{position:absolute;display:flex;gap:.45em;align-items:center;justify-content:center;transform:translate(-50%,-100%);padding:.45em 1.1em;border-radius:999px;border:2px solid #02e5fc;background:#112237ef;color:#00e4ff;white-space:nowrap;font-size:.73em;font-weight:900;box-shadow:0 1px 4px #1327408c}
-.tag:after{content:"";position:absolute;bottom:-.45em;background:#00e4fe;width:.6em;height:.6em;border:1px solid #12233c;border-radius:50%}
+.tag{position:absolute;display:flex;gap:.45em;align-items:center;justify-content:center;transform:translate(-50%,-100%);padding:.42em 1em;border-radius:999px;border:2px solid #02e5fc;background:#112237ef;color:#00e4ff;white-space:nowrap;font-size:.73em;font-weight:900;box-shadow:0 2px 6px #0713299e}
 .tag b{color:white}#lead{font-size:.7em;color:white;background:none;border:none;text-shadow:0 1px 4px #07152e,0 1px 3px #000;box-shadow:none}
-#lead:after{display:none}
 .rival{position:absolute;transform:translate(-50%,-100%);font:900 .71em/1.18 Nunito;white-space:nowrap;color:#fff;opacity:.9;text-shadow:0 1px 1px #0a1439,1px 0 1px #0a1439,-1px 0 1px #0a1439,0 -1px 1px #0a1439,0 1px 4px #0a1439}
 #lead{padding:0;text-shadow:0 1px 1px #091634,1px 0 1px #091634,-1px 0 1px #091634,0 -1px 1px #091634,0 1px 4px #091634}
 #you{z-index:1}
@@ -182,14 +179,25 @@ h1{font-size:1.38em;color:#fff6bb;text-shadow:0 2px 2px #562901,0 0 6px #160c05}
 progress{width:100%;height:.87em;accent-color:var(--yellow)}
 #results .card{gap:.55em}
 #stats{display:flex;align-items:center;justify-content:space-around;border:2px solid var(--yellow);border-radius:1em;background:linear-gradient(90deg,#18315f,#24427a,#18315f);min-height:2.5em;color:var(--gold);font-weight:900}
-#podium{position:relative;height:30cqh;min-height:10em;border:2px solid #ffbf39;border-radius:1.45em;background:linear-gradient(#071633a8,#07163330),url(res/bg_podium_theater_stage.jpg) center/cover;overflow:hidden}
-#podium>strong{display:block;margin:.5em auto;font:900 .79em Nunito;color:var(--gold);letter-spacing:.08em;text-shadow:0 2px 2px #16213f}
-#winners{position:absolute;inset:15% 1% 1%;display:flex;align-items:end;gap:2%;justify-content:center}
-.winner{width:31%;display:flex;flex-direction:column;align-items:center;gap:.25em;font-size:.76em;justify-content:end}
-.winner>span,.winner>b{border-radius:1em;padding:.4em;color:white;max-width:100%;background:#182d59ed;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #5180c5}
-.winner>b{display:flex;align-items:center;gap:.22em;padding:.38em;font-size:1.08em}.winner>b img{width:1.3em}
-.winner>img{width:min(10cqh,20cqw);animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 6px 2px #2e1c19a8)}
-.winner.champ>img{width:min(14cqh,27cqw)}.champ>span,.champ>b{border-color:var(--yellow);color:var(--gold)}
+#podium{position:relative;min-height:13.8em;padding:.45em .35em .2em;border:2px solid #ffbf39;border-radius:1.45em;background:linear-gradient(180deg,#0b1a36b8 0%,#10244aa8 52%,#091428d9 100%),url(res/bg_podium_theater_stage.jpg) center/cover;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+#podium>strong{display:inline-block;align-self:center;margin:0 auto .35em;padding:.22em .8em;border-radius:999px;background:#0e1d3dd8;border:1px solid #ffc94abf;font:900 .72em Nunito;color:var(--gold);letter-spacing:.08em;text-shadow:0 1px 2px #091326}
+#winners{display:flex;align-items:flex-end;gap:2.2%;justify-content:center;width:100%;padding:0 1% .15em}
+.winner{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;font-size:.74em;position:relative}
+.winner.champ{flex:1.18;z-index:2}
+.winner-name{border-radius:999px;padding:.22em .58em;color:#fff;max-width:100%;background:linear-gradient(90deg,#0e1d3de0,#1b3568e0);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #6b9ce2;font-weight:900;font-size:.94em;box-shadow:0 2px 6px #07132966}
+.winner.champ .winner-name{background:linear-gradient(90deg,#ffe566,#f59e0b);color:#2a1400;border-color:#fff5bf}
+.winner.me .winner-name{background:linear-gradient(90deg,#22c55e,#15803d);color:#fff;border-color:#bbf7d0}
+.winner-marble{width:min(9.5cqh,19cqw);height:min(9.5cqh,19cqw);object-fit:contain;margin-bottom:-22%;position:relative;z-index:2;animation:bob 4.4s ease-in-out infinite;filter:drop-shadow(0 6px 5px #1a1008b8)}
+.winner.champ .winner-marble{width:min(12.2cqh,24cqw);height:min(12.2cqh,24cqw);margin-bottom:-24%}
+.plinth-wrap{position:relative;width:100%;height:5.6em;display:flex;align-items:flex-end;justify-content:center}
+.winner.champ .plinth-wrap{height:6.9em}
+.winner.third .plinth-wrap{height:4.9em}
+.plinth-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 6px 8px #050d20b0)}
+.plinth-plaque{position:relative;z-index:2;width:96%;margin-bottom:.22em;padding:.24em .28em;border-radius:.75em;background:linear-gradient(180deg,#162d59ea,#0b162ef2);border:1.2px solid #5b8cd4cc;display:flex;align-items:center;justify-content:center;gap:.24em;color:#fff;font-weight:900;box-shadow:0 3px 8px #050d2099}
+.winner.champ .plinth-plaque{border-color:#ffc94a;color:var(--gold)}
+.plinth-plaque img{width:1.3em;height:1.3em;object-fit:contain;flex-shrink:0}
+.plinth-plaque em{font-style:normal;font-size:1.08em}
+.plinth-plaque small{color:#bae6fd;font-size:.86em;font-weight:800}
 #summary{background:#192c51;border:1px solid #2e4d81;border-radius:.87em;text-align:center;line-height:1.32;padding:.68em;font-size:.91em}
 #summary b{color:#69e7a5}
 #results button:not(.orange){font-size:.93em;background:#1a2f58;padding:.56em}
@@ -198,17 +206,17 @@ progress{width:100%;height:.87em;accent-color:var(--yellow)}
 #manual{width:100%;padding:.5em;border:0;border-radius:.5em}
 @keyframes bob{50%{transform:translateY(-3%)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-@media(max-height:635px){.credits{display:none}#loki{top:42%}#loki b{display:none}.card{gap:.4em;padding:3%}#results .card{gap:.32em}#podium{min-height:8em}.winner>img{max-width:8cqh}.winner.champ>img{max-width:10cqh}#ready .links{margin-top:.6em}#ready h1{font-size:1.08em}#ready p{font-size:.8em}}
+@media(max-height:635px){.credits{display:none}#loki{top:42%}#loki b{display:none}.card{gap:.4em;padding:3%}#results .card{gap:.32em}#podium{min-height:10.5em}.winner-marble{width:7.5cqh;height:7.5cqh}.winner.champ .winner-marble{width:9.5cqh;height:9.5cqh}.plinth-wrap{height:3.9em}.winner.champ .plinth-wrap{height:4.7em}.winner.third .plinth-wrap{height:3.5em}#ready .links{margin-top:.6em}#ready h1{font-size:1.08em}#ready p{font-size:.8em}}
 @media(orientation:landscape) and (max-height:540px){#stage{width:100%}#lobby{background-size:cover}#loki{top:19%;width:34cqh}#ready{max-width:430px;margin-inline:auto}#lobby header{font-size:.88em}#racing header{max-width:400px;margin:auto}#rank{width:min(132px,100%)}#hint{max-width:375px;margin:auto;right:6%;bottom:max(5%,env(safe-area-inset-bottom))}#bottom{bottom:max(4%,env(safe-area-inset-bottom))}#condition{font-size:.73em}#mini{display:none}.card{max-width:460px}#results .card>*{flex-shrink:0}}
 @media(orientation:landscape) and (max-height:540px) and (min-width:560px){
   .shade{padding:2cqh}
   #results .card{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto auto auto;align-items:center;max-width:760px;padding:.75em;column-gap:1em}
   #results h2,#stats,#podium{grid-column:1}
-  #results h2{grid-row:1}#stats{grid-row:2}#podium{grid-row:3/7;height:43cqh}
+  #results h2{grid-row:1}#stats{grid-row:2}#podium{grid-row:3/7;min-height:43cqh}
   #summary,#times,#manual,#results .row,#retry,#results .store{grid-column:2}
   #summary{grid-row:1/3}#times{grid-row:3}#results .row{grid-row:4}#retry{grid-row:5}#results .store{grid-row:6}
   #results #manual{grid-row:7}
-  .winner>img{max-width:12cqh}.winner.champ>img{max-width:16cqh}
+  .winner-marble{width:10cqh;height:10cqh}.winner.champ .winner-marble{width:13cqh;height:13cqh}
   #hint{max-width:min(375px,53cqw,calc(100% - var(--left) - var(--right) - 15em));left:calc(var(--left) + 3em);right:var(--right)}
 }
 
