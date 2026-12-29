@@ -4,6 +4,8 @@
 //
 // Deploy: functions/only-floofs/pet/[id].js in fordhamt/dumhawk.
 
+import { shareKey, visible, publicPost, shareResponse } from "../_public-share.js";
+
 const API = "https://d36iyq17my087a.cloudfront.net";
 const APP_ID = "6781334218";
 const APPSTORE = `https://apps.apple.com/app/only-floofs/id${APP_ID}`;
@@ -34,9 +36,7 @@ function storeUrls(campaign) {
 }
 
 function renderPage(profile, canonical) {
-  const pet = profile?.pet || null;
-  const posts = Array.isArray(profile?.posts) ? profile.posts : [];
-  const isPublic = profile?.visibility === "public" || (pet && !pet.isPrivate && posts.length > 0);
+  const {pet, posts} = profile;
   const name = pet?.name || "A floof";
   const breed = pet?.breed || "";
   const species = pet?.species || "";
@@ -48,24 +48,16 @@ function renderPage(profile, canonical) {
   const ogImg = lead?.cardURL || pet?.avatarURL || lead?.imageURL || `${SITE}/assets/floofs/loki-main.jpg`;
 
   const subtitle = [breed, species].filter(Boolean).join(" · ");
-  const pageTitle = pet && isPublic
-    ? `${name}${breed ? ` (${breed})` : ""} on Only Floofs`
-    : "Only Floofs · Where pets become famous";
-  const cardTitle = pet && isPublic
-    ? `Follow ${name} on Only Floofs 🐾`
-    : "Only Floofs · Where pets become famous";
-  const desc = pet && isPublic
-    ? (bio
-        ? `${bio} · ${hearts} hearts and ${followers} followers on Only Floofs.`
-        : `Meet ${name}${breed ? `, a ${breed}` : ""} on Only Floofs. ${hearts} hearts and ${followers} followers.`)
-    : "Meet the internet's cutest pets on Only Floofs. Heart your favorites, follow the floofs you love, and share your own.";
-
-  const robots = pet && isPublic ? "index,follow" : "noindex,follow";
+  const pageTitle = `${name}${breed ? ` (${breed})` : ""} on Only Floofs`;
+  const cardTitle = `Follow ${name} on Only Floofs 🐾`;
+  const desc = bio
+    ? `${bio} · ${hearts} hearts and ${followers} followers on Only Floofs.`
+    : `Meet ${name}${breed ? `, a ${breed}` : ""} on Only Floofs. ${hearts} hearts and ${followers} followers.`;
   const stores = storeUrls("of_pet");
   const storeHtml = `<div class="stores"><a class="store" id="app-store-link" href="${esc(stores.ios)}" aria-label="Download Only Floofs on the App Store"><img src="${BADGE}" alt="Download on the App Store"></a>`
     + `<a class="store" id="play-store-link" href="${esc(stores.android)}" aria-label="Get Only Floofs on Google Play"><img src="${PLAY_BADGE}" alt="Get it on Google Play" style="height:60px;margin:-10px 0"></a></div>`;
 
-  const ld = pet && isPublic ? {
+  const ld = {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
     "url": canonical,
@@ -80,7 +72,7 @@ function renderPage(profile, canonical) {
       "name": "Only Floofs",
       "installUrl": APPSTORE,
     },
-  } : null;
+  };
 
   const gridHtml = posts.length ? `<div class="grid">${posts.slice(0, 6).map((p) => {
     const thumb = p.thumbURL || p.imageURL;
@@ -89,7 +81,7 @@ function renderPage(profile, canonical) {
     return `<a class="tile" href="/only-floofs/p/${esc(encodeURIComponent(p.id))}" title="${esc(p.caption || name)}"><img loading="lazy" src="${esc(thumb)}" alt="${esc(name)} on Only Floofs">${isClip ? `<span class="play">▶</span>` : ""}</a>`;
   }).join("")}</div>` : "";
 
-  const bodyCard = pet && isPublic ? `
+  const bodyCard = `
   <div class="card">
     <div class="brand"><img src="${ICON}" alt="" width="30" height="30"><span>Only Floofs</span></div>
     <div class="hero">
@@ -106,14 +98,6 @@ function renderPage(profile, canonical) {
     ${gridHtml}
     ${storeHtml}
     <p class="sub">Open in Only Floofs to follow ${esc(name)} and send hearts.</p>
-  </div>` : `
-  <div class="card">
-    <div class="brand"><img src="${ICON}" alt="" width="30" height="30"><span>Only Floofs</span></div>
-    <div class="hero">
-      <h1>${pet?.isPrivate ? `${esc(name)} is private` : "Meet the cutest pets on the internet"}</h1>
-      <p class="bio">${pet?.isPrivate ? "Open Only Floofs to view approved followers and public floofs." : "Heart your favorites, follow the floofs you love, and share your own."}</p>
-    </div>
-    ${storeHtml}
   </div>`;
 
   return `<!DOCTYPE html><html lang="en"><head>
@@ -123,7 +107,7 @@ function renderPage(profile, canonical) {
 <link rel="apple-touch-icon" href="${ICON}">
 <title>${esc(pageTitle)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="robots" content="${robots}">
+<meta name="robots" content="index,follow">
 <link rel="canonical" href="${esc(canonical)}">
 <meta name="apple-itunes-app" content="app-id=${APP_ID}, app-clip-bundle-id=com.onlyfloofs.app.Clip, app-argument=${esc(canonical)}">
 <meta property="og:site_name" content="Only Floofs">
@@ -145,7 +129,7 @@ body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Rob
   radial-gradient(700px 460px at 50% 4%, rgba(65,182,230,.16), transparent 55%),
   #0b0b0f;
  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-.card{width:100%;max-width:380px;text-align:center}
+.card{min-width:0;overflow-wrap:anywhere;width:100%;max-width:380px;text-align:center}
 .brand{display:inline-flex;align-items:center;gap:9px;margin-bottom:16px}
 .brand img{width:30px;height:30px;border-radius:8px}
 .brand span{font-size:16px;font-weight:800;letter-spacing:.2px;color:#fff}
@@ -169,7 +153,7 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.3px;margin:12px 0 4px;color:#
 }
 
 export async function onRequest(context) {
-  const id = decodeURIComponent(String(context.params?.id || "")).trim();
+  const id = shareKey(context.params?.id);
   const canonical = `${SITE}/only-floofs/pet/${encodeURIComponent(id)}`;
   let profile = null;
   if (id) {
@@ -182,12 +166,10 @@ export async function onRequest(context) {
       } catch { /* retry once */ }
     }
   }
-  const cacheable = !!(profile?.pet && profile?.visibility === "public");
-  return new Response(renderPage(profile, canonical), {
-    status: 200,
-    headers: {
-      "content-type": "text/html; charset=utf-8",
-      "cache-control": cacheable ? "public, max-age=300" : "no-store",
-    },
-  });
+  if (!id || !visible(profile) || profile.visibility !== "public" ||
+      !visible(profile.pet) || profile.pet.isPrivate !== false ||
+      profile.pet.id !== id || !Array.isArray(profile.posts)) return shareResponse();
+  const posts = profile.posts.filter(p => publicPost(p) && p.pet.id === id);
+  if (!posts.length) return shareResponse();
+  return shareResponse(renderPage({pet: profile.pet, posts}, canonical));
 }

@@ -4,6 +4,8 @@
 //
 // Deploy: functions/only-floofs/sound/[id].js in fordhamt/dumhawk.
 
+import { shareKey, visible, publicPost, shareResponse } from "../_public-share.js";
+
 const API = "https://d36iyq17my087a.cloudfront.net";
 const APP_ID = "6781334218";
 const SITE = "https://dumhawk.com";
@@ -33,7 +35,7 @@ function renderPage(sound, canonical) {
   const title = sound?.title || "Original sound";
   const petName = sound?.petName || lead?.pet?.name || "";
   const count = Number(sound?.count || clips.length || 0);
-  const previewVideo = lead?.clipBrandURL || lead?.clipURL || sound?.previewClipURL || null;
+  const previewVideo = lead?.clipBrandURL || lead?.clipURL || null;
   const poster = lead?.imageURL || lead?.thumbURL || `${SITE}/assets/floofs/loki-main.jpg`;
   const ogImg = lead?.cardURL || poster;
 
@@ -86,7 +88,7 @@ body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Rob
   radial-gradient(700px 460px at 50% 4%, rgba(65,182,230,.16), transparent 55%),
   #0b0b0f;
  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-.card{width:100%;max-width:380px;text-align:center}
+.card{min-width:0;overflow-wrap:anywhere;width:100%;max-width:380px;text-align:center}
 .brand{display:inline-flex;align-items:center;gap:9px;margin-bottom:14px}
 .brand img{width:30px;height:30px;border-radius:8px}
 .brand span{font-size:16px;font-weight:800;letter-spacing:.2px;color:#fff}
@@ -116,19 +118,18 @@ video{display:block;width:100%;aspect-ratio:9/16;max-height:66vh;object-fit:cont
       <p class="count">${count} Zoomie${count === 1 ? "" : "s"}</p>
     </div>
   </div>
-  ${previewVideo ? `<div class="frame"><video id="sound-video" src="${esc(previewVideo)}" poster="${esc(poster)}" autoplay muted loop playsinline></video><button type="button" id="unmute-btn" class="unmute">Tap for sound</button></div>` : ""}
+  ${previewVideo ? `<div class="frame"><video id="sound-video" src="${esc(previewVideo)}" poster="${esc(poster)}" autoplay muted loop playsinline></video><button type="button" hidden id="unmute-btn" class="unmute">Tap for sound</button></div>` : ""}
   ${gridHtml}
   ${storeHtml}
   <p class="sub">Open Only Floofs to use this sound in your own Zoomie.</p>
-</main><script>(function(){var v=document.getElementById("sound-video"),b=document.getElementById("unmute-btn");if(v&&b){var sync=function(){b.textContent=v.muted?"Tap for sound":"Sound on";};b.addEventListener("click",function(){v.muted=!v.muted;if(!v.muted){v.play().catch(function(){});}sync();});sync();}var ref=new URLSearchParams(location.search).get("ref");if(!ref||!/^[A-Z0-9]{4,12}$/i.test(ref))return;ref=ref.toUpperCase();var play=document.getElementById("play-store-link");if(play){var url=new URL(play.href);var data=new URLSearchParams(url.searchParams.get("referrer")||"");data.set("ref",ref);url.searchParams.set("referrer",data.toString());play.href=url.toString();}})();</script></body></html>`;
+</main><script>(function(){var v=document.getElementById("sound-video"),b=document.getElementById("unmute-btn");if(v&&b){b.hidden=false;var sync=function(){b.textContent=v.muted?"Tap for sound":"Sound on";};b.addEventListener("click",function(){v.muted=!v.muted;if(!v.muted){v.play().catch(function(){});}sync();});sync();}var ref=new URLSearchParams(location.search).get("ref");if(!ref||!/^[A-Z0-9]{4,12}$/i.test(ref))return;ref=ref.toUpperCase();var play=document.getElementById("play-store-link");if(play){var url=new URL(play.href);var data=new URLSearchParams(url.searchParams.get("referrer")||"");data.set("ref",ref);url.searchParams.set("referrer",data.toString());play.href=url.toString();}})();</script></body></html>`;
 }
 
 export async function onRequest(context) {
-  const raw = decodeURIComponent(String(context.params?.id || "")).trim();
-  const slug = raw.startsWith("orig#") ? `orig_${raw.slice(5)}` : raw;
+  const slug = shareKey(context.params?.id);
   const canonical = `${SITE}/only-floofs/sound/${encodeURIComponent(slug)}`;
   let sound = null;
-  if (raw) {
+  if (slug) {
     for (let attempt = 0; attempt < 2 && !sound; attempt++) {
       try {
         const res = await fetch(`${API}/sounds/${encodeURIComponent(slug)}`, {
@@ -138,12 +139,12 @@ export async function onRequest(context) {
       } catch { /* retry once */ }
     }
   }
-  const cacheable = !!(sound && Array.isArray(sound.clips) && sound.clips.length > 0);
-  return new Response(renderPage(sound, canonical), {
-    status: 200,
-    headers: {
-      "content-type": "text/html; charset=utf-8",
-      "cache-control": cacheable ? "public, max-age=300" : "no-store",
-    },
-  });
+  if (!slug || !visible(sound) || shareKey(sound.id) !== slug ||
+      !Array.isArray(sound.clips)) return shareResponse();
+  const clips = sound.clips.filter(c => publicPost(c) && c.kind === "clip" &&
+    shareKey(c.soundId) === slug && (c.clipBrandURL || c.clipURL));
+  // Title, creator and preview all derive from the original lead.
+  if (!clips.length || clips[0] !== sound.clips[0]) return shareResponse();
+  const count = clips.length === sound.clips.length ? sound.count : clips.length;
+  return shareResponse(renderPage({...sound, clips, count}, canonical));
 }
