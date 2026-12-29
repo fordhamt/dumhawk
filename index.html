@@ -137,6 +137,11 @@
   .derby-stores .android:hover { background:#ffebaa; text-decoration:none; }
   .derby-browser { font-size:.94rem; color:#c1c1cd; }
   @media(max-width:700px){ .derby-stores { justify-content:center; } }
+  .paws-stores, .paws-games { display:flex; flex-wrap:wrap; align-items:center; gap:0 18px; }
+  .paws-stores { gap:10px; margin:14px 0 4px; }
+  .paws-stores .btn { min-width:132px; padding:0 16px; }
+  .paws-games a { display:inline-flex; align-items:center; min-height:44px; }
+  @media(max-width:700px){ .paws-stores, .paws-games { justify-content:center; } }
   .pvc img.icon { width:88px; height:88px; border-radius:20px; }
   .pvc h2 { margin:0 0 4px; font-size:23px; color:#fff; } .pvc p { margin:0 0 10px; color:#b6b6c2; }
   .follow { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin:-34px 0 30px; color:#8e8e9a; font-size:14px; }
@@ -247,11 +252,16 @@
     <img class="icon" src="https://dumhawk.com/assets/app-icon.png" alt="Paws vs Claws app icon">
     <div style="flex:1">
       <h2>Paws vs Claws</h2>
-      <p>Tap for a short hop. Hold to glide. Can you land on 10 platforms in a row?</p>
-      <a class="btn btn-ghost" href="https://apps.apple.com/app/apple-store/id6759199023?pt=126899949&amp;ct=paws_home&amp;mt=8">View on the App Store</a>
-      <a class="btn btn-ghost" href="/paws-vs-claws/daily/">Play today’s course</a>
-      <a class="btn btn-ghost" href="/paws-vs-claws/play/">Practice</a>
-      <a class="btn btn-ghost" href="/paws-vs-claws/">Challenge a friend</a>
+      <p>Tap to hop. Hold to glide. Can you clear 10 gaps in one Endless run?</p>
+      <div class="paws-stores">
+        <a class="btn btn-ghost" href="https://apps.apple.com/app/apple-store/id6759199023?pt=126899949&amp;ct=paws_home&amp;mt=8">App Store</a>
+        <a class="btn btn-ghost" href="https://play.google.com/store/apps/details?id=com.dumhawk.pawsvsclaws&amp;utm_source=dumhawk&amp;utm_medium=referral&amp;utm_campaign=paws_home&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dreferral%26utm_campaign%3Dpaws_home">Google Play</a>
+      </div>
+      <div class="paws-games">
+        <a href="/paws-vs-claws/daily/">Play today’s course</a>
+        <a href="/paws-vs-claws/play/">Practice</a>
+        <a href="/paws-vs-claws/">Challenge a friend</a>
+      </div>
     </div>
   </section>
 
