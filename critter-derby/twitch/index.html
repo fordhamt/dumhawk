@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Critter Derby Streamer Studio — Twitch, YouTube Live, Kick &amp; TikTok 3D OBS Overlay</title>
   <meta name="description" content="Add Critter Derby 3D marble races to Twitch, YouTube Live, Kick, or TikTok LIVE in 15 seconds: alpha-transparent OBS Browser Source (zero chroma key), !play chat joins across 74 studio critters, 56 synced mobile wearables, Channel Points, Squad Predictions &amp; 45s Winner Check-In." />
@@ -323,6 +324,13 @@
       </nav>
     </header>
 
+    <section id="podiumInvite" class="card" aria-labelledby="podiumTitle" style="margin-bottom:24px" hidden>
+      <h2 id="podiumTitle">Race with the stream</h2>
+      <p class="lead">When the host opens entries, type <b>!play capy</b> in Twitch chat to race as Capy. You can join from chat without installing the game.</p>
+      <p class="lead" style="margin:12px 0">Want to race on your phone? Pick a critter and try Turbo Chaos on Android.</p>
+      <a class="btn" id="podiumStore" rel="noreferrer">Get Critter Derby on Google Play</a>
+    </section>
+
     <section class="hero-head">
       <div class="hero-copy">
         <div class="eyebrow">📺 TWITCH • YOUTUBE LIVE • KICK • TIKTOK LIVE • 100% FREE</div>
@@ -582,7 +590,26 @@
     const incomingParams = new URLSearchParams(location.search);
     const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'creator'];
 
+    // The app's podium QR, copy and share actions all use the same creator-only link.
+    const podiumCreator = incomingParams.get('creator');
+    const fromPodium = [...incomingParams].length === 1 &&
+      podiumCreator && /^[a-z0-9_]{1,25}$/.test(podiumCreator);
+    function podiumPlayUrl() {
+      const link = new URL('https://play.google.com/store/apps/details?id=com.critterderby.app');
+      const ref = new URLSearchParams('utm_source=twitch&utm_medium=referral&utm_campaign=derby_podium_v1');
+      ref.forEach((value, key) => link.searchParams.set(key, value));
+      ref.set('creator', podiumCreator);
+      link.searchParams.set('referrer', ref.toString());
+      return link.href;
+    }
+    if (fromPodium) {
+      document.getElementById('podiumStore').href = podiumPlayUrl();
+      document.getElementById('podiumInvite').hidden = false;
+      applyUtmLinks(podiumCreator);
+    }
+
     function buildPlayStoreUrl(creatorSlug, viewer = false) {
+      if (!viewer && fromPodium && creatorSlug === podiumCreator) return podiumPlayUrl();
       const ref = new URLSearchParams(viewer
         ? 'utm_source=stream_chat&utm_medium=referral&utm_campaign=derby_viewer_v1'
         : 'utm_source=twitch&utm_medium=referral&utm_campaign=derby_host_v1');
