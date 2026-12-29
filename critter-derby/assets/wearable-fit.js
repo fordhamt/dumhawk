@@ -227,6 +227,8 @@
     head,
     itemGeom,
     resolveAlias,
+    hasItem: (id) => Boolean(DATA.visuals[resolveAlias(String(id || ''))]),
+    itemIds: Object.keys(DATA.visuals),
     applyDerbyWearableCss,
     drawDerbyWearable2D,
     speciesCount: Object.keys(DATA.heads).length,

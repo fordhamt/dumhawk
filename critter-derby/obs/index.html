@@ -6,6 +6,12 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https://critter-derby-9ac0a-default-rtdb.firebaseio.com wss://irc-ws.chat.twitch.tv; img-src 'self' data: blob:;" />
   <title>Critter Derby — 3D WebGL Broadcast OBS Overlay</title>
   <style>
+    @font-face {
+      font-family: 'Nunito';
+      src: url('../play/res/nunito_black.ttf') format('truetype');
+      font-weight: 900;
+      font-display: swap;
+    }
     :root {
       --navy-deep: #0E1A33;
       --navy-mid: #162B54;
@@ -23,7 +29,7 @@
       height: 100%;
       overflow: hidden;
       background: rgba(0, 0, 0, 0) !important;
-      font-family: ui-rounded, 'SF Pro Rounded', 'Inter', system-ui, sans-serif;
+      font-family: 'Nunito', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
       color: #fff;
       user-select: none;
     }
@@ -466,31 +472,42 @@
       text-overflow: ellipsis;
       white-space: nowrap;
       padding: 2px 7px;
+      margin-bottom: 10px;
       border-radius: 999px;
       background: rgba(14, 29, 61, 0.92);
       border: 1px solid #60A5FA;
       font-size: 9.2px;
       font-weight: 900;
       color: #fff;
+      position: relative;
+      z-index: 4;
     }
     .obs-podium-col.champ .obs-podium-name {
+      margin-bottom: 12px;
       background: linear-gradient(90deg, #FFE566, #F59E0B);
       color: #2A1400;
       border-color: #FFF5BF;
     }
-    .obs-podium-marble {
-      width: 44px;
-      height: 44px;
-      object-fit: contain;
-      margin-bottom: -10px;
+    .obs-podium-avatar {
       position: relative;
+      width: 48px;
+      height: 48px;
+      margin-bottom: -10px;
       z-index: 2;
       filter: drop-shadow(0 4px 4px rgba(10, 8, 4, 0.65));
     }
-    .obs-podium-col.champ .obs-podium-marble {
-      width: 56px;
-      height: 56px;
+    .obs-podium-col.champ .obs-podium-avatar {
+      width: 62px;
+      height: 62px;
       margin-bottom: -12px;
+    }
+    .obs-podium-marble {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      z-index: 1;
     }
     .obs-plinth-wrap {
       position: relative;
@@ -606,7 +623,7 @@
       <div id="podiumCard">
         <div class="win-crown" id="winHeadline">👑 CHAMPION!</div>
         <div class="podium-top3" id="podiumTop3"></div>
-        <div class="claim-pill" id="claimStatusPill">⏳ 25s to type in chat to claim!</div>
+        <div class="claim-pill" id="claimStatusPill">⏳ 45s to type in chat to claim!</div>
         <div class="draw-note" id="drawNote">Any prizes are run by the streamer, who sets the rules. Critter Derby does not sponsor or award prizes.</div>
       </div>
 
@@ -625,7 +642,10 @@
     const autoStandalone = params.get('auto') === '1' || (!overlayKey && !!channelParam);
     const standaloneAutoPilot = params.get('autopilot') === '1';
     const demoMode = params.get('demo') === '1';
+    const demoRaceMode = (params.get('mode') || '').trim().toLowerCase();
+    const drawFromUrl = params.get('draw') === '1';
     const showcaseMode = demoMode || (!overlayKey && !channelParam);
+    const WINNER_CLAIM_WINDOW_SEC = 45;
     // preset=tiktok: no store footer, no Twitch handle or badges (TikTok LIVE bans store links and other platforms).
     const tiktokSafe = (params.get('preset') || '').toLowerCase() === 'tiktok';
     // footer=0 (or promo=0) hides only the Google Play / dumhawk.com footer.
@@ -686,6 +706,89 @@
       yeti:'❄️', sasquatch:'🦶', griffin:'🦅', kraken:'🦑', pegasus:'🪽', kitsune:'🦊', cerberus:'🔥', donut:'🐱'
     };
     const PET_KEYS = Object.keys(PET_EMOJI);
+    // Complete 74-species alias map synced 1:1 with core/social/.../TwitchStreamEngine.kt
+    const PET_ALIASES = {
+      capy: 'capy', capybara: 'capy', chill: 'capy',
+      loki: 'loki', husky: 'loki',
+      nala: 'nala', brownhusky: 'nala',
+      midi: 'midi', collie: 'midi', bordercollie: 'midi',
+      cluck: 'chicken', chicken: 'chicken',
+      oink: 'pig', pig: 'pig', piggy: 'pig',
+      cocoa: 'browncow', browncow: 'browncow',
+      gruff: 'goat', goat: 'goat',
+      quack: 'duck', duck: 'duck',
+      squeak: 'mouse', mouse: 'mouse',
+      speckles: 'hen', hen: 'hen',
+      moo: 'holstein', cow: 'holstein', holstein: 'holstein',
+      woolly: 'sheep', sheep: 'sheep', lamb: 'sheep',
+      puddle: 'mallard', mallard: 'mallard',
+      clover: 'horse', horse: 'horse', foal: 'horse',
+      boba: 'boba', frog: 'boba', treefrog: 'boba',
+      bramble: 'bramble', hedgehog: 'bramble',
+      taro: 'taro', hamster: 'taro',
+      yuzu: 'yuzu', shiba: 'yuzu', doge: 'yuzu',
+      mochi: 'mochi', panda: 'mochi',
+      pip: 'pip', fox: 'pip',
+      marmalade: 'marmalade', cat: 'marmalade', tabby: 'marmalade',
+      nori: 'nori', penguin: 'nori',
+      sakura: 'sakura', bunny: 'sakura', rabbit: 'sakura',
+      cinnamon: 'cinnamon', koala: 'cinnamon',
+      matcha: 'matcha', honeybear: 'matcha',
+      pebble: 'pebble', otter: 'pebble',
+      peachy: 'peachy', corgi: 'peachy',
+      axolotl: 'axolotl', mochilotl: 'axolotl', mochiloti: 'axolotl',
+      frosty: 'narwhal', narwhal: 'narwhal',
+      berry: 'berry', redpanda: 'berry',
+      cloud: 'cloud', ram: 'cloud',
+      sunny: 'sunny', lion: 'sunny',
+      minty: 'dino', dino: 'dino', trex: 'dino',
+      partyduck: 'party_duck', party_duck: 'party_duck',
+      starlight: 'unicorn', unicorn: 'unicorn',
+      solaris: 'dragon', dragon: 'dragon',
+      zenbara: 'capybara', ambercapy: 'capybara',
+      nebula: 'nebula', galaxycat: 'nebula',
+      solstice: 'phoenix', phoenix: 'phoenix',
+      coral_crab: 'coral_crab', crab: 'coral_crab', hermit: 'coral_crab', pinchy: 'coral_crab',
+      acorn_squirrel: 'acorn_squirrel', squirrel: 'acorn_squirrel', nutkin: 'acorn_squirrel',
+      kelp_turtle: 'kelp_turtle', turtle: 'kelp_turtle', seaturtle: 'kelp_turtle', shelly: 'kelp_turtle',
+      owl: 'owl', hoot: 'owl', barnowl: 'owl',
+      octo: 'octo', octopus: 'octo', inky: 'octo', squid: 'octo',
+      lynx: 'lynx', whisper: 'lynx', wildcat: 'lynx',
+      koi: 'koi', kohaku: 'koi', goldfish: 'koi', carp: 'koi',
+      stag: 'stag', elk: 'stag', sylvan: 'stag',
+      wolf: 'wolf', timber: 'wolf', lobo: 'wolf',
+      raccoon: 'raccoon', bandit: 'raccoon', trashpanda: 'raccoon',
+      sloth: 'sloth', dozy: 'sloth',
+      monkey: 'monkey', bongo: 'monkey', chimp: 'monkey',
+      bear: 'bear', grizz: 'bear', grizzly: 'bear',
+      hippo: 'hippo', bubbles: 'hippo', hippopotamus: 'hippo',
+      elephant: 'elephant', jumbo: 'elephant',
+      giraffe: 'giraffe', stretch: 'giraffe',
+      dolphin: 'dolphin', splash: 'dolphin',
+      eagle: 'eagle', talon: 'eagle', baldeagle: 'eagle',
+      cheetah: 'cheetah', dash: 'cheetah',
+      chameleon: 'chameleon', prism: 'chameleon', iguana: 'chameleon',
+      tiger: 'tiger', blaze: 'tiger', bengal: 'tiger',
+      shark: 'shark', chomp: 'shark', jaws: 'shark', greatwhite: 'shark',
+      polar_bear: 'polar_bear', glacier: 'polar_bear', polarbear: 'polar_bear',
+      whale: 'whale', tide: 'whale', orca: 'whale',
+      croc: 'croc', snap: 'croc', crocodile: 'croc', gator: 'croc',
+      yeti: 'yeti', frostbite: 'yeti', abominable: 'yeti',
+      sasquatch: 'sasquatch', bramblefoot: 'sasquatch', bigfoot: 'sasquatch',
+      griffin: 'griffin', aurelius: 'griffin', gryphon: 'griffin',
+      kraken: 'kraken', abyssal: 'kraken',
+      pegasus: 'pegasus', zephyr: 'pegasus',
+      kitsune: 'kitsune', inari: 'kitsune',
+      cerberus: 'cerberus', ember: 'cerberus',
+      donut: 'donut', persian: 'donut', tortie: 'donut',
+      mongo: 'mongo', feathereddino: 'mongo', raptor: 'mongo'
+    };
+    function resolveRequestedPet(rawArg, fallbackIdx) {
+      const cleaned = String(rawArg || '').trim().toLowerCase().replace(/[^a-z_]/g, '');
+      if (cleaned && PET_ALIASES[cleaned]) return PET_ALIASES[cleaned];
+      if (cleaned && PET_EMOJI[cleaned]) return cleaned;
+      return PET_KEYS[(Math.max(0, Number(fallbackIdx) || 0)) % PET_KEYS.length];
+    }
     // Royal Sapphire / Gold / Daylight palette — zero banned purple!
     const COLORS = ['#38BDF8', '#FFD84D', '#22C55E', '#FB923C', '#EC4899', '#2DD4BF', '#F43F5E', '#60A5FA'];
 
@@ -739,11 +842,14 @@
     let confetti = [];
     let activeSeed = 0;
     let winnerName = '';
-    let claimSecs = 45;
+    let claimSecs = WINNER_CLAIM_WINDOW_SEC;
     let claimedLive = false;
     let claimedByStreamer = false;
     let camFocusZ = 6.5;
     let camFocusX = 0;
+    let camFocusY = 0.45;
+    let camTanX = 0;
+    let camTanZ = 1;
     let lastLeaderName = '';
     let showcaseRestartTimer = null;
     let lastSimMs = 0;
@@ -780,14 +886,36 @@
       };
     }
 
+    function resolveCatalogWearable(raw, expectedPrefix, legacySubstrings) {
+      const clean = String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+      if (!clean) return '';
+      const wf = typeof window !== 'undefined' ? window.DERBY_WEARABLE_FIT : null;
+      if (wf && typeof wf.resolveAlias === 'function') {
+        const mapped = wf.resolveAlias(clean);
+        if (mapped.startsWith(expectedPrefix) && typeof wf.hasItem === 'function' && wf.hasItem(mapped)) {
+          return mapped;
+        }
+      } else if (clean.startsWith(expectedPrefix)) {
+        return clean;
+      }
+      for (const [needle, target] of legacySubstrings) {
+        if (clean.includes(needle)) return target;
+      }
+      return '';
+    }
+
     function resolveTopper(e) {
-      const hat = String(e.hat || '');
-      if (hat.includes('santa')) return 'hat_santa';
-      if (hat.includes('crystal')) return 'hat_crystal_crown';
-      if (hat.includes('crown') || hat.includes('royal')) return 'hat_royal_crown';
-      if (hat.includes('propeller')) return 'hat_propeller';
-      if (hat.includes('snapback') || hat.includes('cap')) return 'hat_snapback';
-      if (hat.includes('beanie')) return 'hat_beanie';
+      const explicit = resolveCatalogWearable(e.hat, 'hat_', [
+        ['santa', 'hat_santa'],
+        ['crystal', 'hat_crystal_crown'],
+        ['crown', 'hat_royal_crown'],
+        ['royal', 'hat_royal_crown'],
+        ['propeller', 'hat_propeller'],
+        ['snapback', 'hat_backwards_snapback'],
+        ['cap', 'hat_backwards_snapback'],
+        ['beanie', 'hat_street_beanie']
+      ]);
+      if (explicit) return explicit;
       const nm = String(e.badge || e.name || '');
       if (nm.includes('[SUB]') || nm.includes('[FOUNDER]') || e.isSub) return 'hat_royal_crown';
       if (nm.includes('[VIP]') || nm.includes('[MOD]')) return 'hat_crystal_crown';
@@ -795,21 +923,43 @@
     }
 
     function resolveShades(e, idx) {
-      const eye = String(e.eyewear || e.shades || '');
-      if (eye.includes('star')) return 'eye_star_shades';
-      if (eye.includes('heart')) return 'eye_heart_shades';
-      if (eye.includes('coral')) return 'eye_coral_shades';
-      if (eye.includes('round') || eye.includes('gold')) return 'eye_star_shades';
+      const explicit = resolveCatalogWearable(e.eyewear || e.shades, 'eye_', [
+        ['star', 'eye_star_shades'],
+        ['heart', 'eye_heart_shades'],
+        ['coral', 'eye_coral_shades'],
+        ['tactical', 'eye_tactical_shades'],
+        ['aviator', 'eye_tactical_shades'],
+        ['round', 'eye_star_shades'],
+        ['gold', 'eye_star_shades']
+      ]);
+      if (explicit) return explicit;
       const nm = String(e.badge || e.name || '');
       if (nm.includes('[VIP]') || nm.includes('[MOD]')) return 'eye_star_shades';
-      if (e.isSub && idx % 2 === 0) return 'eye_star_shades';
-      if (idx % 5 === 3) return 'eye_heart_shades';
+      if (e.isSub && idx % 2 === 0) return 'eye_tactical_shades';
+      if (idx % 6 === 3) return 'eye_heart_shades';
+      return '';
+    }
+
+    function resolveNeck(e, idx) {
+      const explicit = resolveCatalogWearable(e.neck, 'neck_', [
+        ['chain', 'neck_gold_chain'],
+        ['bowtie', 'neck_red_bowtie'],
+        ['scarf', 'neck_pastel_scarf']
+      ]);
+      if (explicit) return explicit;
+      if (String(e.species || '').toLowerCase() === 'capybara') return '';
+      const nm = String(e.badge || e.name || '');
+      if (e.isSub || nm.includes('[SUB]') || nm.includes('[FOUNDER]') || nm.includes('[VIP]')) {
+        return 'neck_gold_chain';
+      }
       return '';
     }
 
     function resolveWings(e, idx) {
-      const fl = String(e.flair || '');
-      if (fl.includes('wing')) return 'flair_pearl_wings';
+      const explicit = resolveCatalogWearable(e.flair, 'flair_', [
+        ['wing', 'flair_pearl_wings']
+      ]);
+      if (explicit) return explicit;
       const nm = String(e.badge || e.name || '');
       if (nm.includes('[VIP]') || nm.includes('[FOUNDER]') || (e.isSub && idx === 0)) return 'flair_pearl_wings';
       return '';
@@ -1330,9 +1480,9 @@
       return new THREE.CanvasTexture(c);
     }
 
-    function getCritterBillboardTexture(species, hatId, shadesId, wingsId, finishKind, hexColor) {
+    function getCritterBillboardTexture(species, hatId, shadesId, neckId, wingsId, finishKind, hexColor) {
       const cleanSpecies = String(species || 'capy').toLowerCase().replace(/[^a-z0-9_]/g, '');
-      const key = `${cleanSpecies}|${hatId || ''}|${shadesId || ''}|${wingsId || ''}|${finishKind || 'vinyl'}`;
+      const key = `${cleanSpecies}|${hatId || ''}|${shadesId || ''}|${neckId || ''}|${wingsId || ''}|${finishKind || 'vinyl'}`;
       if (petSpriteCache[key]) return petSpriteCache[key];
 
       const c = document.createElement('canvas');
@@ -1362,10 +1512,11 @@
       const loads = [
         loadAssetImage(hiResCritter),
         wingsId ? loadAssetImage(`../assets/apparel/${wingsId}.webp`) : Promise.resolve(null),
+        neckId ? loadAssetImage(`../assets/apparel/${neckId}.webp`) : Promise.resolve(null),
         shadesId ? loadAssetImage(`../assets/apparel/${shadesId}.webp`) : Promise.resolve(null),
         hatId ? loadAssetImage(`../assets/apparel/${hatId}.webp`) : Promise.resolve(null)
       ];
-      Promise.all(loads).then(([critImg, wingsImg, shadesImg, hatImg]) => {
+      Promise.all(loads).then(([critImg, wingsImg, neckImg, shadesImg, hatImg]) => {
         if (!critImg) return;
         g.clearRect(0, 0, 512, 512);
         const cx = 256, cy = 278, diam = 356;
@@ -1388,9 +1539,14 @@
         const drawWearable = typeof window.drawDerbyWearable2D === 'function'
           ? window.drawDerbyWearable2D
           : null;
+        const wfFit = window.DERBY_WEARABLE_FIT && typeof window.DERBY_WEARABLE_FIT.fit === 'function'
+          ? window.DERBY_WEARABLE_FIT.fit
+          : null;
+        const flairFit = (wingsId && wfFit) ? wfFit(cleanSpecies, wingsId, !!shadesId) : null;
+        const flairBehind = !flairFit || flairFit.behindMarble !== false;
 
-        // 1. Back wings flair
-        if (wingsImg) {
+        // 1. Back wings / behind-marble flair
+        if (wingsImg && flairBehind) {
           if (drawWearable) drawWearable(g, wingsImg, cx, cy, diam, cleanSpecies, wingsId, !!shadesId);
           else g.drawImage(wingsImg, 12, 92, 488, 368);
         }
@@ -1405,12 +1561,21 @@
         g.beginPath();
         g.arc(cx, cy + diam * 0.02, diam * 0.38, 0, Math.PI * 2);
         g.fill();
-        // 3. Calibrated snap-on eyewear
+        // 2b. Front flair (if not behindMarble)
+        if (wingsImg && !flairBehind && drawWearable) {
+          drawWearable(g, wingsImg, cx, cy, diam, cleanSpecies, wingsId, !!shadesId);
+        }
+        // 3. Calibrated neckwear (gold chain, bowtie, medals, collars)
+        if (neckImg) {
+          if (drawWearable) drawWearable(g, neckImg, cx, cy, diam, cleanSpecies, neckId, !!shadesId);
+          else g.drawImage(neckImg, 118, 250, 276, 172);
+        }
+        // 4. Calibrated snap-on eyewear
         if (shadesImg) {
           if (drawWearable) drawWearable(g, shadesImg, cx, cy, diam, cleanSpecies, shadesId, true);
           else g.drawImage(shadesImg, 128, 172, 256, 184);
         }
-        // 4. Calibrated snap-on hat (with eyewear lift when glasses are worn)
+        // 5. Calibrated snap-on hat (with eyewear lift when glasses are worn)
         if (hatImg) {
           if (drawWearable) drawWearable(g, hatImg, cx, cy, diam, cleanSpecies, hatId, !!shadesId);
           else g.drawImage(hatImg, 124, 8, 264, 224);
@@ -2372,20 +2537,37 @@
       return null;
     }
 
+    function applyBiomeAtmosphere3D(biomeKey) {
+      const key = BIOME_DECK_COLORS[biomeKey] ? biomeKey : 'OCEAN_REEF';
+      const theme = BIOME_DECK_COLORS[key];
+      if (wrapEl && theme.sky) wrapEl.style.background = theme.sky;
+      if (scene3d) scene3d.fog = new THREE.FogExp2(theme.fog, theme.fogDensity || 0.0042);
+      if (skyUniforms) {
+        skyUniforms.uBiomeId.value = BIOME_SHADER_INDEX[key] ?? 6;
+        const fr = theme.fogRgb || [0.80, 0.95, 0.97];
+        skyUniforms.uFogColor.value.setRGB(fr[0], fr[1], fr[2]);
+      }
+      if (hemiLight3d) {
+        hemiLight3d.color.setHex(theme.hemiTop || 0xFFF9EE);
+        hemiLight3d.groundColor.setHex(theme.hemiBot || 0xF6B98E);
+      }
+      if (sunLight3d) sunLight3d.color.setHex(theme.sunCol || 0xFFF6DC);
+      return theme;
+    }
+
     function applyCourseLayout3D(layout) {
       if (!layout || typeof layout !== 'object') {
         activeCourseLayout = null;
         activeCourseLayoutKey = '';
         if (defaultTrackGroup) defaultTrackGroup.visible = true;
+        if (courseGroup) courseGroup.visible = true;
         if (customLayoutGroup) disposeGroupResources(customLayoutGroup);
-        const curTheme = BIOME_DECK_COLORS[activeBiomeId] || BIOME_DECK_COLORS.OCEAN_REEF;
-        wrapEl.style.background = curTheme.sky;
-        if (scene3d && scene3d.fog) scene3d.fog.color.setHex(curTheme.fog);
+        const curTheme = applyBiomeAtmosphere3D(activeBiomeId);
         const pill = document.getElementById('hudCoursePill');
         if (pill) pill.textContent = `${curTheme.label} • ${curTheme.weather || '☀️ Clear Skies'} ▾`;
         return;
       }
-      const key = JSON.stringify([layout.courseId, layout.kind, layout.biome, (layout.pts || []).length, layout.sides || 0]);
+      const key = JSON.stringify([layout.courseId, layout.kind, layout.biome, (layout.pts || []).length, layout.sides || 0, layout.radius || 0]);
       if (key === activeCourseLayoutKey) {
         activeCourseLayout = layout;
         return;
@@ -2394,22 +2576,61 @@
       activeCourseLayoutKey = key;
       if (!webglReady || !customLayoutGroup) return;
       disposeGroupResources(customLayoutGroup);
-      const theme = BIOME_DECK_COLORS[String(layout.biome || 'SUNLIT_MAPLE')] || BIOME_DECK_COLORS.SUNLIT_MAPLE;
-      if (scene3d && scene3d.fog) scene3d.fog.color.setHex(theme.fog);
-      if (theme.sky) wrapEl.style.background = theme.sky;
-      document.getElementById('hudCoursePill').textContent = `🏁 ${theme.label} • ☀️ Clear Skies`;
+      const biomeKey = BIOME_DECK_COLORS[String(layout.biome || '')] ? String(layout.biome) : 'SUNLIT_MAPLE';
+      const theme = applyBiomeAtmosphere3D(biomeKey);
+      const modeBadge = layout.kind === 'sumo' ? '🥊 SUMO ROYALE'
+        : layout.kind === 'tilt' ? '🎯 TILT & TUMBLE'
+        : `🏁 ${theme.label}`;
+      document.getElementById('hudCoursePill').textContent = `${modeBadge} • ${theme.weather || '☀️ Clear Skies'}`;
+
+      const brassTex = loadStudioTexture('tex_brushed_brass.webp', 2, 2);
+      const goldMat = new THREE.MeshStandardMaterial({
+        map: brassTex || undefined, color: 0xFFD54F, roughness: 0.20, metalness: 0.74
+      });
+      const useCandyRail = biomeKey === 'CARNIVAL_PIER' || biomeKey === 'CHRISTMAS_WORKSHOP';
+      const railTex = loadStudioTexture(useCandyRail ? 'tex_rail_candycane.webp' : 'tex_oak_rail.webp', 48, 1);
+      const railMat = new THREE.MeshStandardMaterial({
+        map: railTex || undefined,
+        color: useCandyRail ? 0xFFFFFF : theme.rail,
+        roughness: biomeKey === 'GLACIER_SLIDE' ? 0.18 : 0.30,
+        metalness: biomeKey === 'GLACIER_SLIDE' ? 0.22 : 0.12
+      });
 
       if (layout.kind === 'spline' && Array.isArray(layout.pts) && layout.pts.length >= 2) {
         if (defaultTrackGroup) defaultTrackGroup.visible = false;
-        const pts = layout.pts;
+        if (courseGroup) courseGroup.visible = false;
+        const rawPts = layout.pts;
+        const rings = [];
+        const targetRings = Math.max(rawPts.length, Math.min(200, (rawPts.length - 1) * 4));
+        for (let r = 0; r <= targetRings; r++) {
+          const t = (r / targetRings) * (rawPts.length - 1);
+          const idx = Math.min(rawPts.length - 2, Math.floor(t));
+          const frac = t - idx;
+          const a = rawPts[idx], b = rawPts[idx + 1];
+          rings.push([
+            a[0] + (b[0] - a[0]) * frac,
+            a[1] + (b[1] - a[1]) * frac,
+            a[2] + (b[2] - a[2]) * frac,
+            (a[3] || 7.0) + ((b[3] || 7.0) - (a[3] || 7.0)) * frac,
+            (a[4] || 0) + ((b[4] || 0) - (a[4] || 0)) * frac
+          ]);
+        }
+
+        const strips = 18;
+        const vertsPerRing = strips + 1;
         const positions = [];
+        const uvs = [];
         const indices = [];
+        const skirtPos = [];
+        const skirtIdx = [];
         const leftRailPts = [];
         const rightRailPts = [];
-        for (let i = 0; i < pts.length; i++) {
-          const p = pts[i];
-          const prev = pts[Math.max(0, i - 1)];
-          const next = pts[Math.min(pts.length - 1, i + 1)];
+        const skirtDepth = 1.85;
+
+        for (let i = 0; i < rings.length; i++) {
+          const p = rings[i];
+          const prev = rings[Math.max(0, i - 1)];
+          const next = rings[Math.min(rings.length - 1, i + 1)];
           const tx = next[0] - prev[0];
           const tz = next[1] - prev[1];
           const tLen = Math.hypot(tx, tz) || 1;
@@ -2417,105 +2638,285 @@
           const rz = tx / tLen;
           const hw = p[3] || 7.0;
           const bank = p[4] || 0;
-          const dy = Math.sin(bank) * hw;
-          const lx = p[0] - rx * hw, ly = p[2] - dy, lz = p[1] - rz * hw;
-          const rrx = p[0] + rx * hw, rry = p[2] + dy, rrz = p[1] + rz * hw;
-          positions.push(lx, ly, lz, rrx, rry, rrz);
-          leftRailPts.push(new THREE.Vector3(lx, ly + 0.42, lz));
-          rightRailPts.push(new THREE.Vector3(rrx, rry + 0.42, rrz));
-          if (i < pts.length - 1) {
-            const v0 = i * 2, v1 = v0 + 1, v2 = v0 + 2, v3 = v0 + 3;
-            indices.push(v0, v2, v1, v1, v2, v3);
+          const vCoord = i / (rings.length - 1);
+
+          for (let k = 0; k <= strips; k++) {
+            const uFrac = k / strips;
+            const u = uFrac * 2 - 1;
+            const lat = u * hw;
+            const edgeRatio = Math.max(0, (Math.abs(u) - 0.54) / 0.46);
+            const dishY = 0.36 * Math.pow(edgeRatio, 2.1);
+            const px = p[0] + rx * lat;
+            const py = p[2] + Math.sin(bank) * lat + dishY;
+            const pz = p[1] + rz * lat;
+            positions.push(px, py, pz);
+            uvs.push(uFrac, vCoord);
+            if (k === 0) leftRailPts.push(new THREE.Vector3(px, py + 0.42, pz));
+            if (k === strips) rightRailPts.push(new THREE.Vector3(px, py + 0.42, pz));
+          }
+          const lTopY = p[2] - Math.sin(bank) * hw + 0.36;
+          const rTopY = p[2] + Math.sin(bank) * hw + 0.36;
+          const lx = p[0] - rx * hw, lz = p[1] - rz * hw;
+          const rrx = p[0] + rx * hw, rrz = p[1] + rz * hw;
+          skirtPos.push(lx, lTopY, lz, lx, lTopY - skirtDepth, lz, rrx, rTopY, rrz, rrx, rTopY - skirtDepth, rrz);
+
+          if (i < rings.length - 1) {
+            const row0 = i * vertsPerRing;
+            const row1 = (i + 1) * vertsPerRing;
+            for (let k = 0; k < strips; k++) {
+              const a = row0 + k, b = row0 + k + 1, c = row1 + k, d = row1 + k + 1;
+              indices.push(a, c, b, b, c, d);
+            }
+            const s0 = i * 4, s1 = (i + 1) * 4;
+            skirtIdx.push(s0, s0 + 1, s1, s1, s0 + 1, s1 + 1);
+            skirtIdx.push(s0 + 2, s1 + 2, s0 + 3, s0 + 3, s1 + 2, s1 + 3);
           }
         }
+
         const geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-        const uvs = [];
-        for (let i = 0; i < pts.length; i++) uvs.push(0, i / 10, 1, i / 10);
         geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
         geo.setIndex(indices);
         geo.computeVertexNormals();
         const deckMat = new THREE.MeshStandardMaterial({
-          map: makeBiomeDeckTexture(String(layout.biome || 'SUNLIT_MAPLE')),
-          roughness: 0.30,
-          metalness: 0.08,
+          map: makeBiomeDeckTexture(biomeKey),
+          color: theme.floorTint || 0xFFFFFF,
+          roughness: biomeKey === 'GLACIER_SLIDE' ? 0.16 : 0.32,
+          metalness: biomeKey === 'GLACIER_SLIDE' ? 0.16 : 0.06,
           side: THREE.DoubleSide
         });
         const deckMesh = new THREE.Mesh(geo, deckMat);
         deckMesh.receiveShadow = true;
         customLayoutGroup.add(deckMesh);
 
-        const railMat = new THREE.MeshStandardMaterial({ color: theme.rail, roughness: 0.22, metalness: 0.78 });
+        const skirtGeo = new THREE.BufferGeometry();
+        skirtGeo.setAttribute('position', new THREE.Float32BufferAttribute(skirtPos, 3));
+        skirtGeo.setIndex(skirtIdx);
+        skirtGeo.computeVertexNormals();
+        customLayoutGroup.add(new THREE.Mesh(skirtGeo, new THREE.MeshStandardMaterial({
+          color: theme.sideTint || theme.stilt || 0x8B5A2B, roughness: 0.48, metalness: 0.08, side: THREE.DoubleSide
+        })));
+
         [leftRailPts, rightRailPts].forEach(rPts => {
           if (rPts.length >= 2) {
             const curve = new THREE.CatmullRomCurve3(rPts);
-            const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.min(120, rPts.length * 2), 0.28, 8, false), railMat);
+            const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.min(200, rPts.length), 0.40, 10, false), railMat);
             tube.castShadow = true;
             customLayoutGroup.add(tube);
           }
         });
+
+        // Support stilts + brushed-brass finials + flanking studio diorama props
+        const stiltMat = new THREE.MeshStandardMaterial({ color: theme.stilt || 0x9E5936, roughness: 0.48 });
+        const studioProps = BIOME_STUDIO_PROPS[biomeKey] || BIOME_STUDIO_PROPS.SUNLIT_MAPLE;
+        const stepStilt = Math.max(8, Math.floor(rings.length / 12));
+        for (let i = 4; i < rings.length - 2; i += stepStilt) {
+          const p = rings[i];
+          const prev = rings[Math.max(0, i - 1)];
+          const next = rings[Math.min(rings.length - 1, i + 1)];
+          const tx = next[0] - prev[0], tz = next[1] - prev[1];
+          const tLen = Math.hypot(tx, tz) || 1;
+          const rx = -tz / tLen, rz = tx / tLen;
+          const hw = p[3] || 7.0;
+          [-1, 1].forEach(side => {
+            const sx = p[0] + rx * side * (hw + 0.12);
+            const sz = p[1] + rz * side * (hw + 0.12);
+            const sy = p[2] + Math.sin(p[4] || 0) * side * hw;
+            const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.42, 24, 10), stiltMat);
+            leg.position.set(sx, sy - 12, sz);
+            customLayoutGroup.add(leg);
+            const fin = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 10), goldMat);
+            fin.position.set(sx, sy + 0.85, sz);
+            customLayoutGroup.add(fin);
+          });
+          const pSide = ((i / stepStilt) | 0) % 2 === 0 ? -1 : 1;
+          addStudioPropBillboard(
+            customLayoutGroup,
+            studioProps[((i / stepStilt) | 0) % studioProps.length],
+            p[0] + rx * pSide * (hw + 4.2),
+            p[2] - 0.3,
+            p[1] + rz * pSide * (hw + 4.2),
+            5.0
+          );
+        }
+
+        // Spline-aligned Grand Championship Finish Arch at the final ring
+        const lastP = rings[rings.length - 1];
+        const prevP = rings[Math.max(0, rings.length - 3)];
+        buildGrandArch3D(
+          lastP[0], lastP[2], lastP[1],
+          theme.arch || 0xD93829, goldMat, true, customLayoutGroup,
+          Math.atan2(lastP[0] - prevP[0], lastP[1] - prevP[1]),
+          lastP[4] || 0
+        );
+
+        // Bespoke striped pinball dome bumpers & ThemedPinMeshes3D lathed biome pins (zero raw cylinders!)
         if (Array.isArray(layout.hazards)) {
-          const hazMat = new THREE.MeshStandardMaterial({ color: 0xF43F5E, roughness: 0.25, metalness: 0.25 });
-          layout.hazards.slice(0, 48).forEach(h => {
-            const m = new THREE.Mesh(new THREE.CylinderGeometry(h[3] || 0.65, h[3] || 0.65, 1.0, 12), hazMat);
-            m.position.set(h[0] || 0, (h[2] || 0) + 0.5, h[1] || 0);
-            customLayoutGroup.add(m);
+          const pinSpec = THEMED_PIN_PROFILES[biomeKey] || THEMED_PIN_PROFILES.SUNLIT_MAPLE;
+          const pinGeos = pinSpec.top.map((topHex, idx) =>
+            createThemedPinGeometry(biomeKey, topHex, pinSpec.base[idx % pinSpec.base.length])
+          );
+          const pinMat = new THREE.MeshStandardMaterial({
+            vertexColors: true, roughness: pinSpec.flat ? 0.18 : 0.30,
+            metalness: pinSpec.flat ? 0.18 : 0.08, flatShading: pinSpec.flat
+          });
+          const isOcean = biomeKey === 'OCEAN_REEF';
+          const isIce = biomeKey === 'GLACIER_SLIDE' || biomeKey === 'CHRISTMAS_WORKSHOP';
+          const bTex = makeStripedBumperTexture(isOcean ? '#0D9488' : isIce ? '#0284C7' : '#DC2626', '#FEF08A');
+          const bCapMat = new THREE.MeshStandardMaterial({ map: bTex, roughness: 0.22, metalness: 0.14 });
+          layout.hazards.slice(0, 48).forEach((h, hIdx) => {
+            const hr = Number(h[3]) || 0.65;
+            const hx = h[0] || 0, hy = h[2] || 0, hz = h[1] || 0;
+            if (hr >= 0.52) {
+              const grp = new THREE.Group();
+              const base = new THREE.Mesh(new THREE.CylinderGeometry(hr * 1.02, hr * 1.12, 0.32, 18), goldMat);
+              base.position.y = 0.16;
+              const cap = new THREE.Mesh(new THREE.SphereGeometry(hr, 18, 12), bCapMat);
+              cap.scale.set(1, 0.62, 1);
+              cap.position.y = 0.44;
+              const dome = new THREE.Mesh(new THREE.SphereGeometry(hr * 0.38, 12, 10), goldMat);
+              dome.position.y = 0.78;
+              grp.add(base, cap, dome);
+              grp.position.set(hx, hy, hz);
+              customLayoutGroup.add(grp);
+            } else {
+              const pm = new THREE.Mesh(pinGeos[hIdx % pinGeos.length].clone(), pinMat);
+              const scXZ = Math.max(0.62, hr * 2.04);
+              pm.scale.set(scXZ, 1.0, scXZ);
+              pm.position.set(hx, hy + 0.04, hz);
+              pm.rotation.y = hIdx * 0.7;
+              customLayoutGroup.add(pm);
+            }
           });
         }
       } else if (layout.kind === 'sumo') {
         if (defaultTrackGroup) defaultTrackGroup.visible = false;
+        if (courseGroup) courseGroup.visible = false;
         const sides = Math.max(8, Math.min(24, Number(layout.sides) || 16));
         const rad = Math.max(5, Number(layout.radius) || 12);
-        const arena = new THREE.Mesh(
-          new THREE.CylinderGeometry(rad, rad * 1.05, 1.5, sides),
-          new THREE.MeshStandardMaterial({ map: makeWoodPlankTexture(), roughness: 0.34, metalness: 0.08 })
+        const topTex = loadStudioTexture(BIOME_STUDIO_FLOOR[biomeKey] || 'tex_maple_planks.webp', 3, 3);
+        const topDisc = new THREE.Mesh(
+          new THREE.CircleGeometry(rad, sides * 2),
+          new THREE.MeshStandardMaterial({ map: topTex || makeWoodPlankTexture(), color: theme.floorTint || 0xFFFFFF, roughness: 0.32, metalness: 0.08 })
         );
-        arena.position.set(0, -0.75, 0);
-        arena.receiveShadow = true;
-        customLayoutGroup.add(arena);
-        const innerRing = new THREE.Mesh(
-          new THREE.RingGeometry(rad * 0.68, rad * 0.74, 36),
-          new THREE.MeshBasicMaterial({ color: 0xFFD84D, side: THREE.DoubleSide })
+        topDisc.rotation.x = -Math.PI / 2;
+        topDisc.position.y = 0.01;
+        topDisc.receiveShadow = true;
+        customLayoutGroup.add(topDisc);
+
+        // Beveled arena skirt + monumental stone/wood pedestal under-column
+        const skirtMat = new THREE.MeshStandardMaterial({ color: theme.sideTint || 0x7C2D12, roughness: 0.48, metalness: 0.14 });
+        const bevel = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad * 1.08, 1.75, sides), skirtMat);
+        bevel.position.y = -0.88;
+        const plinthCol = new THREE.Mesh(
+          new THREE.CylinderGeometry(rad * 0.62, rad * 0.76, 16, sides),
+          new THREE.MeshStandardMaterial({ color: 0x1E293B, roughness: 0.62, metalness: 0.22 })
         );
+        plinthCol.position.y = -9.6;
+        customLayoutGroup.add(bevel, plinthCol);
+
+        // Brushed-brass inner danger ring + central championship derby medallion
+        const innerRing = new THREE.Mesh(new THREE.RingGeometry(rad * 0.68, rad * 0.74, 48), goldMat);
         innerRing.rotation.x = -Math.PI / 2;
         innerRing.position.y = 0.04;
-        customLayoutGroup.add(innerRing);
-        const rim = new THREE.Mesh(
-          new THREE.TorusGeometry(rad + 0.32, 0.36, 12, 36),
-          new THREE.MeshStandardMaterial({ color: 0xF97316, emissive: 0xEA580C, emissiveIntensity: 0.82 })
-        );
-        rim.rotation.x = Math.PI / 2;
-        rim.position.y = 0.24;
-        customLayoutGroup.add(rim);
+        const centerRing = new THREE.Mesh(new THREE.RingGeometry(rad * 0.16, rad * 0.22, 36), goldMat);
+        centerRing.rotation.x = -Math.PI / 2;
+        centerRing.position.y = 0.04;
+        customLayoutGroup.add(innerRing, centerRing);
+
+        // Sculpted Ring-of-Fire outer hazard rim + 12 brass brazier torches
+        const fireMat = new THREE.MeshStandardMaterial({
+          color: 0xFB923C, emissive: 0xEA580C, emissiveIntensity: 0.92, roughness: 0.22, metalness: 0.25
+        });
+        const rimOuter = new THREE.Mesh(new THREE.TorusGeometry(rad + 0.34, 0.36, 14, 48), fireMat);
+        rimOuter.rotation.x = Math.PI / 2;
+        rimOuter.position.y = 0.24;
+        const rimBrass = new THREE.Mesh(new THREE.TorusGeometry(rad + 0.04, 0.16, 10, 48), goldMat);
+        rimBrass.rotation.x = Math.PI / 2;
+        rimBrass.position.y = 0.14;
+        customLayoutGroup.add(rimOuter, rimBrass);
+
+        const flameMat = new THREE.MeshStandardMaterial({ color: 0xFDE047, emissive: 0xF97316, emissiveIntensity: 1.0, roughness: 0.15 });
+        for (let b = 0; b < 12; b++) {
+          const ang = (b / 12) * Math.PI * 2;
+          const bx = Math.cos(ang) * (rad + 0.45);
+          const bz = Math.sin(ang) * (rad + 0.45);
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.30, 0.95, 10), goldMat);
+          post.position.set(bx, 0.48, bz);
+          const ember = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), flameMat);
+          ember.position.set(bx, 1.12, bz);
+          customLayoutGroup.add(post, ember);
+        }
+        const studioProps = BIOME_STUDIO_PROPS[biomeKey] || BIOME_STUDIO_PROPS.VOLCANO_GAUNTLET;
+        for (let p = 0; p < 6; p++) {
+          const ang = (p / 6) * Math.PI * 2 + 0.3;
+          addStudioPropBillboard(
+            customLayoutGroup,
+            studioProps[p % studioProps.length],
+            Math.cos(ang) * (rad + 5.2), -1.2, Math.sin(ang) * (rad + 5.2), 5.6
+          );
+        }
       } else if (layout.kind === 'tilt') {
         if (defaultTrackGroup) defaultTrackGroup.visible = false;
+        if (courseGroup) courseGroup.visible = false;
         const hw = Math.max(4, Number(layout.halfW) || 7.5);
         const hh = Math.max(6, Number(layout.halfH) || 26);
-        const board = new THREE.Mesh(
-          new THREE.BoxGeometry(hw * 2, 1.2, hh * 2),
-          new THREE.MeshStandardMaterial({ map: makeWoodPlankTexture(), roughness: 0.34, metalness: 0.05 })
+        const tiltDeckTex = loadStudioTexture('tex_maple_planks.webp', 2, Math.max(4, Math.round(hh / 3)));
+        const boardTop = new THREE.Mesh(
+          new THREE.PlaneGeometry(hw * 2, hh * 2),
+          new THREE.MeshStandardMaterial({ map: tiltDeckTex || makeWoodPlankTexture(), roughness: 0.30, metalness: 0.06 })
         );
-        board.position.set(0, -0.6, hh);
-        board.receiveShadow = true;
-        customLayoutGroup.add(board);
-        const railMat = new THREE.MeshStandardMaterial({ color: 0xD97706, roughness: 0.28, metalness: 0.2 });
-        [-hw, hw].forEach(rx => {
-          const rBar = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.78, hh * 2 + 0.5), railMat);
-          rBar.position.set(rx, 0.25, hh);
+        boardTop.rotation.x = -Math.PI / 2;
+        boardTop.position.set(0, 0.01, hh);
+        boardTop.receiveShadow = true;
+        const cabinetBody = new THREE.Mesh(
+          new THREE.BoxGeometry(hw * 2 + 0.9, 1.6, hh * 2 + 0.9),
+          new THREE.MeshStandardMaterial({ color: theme.sideTint || 0x7C3F1D, roughness: 0.45, metalness: 0.10 })
+        );
+        cabinetBody.position.set(0, -0.82, hh);
+        customLayoutGroup.add(boardTop, cabinetBody);
+
+        // Mitered oak/candycane perimeter cabinet walls + 4 brushed-brass corner bumper caps
+        [-hw - 0.22, hw + 0.22].forEach(rx => {
+          const rBar = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.96, hh * 2 + 0.9), railMat);
+          rBar.position.set(rx, 0.38, hh);
           customLayoutGroup.add(rBar);
         });
-        const holeMat = new THREE.MeshStandardMaterial({ color: 0x070B16, roughness: 0.95 });
-        const holeRimMat = new THREE.MeshStandardMaterial({ color: 0x92400E, roughness: 0.45 });
+        [0, hh * 2].forEach(ez => {
+          const endBar = new THREE.Mesh(new THREE.BoxGeometry(hw * 2 + 0.9, 0.96, 0.52), railMat);
+          endBar.position.set(0, 0.38, ez);
+          customLayoutGroup.add(endBar);
+        });
+        [[-hw - 0.22, 0], [hw + 0.22, 0], [-hw - 0.22, hh * 2], [hw + 0.22, hh * 2]].forEach(([cx, cz]) => {
+          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.52, 1.25, 14), goldMat);
+          cap.position.set(cx, 0.52, cz);
+          customLayoutGroup.add(cap);
+        });
+
+        // Finish arch & checkered victory zone at z = hh * 2 - 1.6
+        buildGrandArch3D(0, 0.02, hh * 2 - 1.6, theme.arch || 0xD93829, goldMat, true, customLayoutGroup, 0, 0);
+
+        // Beveled brass-collared recessed labyrinth trap holes
+        const holeMat = new THREE.MeshStandardMaterial({ color: 0x050914, roughness: 0.95 });
         (Array.isArray(layout.holes) ? layout.holes : []).slice(0, 40).forEach(h => {
           const hr = h[2] || 0.72;
-          const rim = new THREE.Mesh(new THREE.TorusGeometry(hr + 0.04, 0.08, 8, 20), holeRimMat);
-          rim.rotation.x = Math.PI / 2; rim.position.set(h[0] || 0, 0.05, h[1] || 0);
-          const disc = new THREE.Mesh(new THREE.CylinderGeometry(hr, hr, 0.08, 18), holeMat);
-          disc.position.set(h[0] || 0, 0.04, h[1] || 0);
+          const rim = new THREE.Mesh(new THREE.TorusGeometry(hr + 0.06, 0.11, 10, 24), goldMat);
+          rim.rotation.x = Math.PI / 2;
+          rim.position.set(h[0] || 0, 0.06, h[1] || 0);
+          const disc = new THREE.Mesh(new THREE.CylinderGeometry(hr, hr * 0.88, 0.12, 22), holeMat);
+          disc.position.set(h[0] || 0, 0.02, h[1] || 0);
           customLayoutGroup.add(rim, disc);
         });
-      } else if (defaultTrackGroup) {
-        defaultTrackGroup.visible = true;
+
+        // Flanking studio biome props outside cabinet
+        const studioProps = BIOME_STUDIO_PROPS[biomeKey] || BIOME_STUDIO_PROPS.SUNLIT_MAPLE;
+        for (let z = 6; z <= hh * 2 - 4; z += 12) {
+          const side = ((z / 12) | 0) % 2 === 0 ? -1 : 1;
+          addStudioPropBillboard(customLayoutGroup, studioProps[((z / 12) | 0) % studioProps.length], side * (hw + 4.4), -0.6, z, 4.8);
+        }
+      } else {
+        if (defaultTrackGroup) defaultTrackGroup.visible = true;
+        if (courseGroup) courseGroup.visible = true;
       }
     }
 
@@ -2801,15 +3202,16 @@
 
       // Real 3D Camera-Space Billboarded Collectible Vinyl Critter + Snap-On Wearables (Android-proportioned scale)
       const hexCol = new THREE.Color(m.color || '#38BDF8');
-      const critTex = getCritterBillboardTexture(m.species, m.topper, m.shades, m.wings, m.finishKind, m.color);
+      const critTex = getCritterBillboardTexture(m.species, m.topper, m.shades, m.neck, m.wings, m.finishKind, m.color);
       const spriteMat = new THREE.SpriteMaterial({
         map: critTex,
         transparent: true,
         depthWrite: false
       });
       const sprite = new THREE.Sprite(spriteMat);
-      sprite.scale.set(1.28, 1.28, 1.0);
-      sprite.position.y = 0.16;
+      const rigScale = m.isBoss ? 2.15 : 1.28;
+      sprite.scale.set(rigScale, rigScale, 1.0);
+      sprite.position.y = m.isBoss ? 0.52 : 0.16;
       root.add(sprite);
 
       // Soft contact shadow disc resting cleanly on the coaster deck
@@ -2981,8 +3383,10 @@
           isSub: !!e.isSub || String(e.name || '').includes('[SUB]'),
           topper: resolveTopper(e),
           shades: resolveShades(e, i),
+          neck: resolveNeck(e, i),
           wings: resolveWings(e, i),
           finishKind: resolveFinishKind(e, i),
+          isBoss: !!e.isBoss,
           x: -4.8 + ((i % 6) * 1.92) + (rng() - 0.5) * 0.32,
           z: 2.4 + Math.floor(i / 6) * 1.15,
           y: 0.44,
@@ -3036,8 +3440,11 @@
       const field = roster.slice(0, MAX_LIVE_RACERS);
       const perRow = field.length > 140 ? 9 : 7;
       marbles = field.map((e, i) => {
-        const x = -4.8 + ((i % perRow) * (9.6 / (perRow - 1)));
-        const z = LIVE_START_Z + Math.floor(i / perRow) * 0.34;
+        const latNorm = ((i % perRow) / Math.max(1, perRow - 1)) * 1.4 - 0.7;
+        const sampled0 = activeCourseLayout ? sampleCourseLayoutAt(activeCourseLayout, 0.02 + Math.floor(i / perRow) * 0.008, latNorm) : null;
+        const x = sampled0 ? sampled0.x : (-4.8 + ((i % perRow) * (9.6 / (perRow - 1))));
+        const z = sampled0 ? sampled0.z : (LIVE_START_Z + Math.floor(i / perRow) * 0.34);
+        const y = sampled0 ? sampled0.y : 0.64;
         const m = {
           name: (e.isBot ? '🤖 ' : '') + (e.name || ('Racer' + (i + 1))),
           species: e.species || PET_KEYS[i % PET_KEYS.length],
@@ -3045,11 +3452,13 @@
           isSub: !!e.isSub || String(e.name || '').includes('[SUB]'),
           topper: resolveTopper(e),
           shades: resolveShades(e, i),
+          neck: resolveNeck(e, i),
           wings: resolveWings(e, i),
           finishKind: resolveFinishKind(e, i),
-          x, z, y: 0.64,
+          isBoss: !!e.isBoss,
+          x, z, y,
           vx: 0, vz: 0, vy: 0,
-          tx: x, tz: z, velX: 0, velZ: 0,
+          tx: x, tz: z, ty: y, velX: 0, velZ: 0,
           liveRank: i + 1,
           finished: false,
           holed: false,
@@ -3099,17 +3508,30 @@
       const rank = Number(parts[o + 2]) || (i + 1);
       const flags = Number(parts[o + 3]) || 0;
       const hopHeight = parts.length > o + 4 ? (Number(parts[o + 4]) || 0) / 10 : 0;
-      const dtSec = m.lastAt ? Math.max(0.05, (now - m.lastAt) / 1000) : 0.25;
+      const hadPrev = !!m.lastAt;
+      const dtSec = hadPrev ? Math.max(0.05, (now - m.lastAt) / 1000) : 0.25;
       m.lastAt = now;
       const sampled = sampleCourseLayoutAt(activeCourseLayout, prog, lat);
       const nz = sampled ? sampled.z : (LIVE_START_Z + prog * (LIVE_FINISH_Z - LIVE_START_Z));
       const nx = sampled ? sampled.x : (lat * LIVE_HALF_W);
       const ny = sampled ? (sampled.y + Math.max(0, hopHeight)) : (0.64 + Math.max(0, hopHeight));
-      m.velZ = (nz - m.tz) / dtSec;
-      m.velX = (nx - m.tx) / dtSec;
-      m.tz = nz;
-      m.tx = nx;
-      m.ty = ny;
+      if (!hadPrev) {
+        m.x = nx; m.y = ny; m.z = nz;
+        m.tx = nx; m.ty = ny; m.tz = nz;
+        m.velX = 0; m.velZ = 0;
+        if (i === 0 && activeCourseLayout && activeCourseLayout.kind === 'spline') {
+          camFocusX = nx; camFocusY = ny; camFocusZ = nz;
+          if (sampled && typeof sampled.tx === 'number') {
+            camTanX = sampled.tx; camTanZ = sampled.tz;
+          }
+        }
+      } else {
+        m.velZ = Math.max(-28, Math.min(28, (nz - m.tz) / dtSec));
+        m.velX = Math.max(-28, Math.min(28, (nx - m.tx) / dtSec));
+        m.tz = nz;
+        m.tx = nx;
+        m.ty = ny;
+      }
       m.liveRank = rank;
       m.finished = (flags & 1) === 1;
       m.holed = (flags & 2) === 2;
@@ -3152,6 +3574,7 @@
           isSub: !!e.isSub || String(e.name || '').includes('[SUB]'),
           topper: resolveTopper(e),
           shades: resolveShades(e, idx),
+          neck: resolveNeck(e, idx),
           wings: resolveWings(e, idx),
           finishKind: resolveFinishKind(e, idx),
           x: -4.8 + col * 3.2,
@@ -3285,7 +3708,9 @@
       const calloutPill = document.getElementById('hudCalloutPill');
       const progRail = document.getElementById('hudProgressRail');
       if (racePill) {
-        if (statePhase === 'LOBBY') {
+        if (statePhase === 'VOTING') {
+          racePill.textContent = '🗳️ TRACK VOTE • TYPE !vote 1-3';
+        } else if (statePhase === 'LOBBY') {
           racePill.textContent = `🏁 STARTING GATE • ${entrants.length} READY`;
         } else if (statePhase === 'PODIUM') {
           racePill.textContent = '👑 PODIUM FINISH';
@@ -3295,7 +3720,7 @@
         }
       }
       if (calloutPill) calloutPill.style.display = statePhase === 'RACING' ? '' : 'none';
-      if (progRail) progRail.style.display = statePhase === 'LOBBY' ? 'none' : '';
+      if (progRail) progRail.style.display = (statePhase === 'LOBBY' || statePhase === 'VOTING') ? 'none' : '';
       const rankCard = document.getElementById('hudRankCard');
       if (rankCard && sorted.length > 0) {
         const rows = sorted.slice(0, 3).map((m, idx) => {
@@ -3537,7 +3962,7 @@
             lastRaceDurationSec = simTimeSec;
             winnerName = m.name;
             statePhase = 'PODIUM';
-            claimSecs = 25;
+            claimSecs = WINNER_CLAIM_WINDOW_SEC;
             recordStandaloneRaceResult(m);
             spawnConfettiBurst();
             const ranked = [...marbles].sort((a, b) => (a.finishedRank || 999) - (b.finishedRank || 999) || b.z - a.z);
@@ -3593,7 +4018,7 @@
       ctx.clearRect(0, 0, cv.width, cv.height);
 
       let sorted = [];
-      if (statePhase === 'LOBBY') {
+      if (statePhase === 'LOBBY' || statePhase === 'VOTING') {
         if (entrants.length !== lastLobbyCount) {
           lastLobbyCount = entrants.length;
           syncLobby3DPreview();
@@ -3602,6 +4027,7 @@
         const kCam = 1 - Math.exp(-5.0 * frameDt);
         camFocusZ += (6.5 - camFocusZ) * kCam;
         camFocusX += (0.0 - camFocusX) * kCam;
+        camFocusY += (0.45 - camFocusY) * kCam;
         marbles.forEach((m, i) => {
           m.y = 0.44 + Math.sin(nowSec * 3.2 + i) * 0.12;
         });
@@ -3618,6 +4044,34 @@
           spinners.forEach(sp => { sp.ang += sp.omega * frameDt; });
           hammers.forEach(h => { h.angle = Math.sin(nowSec * h.freq + h.phase) * 0.82; });
           stepPhoneDrivenMarbles();
+        } else if (statePhase === 'RACING' && activeCourseLayout && activeCourseLayout.kind === 'sumo') {
+          const rad = Math.max(5, Number(activeCourseLayout.radius) || 12) - 1.1;
+          marbles.forEach((m, idx) => {
+            const ang = nowSec * (0.42 + (idx % 5) * 0.08) + idx * 0.85;
+            const orbit = rad * (0.28 + 0.56 * (0.5 + 0.5 * Math.sin(nowSec * 0.9 + idx * 1.7)));
+            m.x = Math.cos(ang) * orbit;
+            m.z = Math.sin(ang) * orbit;
+            m.y = 0.58 + Math.abs(Math.sin(nowSec * 3.8 + idx)) * 0.24;
+            m.trail.unshift({ x: m.x, y: m.y, z: m.z });
+            if (m.trail.length > 14) m.trail.pop();
+          });
+        } else if (statePhase === 'RACING' && activeCourseLayout && activeCourseLayout.kind === 'tilt') {
+          const hw = Math.max(4, Number(activeCourseLayout.halfW) || 7.5) - 0.85;
+          const hh = Math.max(6, Number(activeCourseLayout.halfH) || 26);
+          const holes = Array.isArray(activeCourseLayout.holes) ? activeCourseLayout.holes : [];
+          marbles.forEach((m, idx) => {
+            m.z += (4.8 + (idx % 4) * 0.55) * frameDt;
+            if (m.z > hh * 2 - 2.2) m.z = 2.0 + (idx % 3) * 0.7;
+            let tx = Math.sin(nowSec * 1.2 + idx * 1.3 + m.z * 0.14) * (hw * 0.78);
+            for (const h of holes) {
+              const dx = tx - h[0], dz = m.z - h[1];
+              if (Math.hypot(dx, dz) < (h[2] || 0.72) + 0.9) tx += (dx >= 0 ? 1.4 : -1.4);
+            }
+            m.x += (Math.max(-hw, Math.min(hw, tx)) - m.x) * Math.min(1, frameDt * 5.0);
+            m.y = 0.54;
+            m.trail.unshift({ x: m.x, y: m.y, z: m.z });
+            if (m.trail.length > 14) m.trail.pop();
+          });
         } else if (statePhase === 'RACING') {
           simAccum = Math.min(FIXED_DT * 4, simAccum + frameDt);
           while (simAccum >= FIXED_DT) {
@@ -3645,10 +4099,38 @@
 
         const activeLeader = sorted.find(m => m.finishedRank === 0) || sorted[0];
         if (activeLeader) {
-          const targetCamZ = Math.max(5.5, Math.min(LIVE_FINISH_Z - 1.5, activeLeader.z + 1.4));
           const kCam = 1 - Math.exp(-5.4 * frameDt);
-          camFocusZ += (targetCamZ - camFocusZ) * kCam;
-          camFocusX += (activeLeader.x * 0.35 - camFocusX) * kCam;
+          if (activeCourseLayout && activeCourseLayout.kind === 'spline') {
+            camFocusX += (activeLeader.x - camFocusX) * kCam;
+            camFocusY += (activeLeader.y - camFocusY) * kCam;
+            camFocusZ += (activeLeader.z - camFocusZ) * kCam;
+            const pts = activeCourseLayout.pts || [];
+            if (pts.length >= 2) {
+              let bestIdx = 0, bestD2 = Infinity;
+              for (let pi = 0; pi < pts.length; pi++) {
+                const dx = pts[pi][0] - activeLeader.x;
+                const dz = pts[pi][1] - activeLeader.z;
+                const d2 = dx * dx + dz * dz;
+                if (d2 < bestD2) { bestD2 = d2; bestIdx = pi; }
+              }
+              const pa = pts[Math.max(0, bestIdx - 1)];
+              const pb = pts[Math.min(pts.length - 1, bestIdx + 1)];
+              const tdx = pb[0] - pa[0], tdz = pb[1] - pa[1];
+              const tl = Math.hypot(tdx, tdz) || 1;
+              camTanX += (tdx / tl - camTanX) * kCam;
+              camTanZ += (tdz / tl - camTanZ) * kCam;
+            }
+          } else if (activeCourseLayout && activeCourseLayout.kind === 'tilt') {
+            const hh = Math.max(6, Number(activeCourseLayout.halfH) || 26);
+            const targetCamZ = Math.max(4.0, Math.min(hh * 2 - 2.0, activeLeader.z + 1.4));
+            camFocusZ += (targetCamZ - camFocusZ) * kCam;
+            camFocusX += (activeLeader.x * 0.42 - camFocusX) * kCam;
+            camFocusY += (0.45 - camFocusY) * kCam;
+          } else {
+            const targetCamZ = Math.max(5.5, Math.min(LIVE_FINISH_Z - 1.5, activeLeader.z + 1.4));
+            camFocusZ += (targetCamZ - camFocusZ) * kCam;
+            camFocusX += (activeLeader.x * 0.35 - camFocusX) * kCam;
+          }
         }
 
         if (nowMs - lastHudUpdateMs > 120) {
@@ -3757,12 +4239,20 @@
         if (activeCourseLayout) {
           if (activeCourseLayout.kind === 'sumo') {
             const rad = Math.max(8, Number(activeCourseLayout.radius) || 12);
-            camera3d.position.set(0, highCameraMode ? rad * 1.95 : rad * 1.35, rad * 1.45);
-            camera3d.lookAt(0, 0.2, 0);
-          } else {
+            camera3d.position.set(0, highCameraMode ? rad * 1.95 : rad * 1.32, rad * 1.48);
+            camera3d.lookAt(0, 0.25, 0);
+          } else if (activeCourseLayout.kind === 'spline') {
             const eyeAhead = 19.6 + (14.8 - 19.6) * overheadBlend;
             const eyeLift = 12.2 + (25.8 - 12.2) * overheadBlend;
             const targetBack = 2.4 + (0.8 - 2.4) * overheadBlend;
+            const tn = Math.hypot(camTanX, camTanZ) || 1;
+            const tx = camTanX / tn, tz = camTanZ / tn;
+            camera3d.position.set(camFocusX + tx * eyeAhead, camFocusY + eyeLift, camFocusZ + tz * eyeAhead);
+            camera3d.lookAt(camFocusX - tx * targetBack, camFocusY + 0.45, camFocusZ - tz * targetBack);
+          } else {
+            const eyeAhead = 17.5 + (13.0 - 17.5) * overheadBlend;
+            const eyeLift = 13.5 + (24.0 - 13.5) * overheadBlend;
+            const targetBack = 2.2 + (0.8 - 2.2) * overheadBlend;
             camera3d.position.set(camFocusX * 0.5, eyeLift, camFocusZ + eyeAhead);
             camera3d.lookAt(camFocusX * 0.35, 0.45, camFocusZ - targetBack);
           }
@@ -3892,10 +4382,24 @@
           const nameEl = document.createElement('span');
           nameEl.className = 'obs-podium-name';
           nameEl.textContent = (idx === 0 ? '👑 ' : '') + formatRoleAndName(m.name, 10);
+          const avWrap = document.createElement('div');
+          avWrap.className = 'obs-podium-avatar';
           const av = document.createElement('img');
           av.className = 'obs-podium-marble';
           av.src = critterImgUrl(m.species);
           av.alt = m.species;
+          avWrap.appendChild(av);
+          const applyCss = typeof window.applyDerbyWearableCss === 'function' ? window.applyDerbyWearableCss : null;
+          if (applyCss) {
+            const hasEye = !!m.shades;
+            [m.wings, m.neck, m.shades, m.topper].filter(Boolean).forEach(itemId => {
+              const wImg = document.createElement('img');
+              wImg.src = `../assets/apparel/${itemId}.webp`;
+              wImg.alt = '';
+              applyCss(wImg, m.species, itemId, hasEye);
+              avWrap.appendChild(wImg);
+            });
+          }
           const pWrap = document.createElement('div');
           pWrap.className = 'obs-plinth-wrap';
           const pArt = document.createElement('img');
@@ -3912,7 +4416,7 @@
           pWrap.appendChild(pArt);
           pWrap.appendChild(plaque);
           col.appendChild(nameEl);
-          col.appendChild(av);
+          col.appendChild(avWrap);
           col.appendChild(pWrap);
           return col;
         }).filter(Boolean);
@@ -4004,10 +4508,15 @@
           }
           if (d.courseLayout) {
             applyCourseLayout3D(d.courseLayout);
-          } else if (d.phase === 'LOBBY') {
+          } else if (d.phase === 'LOBBY' || d.phase === 'VOTING') {
             applyCourseLayout3D(null);
           }
-          if (d.phase === 'LOBBY') {
+          if (d.phase === 'VOTING') {
+            statePhase = 'VOTING';
+            if (Array.isArray(d.entrants)) entrants = d.entrants;
+            document.getElementById('podiumCard').style.display = 'none';
+            syncLobby3DPreview();
+          } else if (d.phase === 'LOBBY') {
             statePhase = 'LOBBY';
             entrants = Array.isArray(d.entrants) ? d.entrants : [];
             document.getElementById('podiumCard').style.display = 'none';
@@ -4020,7 +4529,15 @@
             claimSecs = d.claimSecondsLeft ?? claimSecs;
             if (statePhase !== 'PODIUM') spawnConfettiBurst();
             statePhase = 'PODIUM';
-            showPodium(winnerName);
+            const normWin = normalizeWinnerLogin(winnerName);
+            const ranked = [...marbles].sort((a, b) => {
+              const aWin = normalizeWinnerLogin(a.name) === normWin ? 0 : 1;
+              const bWin = normalizeWinnerLogin(b.name) === normWin ? 0 : 1;
+              if (aWin !== bWin) return aWin - bWin;
+              if (a.live && b.live) return a.liveRank - b.liveRank;
+              return (a.finishedRank || 999) - (b.finishedRank || 999) || b.z - a.z;
+            });
+            showPodium(winnerName, ranked);
           }
           if (d.frame) applyRaceFrame(d.frame);
     }
@@ -4246,31 +4763,77 @@
               updateClaimPill();
             }
             const lowerMsg = msg.toLowerCase();
-            if (isMod && lowerMsg === '!derby start' && entrants.length > 0) {
+            const bitsCheered = Number(tags.bits) || 0;
+            if (bitsCheered >= 100 && statePhase === 'RACING') {
+              const cb = document.getElementById('chaosBanner');
+              if (drawFromUrl) {
+                if (cb) { cb.style.display = 'block'; cb.textContent = `💛 THANKS ${login.toUpperCase()} (${bitsCheered} BITS)! (Draw mode fair)`; }
+              } else if (bitsCheered >= 500) {
+                marbles.forEach(m => { m.vz = Math.min(16.4, m.vz + 4.8); m.vy = 5.4; m.vx += (Math.random() - 0.5) * 8.0; });
+                if (cb) { cb.style.display = 'block'; cb.textContent = `🔥 EXTREME MAYHEM • ${login.toUpperCase()} CHEERED ${bitsCheered} BITS!`; }
+              } else if (bitsCheered >= 300) {
+                const lead = [...marbles].filter(m => m.finishedRank === 0).sort((a, b) => b.z - a.z)[0];
+                if (lead) { lead.vz = -5.5; lead.vy = 5.0; }
+                if (cb) { cb.style.display = 'block'; cb.textContent = `🎯 BLUE-SHELL LEADER BONK • ${login.toUpperCase()} (${bitsCheered} BITS)!`; }
+              } else {
+                marbles.forEach(m => { m.vz = Math.min(15.8, m.vz + 2.8); m.vy = Math.max(m.vy, 2.4); });
+                if (cb) { cb.style.display = 'block'; cb.textContent = `⚡ TURBO WEATHER SURGE • ${login.toUpperCase()} (${bitsCheered} BITS)!`; }
+              }
+            }
+            if (isMod && (lowerMsg === '!derby start' || lowerMsg === '!derby go' || lowerMsg === '!derby drop') && entrants.length > 0) {
               applyWinningStandaloneVote();
               startLocalSimulation(entrants, Date.now());
-            } else if (isMod && lowerMsg === '!derby mayhem' && statePhase === 'RACING') {
+            } else if (isMod && (lowerMsg === '!derby mayhem' || lowerMsg === '!derby chaos') && statePhase === 'RACING') {
               marbles.forEach(m => { m.vz = Math.min(16.4, m.vz + 4.6); m.vy = 5.2; m.vx += (Math.random() - 0.5) * 7.5; });
               const cb = document.getElementById('chaosBanner');
               if (cb) { cb.style.display = 'block'; cb.textContent = `🔥 MAYHEM TRIGGERED BY ${login.toUpperCase()}!`; }
+            } else if (isMod && (lowerMsg === '!derby boss' || lowerMsg === '!boss')) {
+              const cb = document.getElementById('chaosBanner');
+              if (cb) { cb.style.display = 'block'; cb.textContent = `👹 GIANT BOSS CHASER UNLEASHED BY ${login.toUpperCase()}!`; }
+              if (statePhase === 'RACING') {
+                const existingBoss = marbles.find(m => m.isBoss);
+                if (existingBoss) {
+                  existingBoss.vz = 15.8; existingBoss.vy = 4.5;
+                } else {
+                  const leadZ = marbles.reduce((mx, m) => Math.max(mx, m.z || 0), 8);
+                  const bossM = {
+                    idx: marbles.length, login: '__boss__', name: '👹 BOSS CERBERUS', species: 'cerberus',
+                    color: '#F43F5E', isSub: false, isBoss: true,
+                    topper: 'hat_royal_crown', shades: 'eye_tactical_shades', neck: 'neck_gold_chain', wings: '',
+                    finishKind: 'gold', x: 0, z: Math.max(4, leadZ - 14), y: 0.68,
+                    vx: 0, vz: 13.8, vy: 2.2, baseSpeed: 11.4,
+                    spinCd: 0, hammerCd: 0, boostCd: 0, vortexExitCd: 0, vortexTag: -1,
+                    trail: [], finishedRank: 0, rig: null
+                  };
+                  bossM.rig = create3DMarbleRig(bossM, bossM.idx);
+                  marbles.push(bossM);
+                }
+              } else if (statePhase === 'LOBBY' && !entrants.some(e => e.isBoss)) {
+                entrants.push({
+                  login: '__boss__', name: '👹 BOSS CERBERUS', badge: '[BOSS]', species: 'cerberus',
+                  isSub: false, isBoss: true, hat: 'hat_royal_crown', eyewear: 'eye_tactical_shades',
+                  neck: 'neck_gold_chain', color: '#F43F5E'
+                });
+                document.getElementById('hdrCount').textContent = `${entrants.length} IN GATE`;
+              }
             } else if (isMod && lowerMsg === '!derby reroll' && statePhase === 'PODIUM' && entrants.length > 1) {
               const prevLogin = normalizeWinnerLogin(winnerName);
-              const eligible = entrants.filter(e => e.login !== prevLogin);
+              const eligible = entrants.filter(e => e.login !== prevLogin && !e.isBoss);
               if (eligible.length > 0) {
                 const pick = eligible[Math.floor(Math.random() * eligible.length)];
                 winnerName = pick.name;
                 claimedLive = false;
                 claimedByStreamer = false;
-                claimSecs = 25;
+                claimSecs = WINNER_CLAIM_WINDOW_SEC;
                 showPodium(winnerName);
               }
-            } else if (isMod && lowerMsg === '!derby open') {
+            } else if (isMod && (lowerMsg === '!derby open' || lowerMsg === '!derby clear' || lowerMsg === '!derby reset')) {
               entrants = [];
               statePhase = 'LOBBY';
               Object.keys(standaloneVotes).forEach(k => delete standaloneVotes[k]);
               document.getElementById('podiumCard').style.display = 'none';
               document.getElementById('hdrCount').textContent = '0 IN GATE';
-            } else if (/^!boost(\s|$)/i.test(msg) && statePhase === 'RACING' && !standaloneBoostUsed[login]) {
+            } else if (/^!(boost|b)(\s|$)/i.test(msg) && statePhase === 'RACING' && !standaloneBoostUsed[login]) {
               const mine = marbles.find(m => normalizeWinnerLogin(m.login || m.name) === login && m.finishedRank === 0);
               if (mine) {
                 standaloneBoostUsed[login] = true;
@@ -4279,9 +4842,9 @@
                 const cp = document.getElementById('hudCalloutPill');
                 if (cp) cp.textContent = `⚡ ${login.toUpperCase().slice(0, 10)} BOOSTED!`;
               }
-            } else if (/^!(left|right)(\s|$)/i.test(msg) && statePhase === 'RACING') {
+            } else if (/^!(left|l|right|r)(\s|$)/i.test(msg) && statePhase === 'RACING') {
               const mine = marbles.find(m => normalizeWinnerLogin(m.login || m.name) === login && m.finishedRank === 0);
-              if (mine) mine.vx += lowerMsg.startsWith('!left') ? -5.4 : 5.4;
+              if (mine) mine.vx += /^!(left|l)(\s|$)/i.test(lowerMsg) ? -5.4 : 5.4;
             } else if (/^!target\s+@?([a-z0-9_]+)/i.test(msg) && statePhase === 'RACING') {
               const targetLogin = msg.match(/^!target\s+@?([a-z0-9_]+)/i)[1].toLowerCase();
               const mine = marbles.find(m => normalizeWinnerLogin(m.login || m.name) === login && m.finishedRank === 0);
@@ -4291,22 +4854,25 @@
                 mine.vx += Math.sign(dx || 1) * 4.8;
                 mine.vz = Math.min(15.4, mine.vz + 2.8);
               }
-            } else if (lowerMsg === '!mystats') {
+            } else if (lowerMsg === '!mystats' || lowerMsg === '!stats') {
               const st = standaloneStats[login] || { wins: 0, races: 0 };
               flashStandaloneSeasonStrip(`📊 ${login}: ${st.wins}W / ${st.races} races this stream`);
-            } else if (lowerMsg === '!top') {
+            } else if (lowerMsg === '!top' || lowerMsg === '!season' || lowerMsg === '!leaderboard') {
               const board = Object.values(standaloneStats).sort((a, b) => b.wins - a.wins).slice(0, 3);
               if (board.length) {
                 flashStandaloneSeasonStrip('🏆 TOP RACERS: ' + board.map((b, i) => `#${i + 1} ${b.login} (${b.wins}W)`).join(' • '));
               }
-            } else if (/^!vote\s+([1-3])\b/i.test(msg)) {
-              const opt = Number(msg.match(/^!vote\s+([1-3])\b/i)[1]);
-              standaloneVotes[login] = opt;
+            } else if (/^!vote\s+([1-3])\b/i.test(msg) || /^!([1-3])$/.test(lowerMsg)) {
+              const mVote = msg.match(/^!vote\s+([1-3])\b/i) || lowerMsg.match(/^!([1-3])$/);
+              standaloneVotes[login] = Number(mVote[1]);
               renderStandaloneVoteTally();
             } else if (/^!(play|join)(\s|$)/i.test(msg) && statePhase === 'LOBBY') {
               const arg = (msg.split(/\s+/)[1] || '').toLowerCase();
-              const pet = PET_EMOJI[arg] ? arg : PET_KEYS[entrants.length % PET_KEYS.length];
-              if (!entrants.some(e => e.login === login)) {
+              const pet = resolveRequestedPet(arg, entrants.length);
+              const existing = entrants.find(e => e.login === login);
+              if (existing) {
+                if (arg) existing.species = pet;
+              } else {
                 entrants.push({
                   login,
                   name: roleTag + login,
@@ -4366,9 +4932,46 @@
         { name: 'DonutDrifter', points: 36 },
         { name: 'BobaQueen', points: 29 }
       ]);
+      if (drawFromUrl) document.getElementById('drawNote').style.display = 'block';
       startLocalSimulation(entrants, 20261204);
+      if (demoRaceMode === 'sumo') {
+        applyCourseLayout3D({
+          courseId: 'demo_sumo',
+          kind: 'sumo',
+          biome: BIOME_DECK_COLORS[biomeParamRaw] ? biomeParamRaw : 'VOLCANO_GAUNTLET',
+          radius: 11.5,
+          sides: 12
+        });
+        document.getElementById('hudCalloutPill').textContent = '🥊 RING OF FIRE!';
+      } else if (demoRaceMode === 'tilt') {
+        applyCourseLayout3D({
+          courseId: 'demo_tilt',
+          kind: 'tilt',
+          biome: BIOME_DECK_COLORS[biomeParamRaw] ? biomeParamRaw : 'SUNLIT_MAPLE',
+          halfW: 7.4,
+          halfH: 24,
+          holes: [[-3.4, 10, 0.82], [3.2, 13, 0.82], [0.0, 18, 0.90], [-3.8, 24, 0.82], [3.6, 28, 0.82], [-1.6, 35, 0.88], [2.8, 39, 0.82]]
+        });
+        document.getElementById('hudCalloutPill').textContent = '🎯 TYPE !left / !right!';
+      }
     } else {
+      if (drawFromUrl) document.getElementById('drawNote').style.display = 'block';
       buildCourse(20261204);
+    }
+
+    if (typeof window !== 'undefined') {
+      window.__obsDebug = {
+        handleState,
+        applyCourseLayout3D,
+        showPodium,
+        resolveRequestedPet,
+        resolveTopper,
+        resolveShades,
+        resolveNeck,
+        resolveWings,
+        getMarbles: () => marbles,
+        getPhase: () => statePhase
+      };
     }
 
     requestAnimationFrame(stepAndRender);
