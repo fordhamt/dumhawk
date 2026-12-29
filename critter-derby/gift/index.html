@@ -81,6 +81,7 @@ footer a { color:var(--footer); margin:0 8px; }
 
       <div>
         <a id="claimBtn" class="btn" href="https://play.google.com/store/apps/details?id=com.critterderby.app">OPEN IN CRITTER DERBY</a>
+        <a id="appStoreLink" class="btn" style="background:linear-gradient(180deg,#1F2937,#0F172A);box-shadow:0 4px 0 #050C1C;font-size:0.98rem;padding:11px 22px;" href="https://apps.apple.com/app/id6847931316">GET ON APP STORE</a>
         <button id="copyBtn" hidden class="btn btn-sec" type="button" onclick="copyGiftCode()">📋 COPY CODE</button>
         <a id="webPlayFallback" class="btn" style="background:#0A1633;color:#FFD84D;border-color:#FFD84D;box-shadow:0 4px 0 #050C1C;font-size:0.98rem;padding:11px 22px;" href="/critter-derby/play/">TRY FREE 3D BROWSER RACE</a>
       </div>
@@ -272,7 +273,13 @@ footer a { color:var(--footer); margin:0 8px; }
       const playUrl = typeof derbyPlayUrl === 'function' ? derbyPlayUrl(ref)
         : 'https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=' + encodeURIComponent(ref.toString());
       const ua = navigator.userAgent || '';
-      if (validCode && (!ua || /android/i.test(ua))) {
+      const isIos = /iPhone|iPad|iPod/i.test(ua);
+      if (isIos) {
+        document.getElementById('claimBtn').href = validCode
+          ? ('critterderby://gift?s=' + encodeURIComponent(validCode))
+          : 'https://apps.apple.com/app/id6847931316';
+        if (!validCode) document.getElementById('claimBtn').textContent = 'Critter Derby · App Store';
+      } else if (validCode && (!ua || /android/i.test(ua))) {
         document.getElementById('claimBtn').href =
           'intent://dumhawk.com/critter-derby/gift/?s=' + encodeURIComponent(validCode) +
           '#Intent;scheme=https;package=com.critterderby.app;S.browser_fallback_url=' +

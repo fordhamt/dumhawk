@@ -56,6 +56,7 @@ footer a { color:var(--footer); margin:0 8px; }
       <div>
         <a id="openAppLink" class="btn" style="background:linear-gradient(180deg,#3B82F6,#1D5BD6);box-shadow:0 5px 0 #103A96;" hidden>OPEN IN CRITTER DERBY APP</a>
         <a id="playLink" class="btn" href="https://play.google.com/store/apps/details?id=com.critterderby.app&referrer=utm_source%3Dghost_challenge">GET CRITTER DERBY ON GOOGLE PLAY</a>
+        <a id="appStoreLink" class="btn" style="background:linear-gradient(180deg,#1F2937,#0F172A);box-shadow:0 5px 0 #050C1C;" href="https://apps.apple.com/app/id6847931316">GET ON APP STORE</a>
         <a id="webPlayFallback" class="btn" style="background:#0A1633;color:#FFD84D;border-color:#FFD84D;box-shadow:0 5px 0 #050C1C;" href="/critter-derby/play/">PRACTICE IN YOUR BROWSER</a>
       </div>
     </div>
@@ -109,10 +110,14 @@ footer a { color:var(--footer); margin:0 8px; }
       for (const key of ['v','gv','rv','gf','al','fd','md','mu','dg','pl','tr','exp','remix','cp']) {
         if (p.get(key)) challenge.set(key, p.get(key));
       }
-      appLink.href = 'intent://dumhawk.com/critter-derby/ghost/?' + challenge.toString() + '#Intent;scheme=https;package=com.critterderby.app;S.browser_fallback_url=' + encodeURIComponent(playUrl) + ';end';
       const ua = navigator.userAgent || '';
-      if (ua && !/Android/i.test(ua) && appLink.style) {
-        appLink.style.display = 'none';
+      if (/iPhone|iPad|iPod/i.test(ua)) {
+        appLink.href = 'critterderby://ghost?' + challenge.toString();
+      } else {
+        appLink.href = 'intent://dumhawk.com/critter-derby/ghost/?' + challenge.toString() + '#Intent;scheme=https;package=com.critterderby.app;S.browser_fallback_url=' + encodeURIComponent(playUrl) + ';end';
+        if (ua && !/Android/i.test(ua) && appLink.style) {
+          appLink.style.display = 'none';
+        }
       }
     }
     const COURSE_META = {
