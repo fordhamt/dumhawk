@@ -1,4 +1,4 @@
-import {createDriver} from './webgl.js';
+import {createDriver} from './webgl.js?v=3';
 import {Sound} from './sound.js?mix=2';
 import {load} from './runtime.js';
 
