@@ -15,8 +15,22 @@ function derbyShortMode(params) {
 function derbyPlayUrl(ref, entry) {
   const link = new URL('https://play.google.com/store/apps/details?id=com.critterderby.app');
   const source = ref.get('utm_source');
-  const campaign = ref.get('utm_campaign');
   const medium = ref.get('utm_medium');
+  // The directory publishes just these two fields and drops the submitted ice challenge.
+  // Keep explicit campaigns, challenges and deferred app invitations on their own routes.
+  if (source === 'just1more.games' && medium === 'referral' &&
+      ref.get('utm_campaign') === 'instant_race_v2' && location.pathname === '/critter-derby/play/') {
+    const params = new URLSearchParams(location.search);
+    if ([...params].length === 2 && params.get('utm_source') === source &&
+        params.get('utm_medium') === medium) {
+      ref = new URLSearchParams(ref);
+      ref.set('utm_campaign', 'derby_just1more_v2');
+      for (const key of ['utm_source', 'utm_medium', 'utm_campaign']) link.searchParams.set(key, ref.get(key));
+      link.searchParams.set('referrer', ref.toString());
+      return link.href;
+    }
+  }
+  const campaign = ref.get('utm_campaign');
   const campaigns = new Map([
     ['web_home', ['derby_home_v1']],
     ['dumhawk', ['glacier_24s_v1', 'derby_glacier_v2', 'derby_practice_v1', 'derby_catalog', 'derby_guide',
