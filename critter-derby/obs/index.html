@@ -438,9 +438,9 @@
     #podiumCard {
       display: none;
       margin-top: 6px;
-      padding: 10px;
+      padding: 10px 8px 8px;
       border-radius: 16px;
-      background: linear-gradient(180deg, rgba(14, 26, 51, 0.86), rgba(11, 22, 46, 0.94)), url('../assets/bg_podium_stage.jpg') center/cover no-repeat;
+      background: linear-gradient(180deg, rgba(11, 26, 54, 0.84), rgba(9, 20, 40, 0.94)), url('../assets/bg_podium_theater_stage.jpg') center/cover no-repeat;
       border: 2px solid var(--gold);
       text-align: center;
       box-shadow: 0 8px 24px rgba(5, 12, 28, 0.58);
@@ -448,28 +448,87 @@
     .podium-top3 {
       display: flex;
       justify-content: center;
+      align-items: flex-end;
       gap: 6px;
       margin-top: 6px;
-      flex-wrap: wrap;
     }
-    .podium-badge {
-      display: inline-flex;
+    .obs-podium-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 4px;
-      padding: 3px 8px 3px 4px;
+    }
+    .obs-podium-col.champ { flex: 1.18; z-index: 2; }
+    .obs-podium-name {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(14, 26, 51, 0.88);
-      border: 1.4px solid rgba(255, 216, 77, 0.72);
-      font-size: 9.8px;
+      background: rgba(14, 29, 61, 0.92);
+      border: 1px solid #60A5FA;
+      font-size: 9.2px;
       font-weight: 900;
-      color: #FEF9C3;
+      color: #fff;
     }
-    .podium-badge img {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
+    .obs-podium-col.champ .obs-podium-name {
+      background: linear-gradient(90deg, #FFE566, #F59E0B);
+      color: #2A1400;
+      border-color: #FFF5BF;
+    }
+    .obs-podium-marble {
+      width: 44px;
+      height: 44px;
       object-fit: contain;
+      margin-bottom: -10px;
+      position: relative;
+      z-index: 2;
+      filter: drop-shadow(0 4px 4px rgba(10, 8, 4, 0.65));
     }
+    .obs-podium-col.champ .obs-podium-marble {
+      width: 56px;
+      height: 56px;
+      margin-bottom: -12px;
+    }
+    .obs-plinth-wrap {
+      position: relative;
+      width: 100%;
+      height: 58px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .obs-podium-col.champ .obs-plinth-wrap { height: 74px; }
+    .obs-podium-col.third .obs-plinth-wrap { height: 50px; }
+    .obs-plinth-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center bottom;
+    }
+    .obs-plinth-plaque {
+      position: relative;
+      z-index: 2;
+      width: 94%;
+      margin-bottom: 2px;
+      padding: 2px 4px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(22, 45, 89, 0.94), rgba(11, 22, 46, 0.96));
+      border: 1px solid rgba(96, 165, 250, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 9.5px;
+      font-weight: 900;
+      color: #fff;
+    }
+    .obs-podium-col.champ .obs-plinth-plaque { border-color: var(--gold); color: var(--gold); }
+    .obs-plinth-plaque img { width: 13px; height: 13px; object-fit: contain; }
     .win-crown { font-size: 17px; font-weight: 900; color: var(--gold); }
     .claim-pill {
       display: inline-block;
@@ -497,6 +556,7 @@
     }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O" crossorigin="anonymous"></script>
+  <script src="../assets/wearable-fit.js"></script>
 </head>
 <body>
   <div id="stageRoot">
@@ -803,6 +863,9 @@
     let renderer3d = null;
     let scene3d = null;
     let camera3d = null;
+    let skyScene3d = null;
+    let skyCamera3d = null;
+    let skyUniforms = null;
     let defaultTrackGroup = null;
     let customLayoutGroup = null;
     let courseGroup = null;
@@ -828,6 +891,50 @@
       'OCEAN_REEF', 'GLACIER_SLIDE', 'CARNIVAL_PIER', 'SUNLIT_MAPLE',
       'HONEYCOMB_HIVE', 'WATERFALL_CANYON', 'VOLCANO_GAUNTLET', 'CHRISTMAS_WORKSHOP', 'FOREST_CANOPY'
     ];
+    const BIOME_SHADER_INDEX = {
+      SUNLIT_MAPLE: 0, HONEYCOMB_HIVE: 1, GLACIER_SLIDE: 2, WATERFALL_CANYON: 3,
+      VOLCANO_GAUNTLET: 4, CHRISTMAS_WORKSHOP: 5, OCEAN_REEF: 6, FOREST_CANOPY: 7, CARNIVAL_PIER: 8
+    };
+    const BIOME_STUDIO_FLOOR = {
+      OCEAN_REEF: 'tex_floor_ocean.webp',
+      GLACIER_SLIDE: 'tex_floor_glacier.webp',
+      CARNIVAL_PIER: 'tex_maple_planks.webp',
+      SUNLIT_MAPLE: 'tex_maple_planks.webp',
+      HONEYCOMB_HIVE: 'tex_floor_honeycomb.webp',
+      WATERFALL_CANYON: 'tex_floor_waterfall.webp',
+      VOLCANO_GAUNTLET: 'tex_floor_volcano.webp',
+      CHRISTMAS_WORKSHOP: 'tex_floor_christmas.webp',
+      FOREST_CANOPY: 'tex_floor_forest.webp'
+    };
+    const BIOME_STUDIO_PROPS = {
+      OCEAN_REEF: ['prop_coral_urchin.webp', 'prop_seashell_pearl.webp', 'prop_kelp_vent.webp'],
+      GLACIER_SLIDE: ['prop_ice_crystal.webp', 'prop_snow_pine.webp', 'prop_snowman.webp'],
+      CARNIVAL_PIER: ['prop_maple_lantern.webp', 'prop_wind_totem.webp', 'prop_gift_box.webp'],
+      SUNLIT_MAPLE: ['prop_maple_torii.webp', 'prop_maple_lantern.webp', 'prop_acorn_boulder.webp'],
+      HONEYCOMB_HIVE: ['prop_beehive.webp', 'prop_honey_pot.webp', 'prop_bumblebee.webp'],
+      WATERFALL_CANYON: ['prop_canyon_lotus.webp', 'prop_lily_pad.webp', 'prop_wind_totem.webp'],
+      VOLCANO_GAUNTLET: ['prop_lava_boulder.webp', 'prop_magma_vent.webp'],
+      CHRISTMAS_WORKSHOP: ['prop_xmas_tree.webp', 'prop_gift_box.webp', 'prop_xmas_lamppost.webp', 'prop_snowman.webp'],
+      FOREST_CANOPY: ['prop_forest_mushroom.webp', 'prop_canopy_fern.webp', 'prop_acorn_boulder.webp']
+    };
+    const studioTexCache = Object.create(null);
+    let studioTexLoader = null;
+    function loadStudioTexture(fileName, repeatX, repeatY) {
+      const key = `${fileName}|${repeatX || 0}|${repeatY || 0}`;
+      if (studioTexCache[key]) return studioTexCache[key];
+      if (!window.THREE) return null;
+      studioTexLoader = studioTexLoader || new THREE.TextureLoader();
+      const tex = studioTexLoader.load(`../play/res/${fileName}`);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      if (repeatX || repeatY) {
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX || 1, repeatY || 1);
+      }
+      tex.userData = { shared: true };
+      studioTexCache[key] = tex;
+      return tex;
+    }
     let showcaseBiomeIndex = 0;
     const biomeParamRaw = (params.get('biome') || '').trim().toUpperCase().replace(/-/g, '_');
     if (SHOWCASE_BIOMES.includes(biomeParamRaw)) {
@@ -838,35 +945,312 @@
     const PET_CACHE_LIMIT = 128;
     const BIOME_DECK_COLORS = {
       OCEAN_REEF: {
-        deck: 0x2DD4BF, fog: 0x0EA5E9, fogDensity: 0.0046, rail: 0xF5A54B, stilt: 0x0E7490,
-        arch: 0xF97316, hemiTop: 0xE0F2FE, hemiBot: 0x0369A1, sunCol: 0xFFF9E6,
-        sky: 'linear-gradient(180deg, #0284C7 0%, #38BDF8 38%, #5EEAD4 76%, #0D9488 100%)',
+        deck: 0x2DD4BF, floorTint: 0xF5FFFF, sideTint: 0x24ADC2, fog: 0xCCF2F7, fogRgb: [0.80, 0.95, 0.97], fogDensity: 0.0044, rail: 0xF0D6B3, stilt: 0x168A9E,
+        arch: 0xF97316, hemiTop: 0xE0F7FF, hemiBot: 0x0B5F7A, sunCol: 0xFFFDF7,
+        sky: 'linear-gradient(180deg, #0E94DB 0%, #47DBF5 55%, #BDF9FC 100%)',
         label: '🌊 OCEAN REEF', weather: '🫧 Reef Caustics'
       },
       GLACIER_SLIDE: {
-        deck: 0xBAE6FD, fog: 0x0E3A75, fogDensity: 0.0044, rail: 0xE0F2FE, stilt: 0x93C5FD,
-        arch: 0x0284C7, hemiTop: 0xE0F2FE, hemiBot: 0x1E3A8A, sunCol: 0xE0F7FF,
-        sky: 'linear-gradient(180deg, #07193B 0%, #0E3B7B 36%, #1D6FB8 68%, #93C5FD 100%)',
+        deck: 0xBAE6FD, floorTint: 0xC2E0F5, sideTint: 0x578FC2, fog: 0xDBEDFC, fogRgb: [0.86, 0.93, 0.99], fogDensity: 0.0042, rail: 0x4270A3, stilt: 0x7BA9D6,
+        arch: 0x0284C7, hemiTop: 0xE6F4FF, hemiBot: 0x264A82, sunCol: 0xF6FCFF,
+        sky: 'linear-gradient(180deg, #0D2661 0%, #2985DB 58%, #C2F2FF 100%)',
         label: '❄️ GLACIER SLIDE', weather: '❄️ Aurora Snowfall'
       },
       CARNIVAL_PIER: {
-        deck: 0xF2B263, fog: 0x0D1E42, fogDensity: 0.0048, rail: 0xDC2626, stilt: 0x92400E,
-        arch: 0xDC2626, hemiTop: 0xFEF3C7, hemiBot: 0x0F1E3F, sunCol: 0xFFE4B5,
-        sky: 'linear-gradient(180deg, #071229 0%, #10254D 48%, #1E3F7A 82%, #0F2747 100%)',
+        deck: 0xF2B263, floorTint: 0xFFF0D6, sideTint: 0xDB3338, fog: 0x4D3361, fogRgb: [0.30, 0.20, 0.38], fogDensity: 0.0046, rail: 0xFAEBD0, stilt: 0x8F451A,
+        arch: 0xDC2626, hemiTop: 0xFEF3C7, hemiBot: 0x122652, sunCol: 0xFFE4B5,
+        sky: 'linear-gradient(180deg, #081738 0%, #143870 46%, #DB7A3D 70%, #173D75 100%)',
         label: '🎡 HELTER-SKELTER PIER', weather: '✨ Harbor Night'
       },
       SUNLIT_MAPLE: {
-        deck: 0xF3BE72, fog: 0xF7D3B2, fogDensity: 0.0040, rail: 0xDDA148, stilt: 0xD29B5C,
-        arch: 0xD93829, hemiTop: 0xFFF9EE, hemiBot: 0xF6B98E, sunCol: 0xFFF6DC,
-        sky: 'linear-gradient(180deg, #3B9AF2 0%, #86CBFF 38%, #FCE3C8 72%, #F4BC92 100%)',
+        deck: 0xF3BE72, floorTint: 0xFCE8D1, sideTint: 0x914F36, fog: 0xCCC9B8, fogRgb: [0.80, 0.79, 0.72], fogDensity: 0.0040, rail: 0xB8301F, stilt: 0x9E5936,
+        arch: 0xD93829, hemiTop: 0xFFF9EE, hemiBot: 0xE8B489, sunCol: 0xFFF5E6,
+        sky: 'linear-gradient(180deg, #2E78C4 0%, #FFD491 45%, #E0C8A0 100%)',
         label: '🍁 SUNLIT MAPLE', weather: '☀️ Clear Skies'
       },
-      HONEYCOMB_HIVE: { deck: 0xF5B82E, fog: 0xFDE68A, fogDensity: 0.0042, rail: 0xD97706, stilt: 0xB45309, arch: 0xD97706, hemiTop: 0xFEF9C3, hemiBot: 0xF59E0B, sunCol: 0xFFFBEB, sky: 'linear-gradient(180deg, #2563EB 0%, #7DD3FC 42%, #FEF08A 82%, #F59E0B 100%)', label: '🍯 HONEYCOMB HIVE', weather: '🍯 Golden Honey' },
-      WATERFALL_CANYON: { deck: 0xE29855, fog: 0xBAE6FD, fogDensity: 0.0042, rail: 0xF59E0B, stilt: 0xB45309, arch: 0x0284C7, hemiTop: 0xE0F2FE, hemiBot: 0x7DD3FC, sunCol: 0xFFFBEB, sky: 'linear-gradient(180deg, #1E7AD9 0%, #7DD3FC 48%, #E0F2FE 100%)', label: '💦 WATERFALL CANYON', weather: '💦 Mist Spray' },
-      VOLCANO_GAUNTLET: { deck: 0x475569, fog: 0x7C2D12, fogDensity: 0.0048, rail: 0xF97316, stilt: 0x475569, arch: 0xEA580C, hemiTop: 0xFED7AA, hemiBot: 0x7C2D12, sunCol: 0xFDBA74, sky: 'linear-gradient(180deg, #1C1917 0%, #7C2D12 52%, #EA580C 100%)', label: '🌋 VOLCANO GAUNTLET', weather: '🔥 Ember Ash' },
-      CHRISTMAS_WORKSHOP: { deck: 0xE2A45E, fog: 0x1E3A8A, fogDensity: 0.0045, rail: 0xDC2626, stilt: 0x991B1B, arch: 0xDC2626, hemiTop: 0xDBEAFE, hemiBot: 0x1E3A8A, sunCol: 0xFEF3C7, sky: 'linear-gradient(180deg, #0B1F4D 0%, #1E40AF 50%, #93C5FD 100%)', label: '🎄 SANTA\'S WORKSHOP', weather: '❄️ Candy Snow' },
-      FOREST_CANOPY: { deck: 0xD4A15A, fog: 0x86EFAC, fogDensity: 0.0042, rail: 0xD97706, stilt: 0x166534, arch: 0x15803D, hemiTop: 0xDCFCE7, hemiBot: 0x166534, sunCol: 0xFEF9C3, sky: 'linear-gradient(180deg, #15803D 0%, #4ADE80 50%, #DCFCE7 100%)', label: '🌲 FOREST CANOPY', weather: '🍃 Sunbeams' }
+      HONEYCOMB_HIVE: {
+        deck: 0xF5B82E, floorTint: 0xF2E0AD, sideTint: 0x94571F, fog: 0xFCD175, fogRgb: [0.99, 0.82, 0.46], fogDensity: 0.0044, rail: 0x703D1A, stilt: 0x8A4E16,
+        arch: 0xD97706, hemiTop: 0xFFFBEB, hemiBot: 0xD98216, sunCol: 0xFFF7DB,
+        sky: 'linear-gradient(180deg, #F5991F 0%, #FFEB9E 58%, #E0750F 100%)',
+        label: '🍯 HONEYCOMB HIVE', weather: '🍯 Golden Honey'
+      },
+      WATERFALL_CANYON: {
+        deck: 0xE29855, floorTint: 0xF5FFFF, sideTint: 0x75AD70, fog: 0xEBDBC7, fogRgb: [0.92, 0.86, 0.78], fogDensity: 0.0042, rail: 0xF5D6A8, stilt: 0x618A5C,
+        arch: 0x0284C7, hemiTop: 0xE6F8FF, hemiBot: 0x6CB5C2, sunCol: 0xFFF8E8,
+        sky: 'linear-gradient(180deg, #1A8FDB 0%, #80E6FA 60%, #DBFCFF 100%)',
+        label: '💦 WATERFALL CANYON', weather: '💦 Mist Spray'
+      },
+      VOLCANO_GAUNTLET: {
+        deck: 0x475569, floorTint: 0x94807A, sideTint: 0xD6611F, fog: 0xA85C45, fogRgb: [0.66, 0.36, 0.27], fogDensity: 0.0048, rail: 0x3D2E2E, stilt: 0x473838,
+        arch: 0xEA580C, hemiTop: 0xFFD9B3, hemiBot: 0x752614, sunCol: 0xFFE5CC,
+        sky: 'linear-gradient(180deg, #1A080D 0%, #751A17 50%, #FA6B14 100%)',
+        label: '🌋 VOLCANO GAUNTLET', weather: '🔥 Ember Ash'
+      },
+      CHRISTMAS_WORKSHOP: {
+        deck: 0xE2A45E, floorTint: 0xFAFFFF, sideTint: 0xC2E0FC, fog: 0x9EB3DB, fogRgb: [0.62, 0.70, 0.86], fogDensity: 0.0044, rail: 0xFFFFFF, stilt: 0x991B1B,
+        arch: 0xDC2626, hemiTop: 0xDBEAFE, hemiBot: 0x264B8A, sunCol: 0xF5F8FF,
+        sky: 'linear-gradient(180deg, #0A1C47 0%, #2961B3 60%, #8FCCFA 100%)',
+        label: '🎄 NORTH POLE RUN', weather: '❄️ Candy Snow'
+      },
+      FOREST_CANOPY: {
+        deck: 0xD4A15A, floorTint: 0xFAFFF0, sideTint: 0x529447, fog: 0xC7E3C2, fogRgb: [0.78, 0.89, 0.76], fogDensity: 0.0042, rail: 0xC28F57, stilt: 0x2E6126,
+        arch: 0x15803D, hemiTop: 0xE8FDE6, hemiBot: 0x2A5E28, sunCol: 0xFFFFF2,
+        sky: 'linear-gradient(180deg, #298A6B 0%, #75D18F 54%, #E0F5C7 100%)',
+        label: '🌲 FOREST CANOPY', weather: '🍃 Sunbeams'
+      }
     };
+
+    const OBS_SKY_VERT = `
+      varying vec2 vUv;
+      void main() {
+        vUv = vec2(uv.x, 1.0 - uv.y);
+        gl_Position = vec4(position.xy, 0.999, 1.0);
+      }
+    `;
+    const OBS_SKY_FRAG = `
+      precision mediump float;
+      varying vec2 vUv;
+      uniform int uBiomeId;
+      uniform float uTime;
+      uniform float uScroll;
+      uniform vec3 uFogColor;
+      uniform float uFogMix;
+      uniform float uAspect;
+
+      float cloudBlob(vec2 uv, vec2 c, vec2 r) {
+        vec2 d = (uv - c) / r;
+        return 1.0 - smoothstep(0.32, 1.0, length(d));
+      }
+      float hash21(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+      float hexRim(vec2 p) {
+        p = abs(p);
+        float d = max(dot(p, normalize(vec2(1.0, 1.732))), p.x);
+        return smoothstep(0.42, 0.48, d) * (1.0 - smoothstep(0.49, 0.52, d));
+      }
+      void main() {
+        float y = vUv.y;
+        float parY = clamp(y + uScroll * 0.14, 0.0, 1.2);
+        vec3 col = vec3(0.4, 0.75, 0.98);
+        if (uBiomeId == 0) {
+          col = mix(vec3(0.18, 0.47, 0.77), vec3(1.00, 0.83, 0.57), smoothstep(0.0, 0.41, y));
+          vec2 toSun = (vUv - vec2(0.74, 0.238)) * vec2(1.0, 1.95);
+          float radius = length(toSun);
+          col += vec3(0.38, 0.20, 0.04) * exp(-8.0 * radius);
+          col = mix(col, vec3(1.0, 0.97, 0.76), 1.0 - smoothstep(0.064, 0.069, radius));
+          float shift = uTime * 0.006;
+          float veil = cloudBlob(vec2(vUv.x, parY), vec2(fract(0.23 + shift), 0.22), vec2(0.29, 0.019));
+          veil += cloudBlob(vec2(vUv.x, parY), vec2(fract(0.72 - shift), 0.27), vec2(0.28, 0.012));
+          col = mix(col, vec3(1.0, 0.95, 0.80), veil * 0.62);
+          for (int layer = 0; layer < 3; layer++) {
+            float k = float(layer);
+            float x = vUv.x * (6.0 + k) + k * 9.3 + uScroll * (0.4 + k * 0.28);
+            float h = 0.296 + k * 0.085 + 0.051 * sin(x) + 0.027 * cos(x * 2.64) + 0.008 * sin(x * 9.2);
+            vec3 ridge = mix(vec3(0.50, 0.52, 0.63), vec3(0.14, 0.34, 0.40), k * 0.5);
+            ridge = mix(ridge, vec3(0.87, 0.78, 0.62), smoothstep(h, h + 0.17, y) * 0.77);
+            col = mix(col, ridge, smoothstep(h - 0.002, h + 0.002, y));
+          }
+        } else if (uBiomeId == 1) {
+          col = mix(vec3(0.96, 0.60, 0.12), vec3(1.00, 0.92, 0.62), smoothstep(0.0, 0.58, y));
+          col = mix(col, vec3(0.88, 0.46, 0.06), smoothstep(0.60, 1.0, y));
+          vec2 hUv = vec2(vUv.x * 7.0, (y + uScroll * 0.18) * 11.0);
+          vec2 r = vec2(1.0, 1.732); vec2 h = r * 0.5;
+          vec2 a = mod(hUv, r) - h; vec2 b = mod(hUv - h, r) - h;
+          vec2 gv = (dot(a, a) < dot(b, b)) ? a : b;
+          col += vec3(1.0, 0.96, 0.76) * hexRim(gv * 1.02) * 0.26 * (1.0 - smoothstep(0.15, 0.88, y));
+          float sun = 1.0 - smoothstep(0.0, 0.90, length(vUv - vec2(0.20, 0.10)));
+          col += vec3(1.0, 0.98, 0.85) * sun * 0.30;
+        } else if (uBiomeId == 2) {
+          col = mix(vec3(0.05, 0.15, 0.38), vec3(0.16, 0.52, 0.86), smoothstep(0.0, 0.58, y));
+          col = mix(col, vec3(0.76, 0.95, 1.00), smoothstep(0.56, 1.0, y));
+          float aurWave = sin(vUv.x * 8.5 + uTime * 0.55) * 0.05 + sin(vUv.x * 15.0 - uTime * 0.35) * 0.025;
+          float aurBand = 1.0 - smoothstep(0.0, 0.22, abs(y - (0.20 + aurWave)));
+          float aurCurtain = 0.5 + 0.5 * sin(vUv.x * 26.0 + uTime * 0.9);
+          vec3 aurCol = mix(vec3(0.14, 0.96, 0.68), vec3(0.18, 0.68, 1.00), smoothstep(0.15, 0.85, vUv.x));
+          col += aurCol * aurBand * (0.34 + 0.34 * aurCurtain);
+          for (int layer = 0; layer < 2; layer++) {
+            float k = float(layer);
+            float x = vUv.x * (2.2 + 0.7 * k) + 0.28 + k * 3.4 + uScroll * (0.025 + 0.018 * k);
+            float slope = fract(x) - 0.5;
+            float tooth = abs(slope);
+            float ridge = 0.238 + k * 0.108 + tooth * 0.31 + sin(x * 12.0) * 0.028 + cos(x * 25.0) * 0.012;
+            float below = y - ridge;
+            float fold = smoothstep(-0.015, 0.015, slope - below * 0.48 + sin(x * 27.0) * 0.025);
+            float cap = 1.0 - smoothstep(0.052, 0.068, below + sin(44.0 * x) * 0.016 + tooth * 0.062);
+            vec3 peak = mix(mix(vec3(0.20, 0.34, 0.58), vec3(0.38, 0.62, 0.80), fold), mix(vec3(0.65, 0.81, 0.99), vec3(0.97, 0.99, 1.0), fold), cap);
+            peak = mix(peak, vec3(0.69, 0.84, 0.93), smoothstep(0.01, 0.23, below));
+            col = mix(col, peak, smoothstep(-0.002, 0.002, below) * (0.74 + 0.18 * k));
+          }
+        } else if (uBiomeId == 3) {
+          col = mix(vec3(0.10, 0.56, 0.86), vec3(0.50, 0.90, 0.98), smoothstep(0.0, 0.60, y));
+          col = mix(col, vec3(0.86, 0.99, 1.00), smoothstep(0.60, 1.0, y));
+          float rbDist = length((vUv - vec2(0.5, 0.64)) * vec2(1.0, 1.35));
+          float rbBand = smoothstep(0.38, 0.43, rbDist) * (1.0 - smoothstep(0.47, 0.52, rbDist));
+          vec3 rbCol = 0.5 + 0.5 * cos(6.283 * ((rbDist - 0.38) * 7.0 + vec3(0.0, 0.33, 0.67)));
+          col += rbCol * rbBand * 0.26 * (1.0 - smoothstep(0.62, 0.92, y));
+          float edgeDist = abs(vUv.x - 0.5);
+          float cliffTop = 0.26 - edgeDist * 0.34 + sin(vUv.x * 18.0) * 0.02 + uScroll * 0.05;
+          if (edgeDist > 0.20 && y > cliffTop) {
+            vec3 cliff = mix(vec3(0.14, 0.46, 0.36), vec3(0.28, 0.66, 0.44), sin(y * 22.0) * 0.5 + 0.5);
+            float fallMask = smoothstep(0.045, 0.01, abs(edgeDist - 0.34));
+            float fallFoam = 0.65 + 0.35 * sin(y * 48.0 - uTime * 11.0);
+            cliff = mix(cliff, vec3(0.88, 0.99, 1.00) * fallFoam, fallMask * 0.94);
+            col = mix(col, cliff, smoothstep(0.20, 0.28, edgeDist) * 0.88);
+          }
+          col = mix(col, vec3(0.94, 1.0, 1.0), smoothstep(0.60, 1.0, y) * 0.45);
+        } else if (uBiomeId == 4) {
+          col = mix(vec3(0.10, 0.03, 0.05), vec3(0.46, 0.10, 0.09), smoothstep(0.0, 0.50, y));
+          col = mix(col, vec3(0.98, 0.42, 0.08), smoothstep(0.48, 1.0, y));
+          col += vec3(1.0, 0.62, 0.12) * smoothstep(0.75, 0.0, length(vUv - vec2(0.5, 0.82))) * 0.38;
+          float volcY = 0.44 - abs(fract(vUv.x * 2.1 + 0.12) - 0.5) * 0.28 - sin(vUv.x * 16.0) * 0.02 + uScroll * 0.05;
+          if (y > volcY) {
+            vec3 basalt = vec3(0.12, 0.07, 0.08);
+            float lavaStream = smoothstep(0.032, 0.004, abs(sin(vUv.x * 13.2 + sin(y * 9.0) * 0.5)));
+            float pulse = 0.75 + 0.25 * sin(uTime * 3.5 + y * 10.0);
+            col = mix(col, mix(basalt, vec3(1.0, 0.54, 0.08) * pulse, lavaStream * 0.88), 0.92);
+          }
+        } else if (uBiomeId == 5) {
+          col = mix(vec3(0.04, 0.11, 0.28), vec3(0.16, 0.38, 0.70), smoothstep(0.0, 0.60, y));
+          col = mix(col, vec3(0.56, 0.80, 0.98), smoothstep(0.60, 1.0, y));
+          vec2 stCell = floor(vUv * vec2(26.0, 36.0)); vec2 stLoc = fract(vUv * vec2(26.0, 36.0)) - 0.5;
+          float stRnd = hash21(stCell);
+          if (stRnd > 0.78 && y < 0.56) {
+            float tw = 0.55 + 0.45 * sin(uTime * 3.8 + stRnd * 30.0);
+            col += vec3(1.0, 0.97, 0.82) * smoothstep(0.15, 0.01, length(stLoc)) * tw * 0.90;
+          }
+          float xAur = smoothstep(0.20, 0.0, abs(y - (0.20 + sin(vUv.x * 7.0 + uTime * 0.5) * 0.04)));
+          col += mix(vec3(0.16, 0.92, 0.58), vec3(0.98, 0.36, 0.58), sin(vUv.x * 5.0) * 0.5 + 0.5) * xAur * 0.36;
+        } else if (uBiomeId == 6) {
+          col = mix(vec3(0.06, 0.58, 0.86), vec3(0.28, 0.86, 0.96), smoothstep(0.0, 0.55, y));
+          col = mix(col, vec3(0.74, 0.98, 0.99), smoothstep(0.55, 1.0, y));
+          col += vec3(0.98, 0.99, 0.88) * smoothstep(0.82, 0.0, length(vUv - vec2(0.76, 0.14))) * 0.30;
+          float rayWave = sin(vUv.x * 16.0 - y * 5.0 + uTime * 0.8) * 0.5 + 0.5;
+          col += vec3(0.52, 0.96, 1.00) * pow(rayWave, 4.0) * 0.14 * (1.0 - smoothstep(0.25, 0.85, y));
+          float atoll = 0.58 - abs(fract(vUv.x * 2.1 + 0.1) - 0.5) * 0.14 - sin(vUv.x * 13.0) * 0.02 + uScroll * 0.04;
+          if (y > atoll) {
+            vec3 reefCol = mix(vec3(0.08, 0.48, 0.56), vec3(0.96, 0.52, 0.46), 0.18 * sin(vUv.x * 19.0) + 0.18);
+            col = mix(col, reefCol, 0.62);
+          }
+        } else if (uBiomeId == 8) {
+          col = mix(vec3(0.03, 0.09, 0.22), vec3(0.08, 0.22, 0.44), smoothstep(0.0, 0.46, y));
+          col = mix(col, vec3(0.86, 0.48, 0.24), smoothstep(0.40, 0.70, y));
+          col = mix(col, vec3(0.09, 0.24, 0.46), smoothstep(0.66, 1.0, y));
+          vec2 stCell = floor(vUv * vec2(34.0, 44.0)); vec2 stLoc = fract(vUv * vec2(34.0, 44.0)) - 0.5;
+          float stRnd = hash21(stCell);
+          if (stRnd > 0.80 && y < 0.46) {
+            float tw = 0.55 + 0.45 * sin(uTime * 3.2 + stRnd * 40.0);
+            col += vec3(0.92, 0.92, 1.0) * smoothstep(0.14, 0.01, length(stLoc)) * tw * 0.80;
+          }
+          vec2 aspectV = vec2(1.0, 1.0 / max(uAspect, 0.35));
+          vec2 moonC = vec2(0.80, 0.17);
+          vec2 moonP = (vUv - moonC) * aspectV;
+          float moonD = length(moonP);
+          col += vec3(1.00, 0.90, 0.68) * smoothstep(0.32, 0.0, moonD) * 0.30;
+          col = mix(col, vec3(0.98, 0.95, 0.86), smoothstep(0.070, 0.064, moonD));
+          float horizon = 0.56 + uScroll * 0.04;
+          if (y > horizon) {
+            float sea = smoothstep(horizon, 1.0, y);
+            vec3 seaCol = mix(vec3(0.06, 0.18, 0.36), vec3(0.03, 0.08, 0.19), sea);
+            float path = smoothstep(0.07, 0.0, abs(vUv.x - moonC.x + sin(y * 60.0 + uTime * 1.6) * 0.008));
+            seaCol += vec3(1.0, 0.92, 0.78) * path * (1.0 - sea) * 0.52;
+            col = seaCol;
+          }
+        } else {
+          col = mix(vec3(0.16, 0.54, 0.42), vec3(0.46, 0.82, 0.56), smoothstep(0.0, 0.54, y));
+          col = mix(col, vec3(0.88, 0.96, 0.78), smoothstep(0.54, 1.0, y));
+          col += vec3(1.00, 0.94, 0.70) * smoothstep(0.85, 0.0, length(vUv - vec2(0.24, 0.12))) * 0.30;
+          float canopy = 0.50 - abs(fract(vUv.x * 2.6 + 0.25) - 0.5) * 0.20 - sin(vUv.x * 17.0) * 0.03 + uScroll * 0.05;
+          if (y > canopy) {
+            col = mix(col, mix(vec3(0.08, 0.34, 0.18), vec3(0.20, 0.54, 0.28), smoothstep(canopy, canopy + 0.14, y)), 0.78);
+          }
+        }
+        col = mix(col, uFogColor, smoothstep(0.10, 0.62, y) * uFogMix);
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `;
+
+    // Ported from ThemedPinMeshes3D.kt: bespoke lathed 3D biome pins (zero raw ConeGeometry pegs!)
+    const THEMED_PIN_PROFILES = {
+      FOREST_CANOPY: { segs: 16, flat: false, h: 1.25, top: [0xE61F1F, 0xF7751A, 0x9E47D1, 0xFA335C], base: [0xF7EDD6], parts: [
+        [[0.44,0.00,1.0],[0.48,0.05,0.95],[0.47,0.22,0.86],[0.43,0.44,0.74],[0.38,0.58,0.62],[0.35,0.64,0.55]],
+        [[0.30,0.60,0.49],[0.48,0.60,0.47],[0.64,0.60,0.45],[0.71,0.68,0.38],[0.66,0.77,0.31],[0.55,0.87,0.23],[0.38,0.95,0.14],[0.00,1.00,0.00]]
+      ]},
+      CHRISTMAS_WORKSHOP: { segs: 14, flat: false, h: 1.42, top: [0x1A803D, 0x0F6B4D, 0x299447, 0x4D9E8F], base: [0xDB1F29, 0xF5B833, 0x336BE0], parts: [
+        [[0.40,0.00,0.98],[0.50,0.12,0.88],[0.53,0.16,0.84],[0.13,0.16,0.70],[0.13,0.24,0.62]],
+        [[0.10,0.17,0.49],[0.71,0.21,0.45],[0.43,0.38,0.36],[0.21,0.47,0.32]],
+        [[0.14,0.39,0.31],[0.59,0.44,0.29],[0.32,0.61,0.20],[0.12,0.69,0.16]],
+        [[0.10,0.61,0.15],[0.45,0.66,0.13],[0.14,0.85,0.06],[0.00,0.90,0.04],[0.12,0.94,0.02],[0.00,1.00,0.00]]
+      ]},
+      SUNLIT_MAPLE: { segs: 16, flat: false, h: 1.16, top: [0x804D26, 0x704221, 0x8F5C2E], base: [0xE08F3D, 0xCC702E, 0xF2AD4D], parts: [
+        [[0.00,0.00,1.0],[0.40,0.06,0.91],[0.52,0.34,0.70],[0.48,0.58,0.52]],
+        [[0.36,0.55,0.49],[0.61,0.61,0.44],[0.53,0.77,0.31],[0.14,0.87,0.13],[0.07,0.98,0.04],[0.00,1.00,0.00]]
+      ]},
+      HONEYCOMB_HIVE: { segs: 16, flat: false, h: 1.18, top: [0xFFA814, 0xFA940F, 0xFFB824], base: [0xE6B35C, 0xD69E4D, 0xF0C26B], parts: [
+        [[0.48,0.00,0.99],[0.52,0.12,0.92],[0.47,0.16,0.89],[0.51,0.28,0.81],[0.46,0.32,0.78],[0.48,0.44,0.70],[0.43,0.48,0.66],[0.42,0.58,0.56],[0.33,0.66,0.46],[0.21,0.80,0.25],[0.00,0.88,0.00]]
+      ]},
+      GLACIER_SLIDE: { segs: 6, flat: true, h: 1.46, top: [0x85D6FF, 0xB3B3FF, 0x75F5E6, 0xCCEBF9], base: [0xF5FAFF], parts: [
+        [[0.54,0.00,0.98],[0.58,0.04,0.92],[0.52,0.09,0.62],[0.47,0.10,0.46],[0.45,0.40,0.33],[0.43,0.66,0.20],[0.00,1.00,0.00]]
+      ]},
+      WATERFALL_CANYON: { segs: 12, flat: false, h: 1.14, top: [0xA39E94, 0xBD9475, 0x858F9E], base: [0x807A70, 0x8F7561, 0x707580], parts: [
+        [[0.42,0.00,0.98],[0.55,0.15,0.88],[0.40,0.31,0.76]],
+        [[0.34,0.29,0.47],[0.47,0.46,0.40],[0.22,0.61,0.33]],
+        [[0.24,0.59,0.28],[0.33,0.77,0.18],[0.12,0.89,0.06],[0.00,0.90,0.00]]
+      ]},
+      VOLCANO_GAUNTLET: { segs: 7, flat: true, h: 1.40, top: [0x2B2129, 0x38241F, 0x241F2E], base: [0x42302B, 0xF97316], parts: [
+        [[0.52,0.00,0.98],[0.57,0.05,0.93],[0.52,0.12,0.86],[0.48,0.15,0.48],[0.45,0.40,0.38],[0.37,0.62,0.27],[0.28,0.78,0.17],[0.00,1.00,0.00]]
+      ]},
+      OCEAN_REEF: { segs: 16, flat: false, h: 1.36, top: [0xFC8575, 0xCC99F5, 0xFFB880, 0x75DBD6], base: [0xF2D9A3], parts: [
+        [[0.42,0.00,0.98],[0.53,0.13,0.86],[0.50,0.16,0.49],[0.53,0.30,0.42],[0.44,0.40,0.37],[0.46,0.44,0.34],[0.36,0.54,0.28],[0.28,0.66,0.20],[0.18,0.78,0.12],[0.08,0.90,0.04],[0.00,0.96,0.00]]
+      ]},
+      CARNIVAL_PIER: { segs: 16, flat: false, h: 1.30, top: [0xFFDB85, 0xFFBD38, 0xFF75BD, 0x66EBFF], base: [0xE02933, 0xFFEBCC], parts: [
+        [[0.50,0.00,0.98],[0.54,0.04,0.95],[0.49,0.12,0.87],[0.49,0.50,0.66],[0.55,0.58,0.56],[0.30,0.60,0.52]],
+        [[0.16,0.58,0.49],[0.38,0.70,0.38],[0.40,0.79,0.29],[0.36,0.89,0.19],[0.00,1.00,0.00]]
+      ]}
+    };
+
+    function createThemedPinGeometry(biomeId, topHex, baseHex) {
+      const spec = THEMED_PIN_PROFILES[biomeId] || THEMED_PIN_PROFILES.OCEAN_REEF;
+      const topC = new THREE.Color(topHex);
+      const baseC = new THREE.Color(baseHex);
+      const pos = [], col = [];
+      const segs = spec.segs;
+      for (const rings of spec.parts) {
+        for (let k = 0; k < rings.length - 1; k++) {
+          const a = rings[k], b = rings[k + 1];
+          const ca = a[2] < 0.5 ? topC : baseC;
+          const cb = b[2] < 0.5 ? topC : baseC;
+          for (let i = 0; i < segs; i++) {
+            const a0 = (i / segs) * Math.PI * 2;
+            const a1 = ((i + 1) / segs) * Math.PI * 2;
+            const c0 = Math.cos(a0), s0 = Math.sin(a0);
+            const c1 = Math.cos(a1), s1 = Math.sin(a1);
+            const p00 = [c0 * a[0], a[1] * spec.h, s0 * a[0]];
+            const p10 = [c1 * a[0], a[1] * spec.h, s1 * a[0]];
+            const p11 = [c1 * b[0], b[1] * spec.h, s1 * b[0]];
+            const p01 = [c0 * b[0], b[1] * spec.h, s0 * b[0]];
+            pos.push(...p00, ...p10, ...p11, ...p00, ...p11, ...p01);
+            col.push(ca.r, ca.g, ca.b, ca.r, ca.g, ca.b, cb.r, cb.g, cb.b, ca.r, ca.g, ca.b, cb.r, cb.g, cb.b, cb.r, cb.g, cb.b);
+          }
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    function addStudioPropBillboard(parent, fileName, wx, wy, wz, scale) {
+      const tex = loadStudioTexture(fileName);
+      if (!tex) return;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+      sp.position.set(wx, wy + scale * 0.44, wz);
+      sp.scale.set(scale, scale, 1);
+      parent.add(sp);
+    }
 
     function disposeGroupResources(group) {
       if (!group) return;
@@ -878,7 +1262,7 @@
           if (obj.material) {
             const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
             mats.forEach(mat => {
-              if (mat.map && typeof mat.map.dispose === 'function') mat.map.dispose();
+              if (mat.map && !(mat.map.userData && mat.map.userData.shared) && typeof mat.map.dispose === 'function') mat.map.dispose();
               if (typeof mat.dispose === 'function') mat.dispose();
             });
           }
@@ -947,22 +1331,23 @@
     }
 
     function getCritterBillboardTexture(species, hatId, shadesId, wingsId, finishKind, hexColor) {
-      const key = `${species || 'capy'}|${hatId || ''}|${shadesId || ''}|${wingsId || ''}|${finishKind || 'vinyl'}`;
+      const cleanSpecies = String(species || 'capy').toLowerCase().replace(/[^a-z0-9_]/g, '');
+      const key = `${cleanSpecies}|${hatId || ''}|${shadesId || ''}|${wingsId || ''}|${finishKind || 'vinyl'}`;
       if (petSpriteCache[key]) return petSpriteCache[key];
 
       const c = document.createElement('canvas');
-      c.width = 256; c.height = 256;
+      c.width = 512; c.height = 512;
       const g = c.getContext('2d');
 
       const drawFallback = () => {
-        g.clearRect(0, 0, 256, 256);
-        const rg = g.createRadialGradient(104, 96, 12, 128, 128, 86);
+        g.clearRect(0, 0, 512, 512);
+        const rg = g.createRadialGradient(208, 192, 24, 256, 256, 172);
         rg.addColorStop(0, '#FFFDF7');
         rg.addColorStop(0.32, hexColor || '#E59A46');
         rg.addColorStop(1, '#3B2314');
         g.fillStyle = rg;
         g.beginPath();
-        g.arc(128, 134, 84, 0, Math.PI * 2);
+        g.arc(256, 268, 168, 0, Math.PI * 2);
         g.fill();
       };
       drawFallback();
@@ -972,45 +1357,63 @@
       petSpriteCache[key] = tex;
       trimPetSpriteCache();
 
-      // Composite real Android critter sprite + snap-on wearables asynchronously
+      // Composite native 512px studio critter sprite + calibrated WearableFit wearables + vinyl clearcoat sheen
+      const hiResCritter = `../play/res/critter_${PET_EMOJI[cleanSpecies] ? cleanSpecies : 'capy'}.webp`;
       const loads = [
-        loadAssetImage(critterImgUrl(species)),
+        loadAssetImage(hiResCritter),
         wingsId ? loadAssetImage(`../assets/apparel/${wingsId}.webp`) : Promise.resolve(null),
         shadesId ? loadAssetImage(`../assets/apparel/${shadesId}.webp`) : Promise.resolve(null),
         hatId ? loadAssetImage(`../assets/apparel/${hatId}.webp`) : Promise.resolve(null)
       ];
       Promise.all(loads).then(([critImg, wingsImg, shadesImg, hatImg]) => {
         if (!critImg) return;
-        g.clearRect(0, 0, 256, 256);
+        g.clearRect(0, 0, 512, 512);
+        const cx = 256, cy = 278, diam = 356;
 
         // Subtle golden/cyan glossy rim halo for VIP/SUB
         if (finishKind === 'gold' || finishKind === 'chrome' || finishKind === 'neon') {
           g.save();
           g.beginPath();
-          g.arc(128, 140, 88, 0, Math.PI * 2);
+          g.arc(cx, cy, diam * 0.44, 0, Math.PI * 2);
           g.strokeStyle = finishKind === 'gold' ? 'rgba(255, 216, 77, 0.92)'
             : finishKind === 'neon' ? 'rgba(56, 189, 248, 0.92)'
             : 'rgba(226, 232, 240, 0.92)';
-          g.lineWidth = 7;
+          g.lineWidth = 12;
           g.shadowColor = g.strokeStyle;
-          g.shadowBlur = 14;
+          g.shadowBlur = 22;
           g.stroke();
           g.restore();
         }
 
+        const drawWearable = typeof window.drawDerbyWearable2D === 'function'
+          ? window.drawDerbyWearable2D
+          : null;
+
         // 1. Back wings flair
         if (wingsImg) {
-          g.drawImage(wingsImg, 6, 46, 244, 184);
+          if (drawWearable) drawWearable(g, wingsImg, cx, cy, diam, cleanSpecies, wingsId, !!shadesId);
+          else g.drawImage(wingsImg, 12, 92, 488, 368);
         }
-        // 2. Real collectible 3D vinyl critter sprite
-        g.drawImage(critImg, 34, 48, 188, 188);
-        // 3. Snap-on eyewear aligned across eye band
+        // 2. Real collectible 512px studio vinyl critter marble
+        g.drawImage(critImg, cx - diam * 0.5, cy - diam * 0.5, diam, diam);
+        // Subtle top-left vinyl clearcoat sheen matching Android PBR capsule specular
+        const sheen = g.createRadialGradient(cx - diam * 0.16, cy - diam * 0.18, 6, cx - diam * 0.12, cy - diam * 0.14, diam * 0.34);
+        sheen.addColorStop(0, 'rgba(255,255,255,0.22)');
+        sheen.addColorStop(0.55, 'rgba(255,255,255,0.05)');
+        sheen.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = sheen;
+        g.beginPath();
+        g.arc(cx, cy + diam * 0.02, diam * 0.38, 0, Math.PI * 2);
+        g.fill();
+        // 3. Calibrated snap-on eyewear
         if (shadesImg) {
-          g.drawImage(shadesImg, 64, 86, 128, 92);
+          if (drawWearable) drawWearable(g, shadesImg, cx, cy, diam, cleanSpecies, shadesId, true);
+          else g.drawImage(shadesImg, 128, 172, 256, 184);
         }
-        // 4. Snap-on hat perched cleanly on crown
+        // 4. Calibrated snap-on hat (with eyewear lift when glasses are worn)
         if (hatImg) {
-          g.drawImage(hatImg, 62, 4, 132, 112);
+          if (drawWearable) drawWearable(g, hatImg, cx, cy, diam, cleanSpecies, hatId, !!shadesId);
+          else g.drawImage(hatImg, 124, 8, 264, 224);
         }
         tex.needsUpdate = true;
       });
@@ -1041,35 +1444,25 @@
     }
 
     function addStoneLantern(parent, wx, wy, wz) {
-      const grp = new THREE.Group();
-      const stoneMat = new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.72 });
-      const glowMat = new THREE.MeshStandardMaterial({ color: 0xFEF08A, emissive: 0xFACC15, emissiveIntensity: 0.9 });
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.54, 0.45, 6), stoneMat);
-      base.position.y = 0.22;
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.26, 1.4, 6), stoneMat);
-      shaft.position.y = 1.1;
-      const box = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.56), glowMat);
-      box.position.y = 2.05;
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(0.74, 0.48, 6), stoneMat);
-      roof.position.y = 2.55;
-      grp.add(base, shaft, box, roof);
-      grp.position.set(wx, wy, wz);
-      parent.add(grp);
+      addStudioPropBillboard(parent, 'prop_maple_lantern.webp', wx, wy, wz, 4.4);
     }
 
     function addFestivalPost(parent, wx, wy, wz) {
       const grp = new THREE.Group();
       const postMat = new THREE.MeshStandardMaterial({ color: 0xC81E1E, roughness: 0.32 });
       const hatMat = new THREE.MeshStandardMaterial({ color: 0xF5D08A, roughness: 0.45 });
-      const goldMat = new THREE.MeshStandardMaterial({ color: 0xFFD54F, metalness: 0.7, roughness: 0.25 });
+      const goldMat = new THREE.MeshStandardMaterial({ map: loadStudioTexture('tex_brushed_brass.webp'), color: 0xFFD54F, metalness: 0.65, roughness: 0.25 });
       const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 2.8, 14), postMat);
       body.position.y = 1.4;
       const collar = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.08, 8, 16), goldMat);
       collar.rotation.x = Math.PI / 2;
       collar.position.y = 2.7;
-      const hat = new THREE.Mesh(new THREE.ConeGeometry(0.86, 0.72, 16), hatMat);
-      hat.position.y = 3.12;
-      grp.add(body, collar, hat);
+      const dome = new THREE.Mesh(new THREE.LatheGeometry([
+        new THREE.Vector2(0.86, 0.0), new THREE.Vector2(0.72, 0.28),
+        new THREE.Vector2(0.42, 0.56), new THREE.Vector2(0.0, 0.74)
+      ], 16), hatMat);
+      dome.position.y = 2.76;
+      grp.add(body, collar, dome);
       grp.position.set(wx, wy, wz);
       parent.add(grp);
     }
@@ -1298,62 +1691,11 @@
     }
 
     function makeBiomeDeckTexture(biomeId) {
+      const file = BIOME_STUDIO_FLOOR[biomeId] || 'tex_maple_planks.webp';
+      const studio = loadStudioTexture(file, 1.35, 28);
+      if (studio) return studio;
       if (biomeId === 'OCEAN_REEF') return makeOceanReefTexture();
       if (biomeId === 'GLACIER_SLIDE') return makeGlacierIceTexture();
-      if (biomeId === 'HONEYCOMB_HIVE') {
-        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
-        const g = c.getContext('2d');
-        g.fillStyle = '#F5B82E'; g.fillRect(0, 0, 512, 512);
-        g.strokeStyle = 'rgba(146, 64, 14, 0.35)'; g.lineWidth = 4;
-        const r = 34;
-        for (let row = 0; row < 12; row++) {
-          for (let col = 0; col < 10; col++) {
-            const cx = col * r * 1.73 + (row % 2 ? r * 0.865 : 0);
-            const cy = row * r * 1.5;
-            g.beginPath();
-            for (let s = 0; s < 6; s++) {
-              const a = (Math.PI / 3) * s + Math.PI / 6;
-              const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r;
-              if (s === 0) g.moveTo(px, py); else g.lineTo(px, py);
-            }
-            g.closePath();
-            g.fillStyle = (row + col) % 2 === 0 ? 'rgba(254, 240, 138, 0.35)' : 'rgba(217, 119, 6, 0.20)';
-            g.fill(); g.stroke();
-          }
-        }
-        const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 1); tex.colorSpace = THREE.SRGBColorSpace; return tex;
-      }
-      if (biomeId === 'VOLCANO_GAUNTLET') {
-        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
-        const g = c.getContext('2d');
-        g.fillStyle = '#334155'; g.fillRect(0, 0, 512, 512);
-        const rng = seededRng(9123);
-        g.strokeStyle = 'rgba(249, 115, 22, 0.72)'; g.lineWidth = 4;
-        for (let i = 0; i < 24; i++) {
-          let px = rng() * 512, py = rng() * 512;
-          g.beginPath(); g.moveTo(px, py);
-          for (let k = 0; k < 4; k++) { px += (rng() - 0.5) * 120; py += (rng() - 0.5) * 120; g.lineTo(px, py); }
-          g.stroke();
-        }
-        const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 1); tex.colorSpace = THREE.SRGBColorSpace; return tex;
-      }
-      if (biomeId === 'WATERFALL_CANYON' || biomeId === 'FOREST_CANOPY' || biomeId === 'CHRISTMAS_WORKSHOP') {
-        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
-        const g = c.getContext('2d');
-        const cols = biomeId === 'WATERFALL_CANYON' ? ['#B45309', '#D97706', '#FDE68A']
-          : biomeId === 'FOREST_CANOPY' ? ['#854D0E', '#CA8A04', '#BBF7D0']
-          : ['#991B1B', '#E2A45E', '#FEF3C7'];
-        const grad = g.createLinearGradient(0, 0, 512, 0);
-        grad.addColorStop(0, cols[0]); grad.addColorStop(0.5, cols[1]); grad.addColorStop(1, cols[0]);
-        g.fillStyle = grad; g.fillRect(0, 0, 512, 512);
-        for (let i = 0; i < 8; i++) {
-          g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.10)';
-          g.fillRect(i * 64, 0, 62, 512);
-        }
-        g.fillStyle = cols[2]; g.globalAlpha = 0.25;
-        for (let i = 0; i < 16; i++) g.fillRect(0, i * 32, 512, 3);
-        const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 1); tex.colorSpace = THREE.SRGBColorSpace; return tex;
-      }
       return makeWoodPlankTexture();
     }
 
@@ -1422,27 +1764,7 @@
     }
 
     function addFrostedPine(parent, wx, wy, wz, scale) {
-      const grp = new THREE.Group();
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350F, roughness: 0.85 });
-      const pineMat = new THREE.MeshStandardMaterial({ color: 0x15803D, roughness: 0.6 });
-      const snowMat = new THREE.MeshStandardMaterial({ color: 0xF8FAFC, emissive: 0xBAE6FD, emissiveIntensity: 0.22, roughness: 0.35 });
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 1.4, 8), trunkMat);
-      trunk.position.y = 0.7;
-      grp.add(trunk);
-      [
-        { y: 1.8, r: 1.55, h: 1.8 },
-        { y: 3.0, r: 1.22, h: 1.6 },
-        { y: 4.05, r: 0.84, h: 1.4 }
-      ].forEach(tier => {
-        const cone = new THREE.Mesh(new THREE.ConeGeometry(tier.r, tier.h, 10), pineMat);
-        cone.position.y = tier.y;
-        const cap = new THREE.Mesh(new THREE.ConeGeometry(tier.r * 0.78, tier.h * 0.48, 10), snowMat);
-        cap.position.y = tier.y + tier.h * 0.28;
-        grp.add(cone, cap);
-      });
-      grp.position.set(wx, wy, wz);
-      grp.scale.setScalar(scale || 1.0);
-      parent.add(grp);
+      addStudioPropBillboard(parent, activeBiomeId === 'FOREST_CANOPY' ? 'prop_canopy_fern.webp' : 'prop_snow_pine.webp', wx, wy, wz, 5.4 * (scale || 1.0));
     }
 
     function addIceCrystalCluster(parent, wx, wy, wz, scale) {
@@ -1520,7 +1842,12 @@
       weatherVelY = 0;
 
       if (wrapEl) wrapEl.style.background = theme.sky;
-      if (scene3d) scene3d.fog = new THREE.FogExp2(theme.fog, theme.fogDensity || 0.0034);
+      if (scene3d) scene3d.fog = new THREE.FogExp2(theme.fog, theme.fogDensity || 0.0042);
+      if (skyUniforms) {
+        skyUniforms.uBiomeId.value = BIOME_SHADER_INDEX[activeBiomeId] ?? 6;
+        const fr = theme.fogRgb || [0.80, 0.95, 0.97];
+        skyUniforms.uFogColor.value.setRGB(fr[0], fr[1], fr[2]);
+      }
       if (hemiLight3d) {
         hemiLight3d.color.setHex(theme.hemiTop || 0xFFF9EE);
         hemiLight3d.groundColor.setHex(theme.hemiBot || 0xF6B98E);
@@ -1529,27 +1856,57 @@
       const pill = document.getElementById('hudCoursePill');
       if (pill) pill.textContent = `${theme.label} • ${theme.weather || '☀️ Clear Skies'} ▾`;
 
-      const segs = 280;
+      // 18-strip CourseSpline3D concave half-pipe trough + 1.85m solid viaduct side skirts
+      const segs = 260;
+      const strips = 18;
+      const vertsPerRing = strips + 1;
       const positions = [];
       const uvs = [];
       const indices = [];
+      const skirtPos = [];
+      const skirtIdx = [];
       const leftRailPts = [];
       const rightRailPts = [];
       const hw = TRACK_HALF_W;
+      const skirtDepth = 1.85;
 
       for (let i = 0; i <= segs; i++) {
         const s = -6 + (i / segs) * (TRACK_LEN + 28);
         const f = defaultSplineFrame(s);
-        const dy = Math.sin(f.bank) * hw;
-        const lx = f.cx - f.rx * hw, ly = f.cy - dy, lz = f.cz - f.rz * hw;
-        const rrx = f.cx + f.rx * hw, rry = f.cy + dy, rrz = f.cz + f.rz * hw;
-        positions.push(lx, ly, lz, rrx, rry, rrz);
-        uvs.push(0, i / 14, 1, i / 14);
-        leftRailPts.push(new THREE.Vector3(lx, ly + 0.56, lz));
-        rightRailPts.push(new THREE.Vector3(rrx, rry + 0.56, rrz));
+        const vCoord = i / segs;
+        for (let k = 0; k <= strips; k++) {
+          const uFrac = k / strips;
+          const u = uFrac * 2 - 1;
+          const lat = u * hw;
+          const edgeRatio = Math.max(0, (Math.abs(u) - 0.54) / 0.46);
+          const dishY = 0.36 * Math.pow(edgeRatio, 2.1);
+          const px = f.cx + f.rx * lat;
+          const py = f.cy + Math.sin(f.bank) * lat + dishY;
+          const pz = f.cz + f.rz * lat;
+          positions.push(px, py, pz);
+          uvs.push(uFrac, vCoord);
+          if (k === 0) leftRailPts.push(new THREE.Vector3(px, py + 0.42, pz));
+          if (k === strips) rightRailPts.push(new THREE.Vector3(px, py + 0.42, pz));
+        }
+        // Left & right viaduct side skirt vertices (4 per ring: L-top, L-bot, R-top, R-bot)
+        const lTopY = f.cy - Math.sin(f.bank) * hw + 0.36;
+        const rTopY = f.cy + Math.sin(f.bank) * hw + 0.36;
+        const lx = f.cx - f.rx * hw, lz = f.cz - f.rz * hw;
+        const rx = f.cx + f.rx * hw, rz = f.cz + f.rz * hw;
+        skirtPos.push(
+          lx, lTopY, lz, lx, lTopY - skirtDepth, lz,
+          rx, rTopY, rz, rx, rTopY - skirtDepth, rz
+        );
         if (i < segs) {
-          const v0 = i * 2, v1 = v0 + 1, v2 = v0 + 2, v3 = v0 + 3;
-          indices.push(v0, v2, v1, v1, v2, v3);
+          const row0 = i * vertsPerRing;
+          const row1 = (i + 1) * vertsPerRing;
+          for (let k = 0; k < strips; k++) {
+            const a = row0 + k, b = row0 + k + 1, c = row1 + k, d = row1 + k + 1;
+            indices.push(a, c, b, b, c, d);
+          }
+          const s0 = i * 4, s1 = (i + 1) * 4;
+          skirtIdx.push(s0, s0 + 1, s1, s1, s0 + 1, s1 + 1);
+          skirtIdx.push(s0 + 2, s1 + 2, s0 + 3, s0 + 3, s1 + 2, s1 + 3);
         }
       }
 
@@ -1562,22 +1919,47 @@
       const deckTex = makeBiomeDeckTexture(activeBiomeId);
       const deckMat = new THREE.MeshStandardMaterial({
         map: deckTex,
-        roughness: activeBiomeId === 'GLACIER_SLIDE' ? 0.14 : activeBiomeId === 'OCEAN_REEF' ? 0.22 : 0.34,
-        metalness: activeBiomeId === 'GLACIER_SLIDE' ? 0.18 : 0.06,
+        color: theme.floorTint || 0xFFFFFF,
+        roughness: activeBiomeId === 'GLACIER_SLIDE' ? 0.16 : activeBiomeId === 'OCEAN_REEF' ? 0.24 : 0.34,
+        metalness: activeBiomeId === 'GLACIER_SLIDE' ? 0.16 : 0.06,
         side: THREE.DoubleSide
       });
       const deckMesh = new THREE.Mesh(geo, deckMat);
       deckMesh.receiveShadow = true;
       defaultTrackGroup.add(deckMesh);
 
-      // Biome-authentic rounded tubular coaster guardrails (candy-striped on Pier, crystalline snow on Glacier, coral-gold on Ocean!)
-      const railMat = activeBiomeId === 'CARNIVAL_PIER'
-        ? new THREE.MeshStandardMaterial({ map: makeCandyStripeRailTexture(), roughness: 0.25, metalness: 0.12 })
-        : new THREE.MeshStandardMaterial({ color: theme.rail, roughness: activeBiomeId === 'GLACIER_SLIDE' ? 0.16 : 0.28, metalness: activeBiomeId === 'GLACIER_SLIDE' ? 0.25 : 0.14 });
-      const goldMat = new THREE.MeshStandardMaterial({ color: 0xFFD54F, roughness: 0.20, metalness: 0.72 });
+      // Solid 1.85m viaduct side skirts matching SplineTrackMeshBuilder3D
+      const skirtGeo = new THREE.BufferGeometry();
+      skirtGeo.setAttribute('position', new THREE.Float32BufferAttribute(skirtPos, 3));
+      skirtGeo.setIndex(skirtIdx);
+      skirtGeo.computeVertexNormals();
+      const skirtMat = new THREE.MeshStandardMaterial({
+        color: theme.sideTint || theme.stilt || 0x8B5A2B,
+        roughness: 0.48,
+        metalness: 0.08,
+        side: THREE.DoubleSide
+      });
+      defaultTrackGroup.add(new THREE.Mesh(skirtGeo, skirtMat));
+
+      // Native textured guardrails (tex_rail_candycane, tex_oak_rail, tex_brushed_brass)
+      const useCandyRail = activeBiomeId === 'CARNIVAL_PIER' || activeBiomeId === 'CHRISTMAS_WORKSHOP';
+      const railTex = loadStudioTexture(useCandyRail ? 'tex_rail_candycane.webp' : 'tex_oak_rail.webp', 64, 1);
+      const brassTex = loadStudioTexture('tex_brushed_brass.webp', 2, 2);
+      const railMat = new THREE.MeshStandardMaterial({
+        map: railTex || undefined,
+        color: useCandyRail ? 0xFFFFFF : theme.rail,
+        roughness: activeBiomeId === 'GLACIER_SLIDE' ? 0.18 : 0.30,
+        metalness: activeBiomeId === 'GLACIER_SLIDE' ? 0.22 : 0.12
+      });
+      const goldMat = new THREE.MeshStandardMaterial({
+        map: brassTex || undefined,
+        color: 0xFFD54F,
+        roughness: 0.22,
+        metalness: 0.70
+      });
       [leftRailPts, rightRailPts].forEach(rPts => {
         const curve = new THREE.CatmullRomCurve3(rPts);
-        const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 260, 0.44, 10, false), railMat);
+        const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 240, 0.44, 10, false), railMat);
         tube.castShadow = true;
         defaultTrackGroup.add(tube);
       });
@@ -1673,19 +2055,17 @@
           defaultTrackGroup.add(ribbon);
           animatedBiomeProps.push({ obj: ribbon, kind: 'aurora', baseX: ribbon.position.x, phase: a * 1.9 });
         }
-        const peakMat = new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.72 });
-        const snowPeakMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, emissive: 0xBAE6FD, emissiveIntensity: 0.25, roughness: 0.4 });
-        for (let i = 0; i < 24; i++) {
-          const sz = i * 9.0;
+        const peakMat = new THREE.MeshStandardMaterial({ color: 0x94B8D8, roughness: 0.72, flatShading: true });
+        for (let i = 0; i < 18; i++) {
+          const sz = i * 11.5;
           const f = defaultSplineFrame(sz);
           const side = i % 2 === 0 ? 1 : -1;
-          const hPeak = 16 + rngB() * 14;
-          const baseR = 7 + rngB() * 5;
-          const mt = new THREE.Mesh(new THREE.ConeGeometry(baseR, hPeak, 6), peakMat);
-          mt.position.set(f.cx + side * (17 + rngB() * 12), f.cy - 12 + hPeak * 0.4, sz);
-          const cap = new THREE.Mesh(new THREE.ConeGeometry(baseR * 0.42, hPeak * 0.42, 6), snowPeakMat);
-          cap.position.set(mt.position.x, mt.position.y + hPeak * 0.30, sz);
-          defaultTrackGroup.add(mt, cap);
+          const hPeak = 14 + rngB() * 12;
+          const baseR = 6 + rngB() * 4;
+          const mt = new THREE.Mesh(new THREE.DodecahedronGeometry(baseR, 0), peakMat);
+          mt.scale.set(1.0, hPeak / (baseR * 1.4), 0.85);
+          mt.position.set(f.cx + side * (18 + rngB() * 12), f.cy - 10 + hPeak * 0.28, sz);
+          defaultTrackGroup.add(mt);
         }
         for (let z = 10; z <= TRACK_LEN + 8; z += 14) {
           const side = ((z / 14) | 0) % 2 === 0 ? 1 : -1;
@@ -1816,6 +2196,15 @@
         }
       }
 
+      // Studio-rendered biome diorama props flanking the full 196m course (matching Android BiomePropMeshes3D)
+      const studioProps = BIOME_STUDIO_PROPS[activeBiomeId] || BIOME_STUDIO_PROPS.OCEAN_REEF;
+      for (let z = 14; z <= TRACK_LEN + 6; z += 18) {
+        const side = ((z / 18) | 0) % 2 === 0 ? -1 : 1;
+        const propFile = studioProps[((z / 18) | 0) % studioProps.length];
+        const pt = defaultSplineWorld(z, side * (hw + 4.4), -0.4);
+        addStudioPropBillboard(defaultTrackGroup, propFile, pt.x, pt.y, pt.z, 5.2);
+      }
+
       // Checkered Finish Line & Spline-Aligned Grand Championship Arch at z = TRACK_LEN - 6 (190m)
       const finishZ = TRACK_LEN - 6.0;
       const fin = defaultSplineWorld(finishZ, 0, 0);
@@ -1840,10 +2229,31 @@
         renderer3d.shadowMap.enabled = true;
         renderer3d.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer3d.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer3d.toneMappingExposure = 1.10;
+        renderer3d.toneMappingExposure = 1.08;
+        renderer3d.autoClear = false;
+
+        // Native Shaders3D.SKY_FRAG backdrop quad inside #viewportWrap (keeps outer OBS HTML transparent!)
+        skyScene3d = new THREE.Scene();
+        skyCamera3d = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        skyUniforms = {
+          uBiomeId: { value: BIOME_SHADER_INDEX[activeBiomeId] ?? 6 },
+          uTime: { value: 0 },
+          uScroll: { value: 0 },
+          uFogColor: { value: new THREE.Color(0xCCF2F7) },
+          uFogMix: { value: 0.48 },
+          uAspect: { value: 9 / 16 }
+        };
+        const skyMat = new THREE.ShaderMaterial({
+          vertexShader: OBS_SKY_VERT,
+          fragmentShader: OBS_SKY_FRAG,
+          uniforms: skyUniforms,
+          depthTest: false,
+          depthWrite: false
+        });
+        skyScene3d.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), skyMat));
 
         scene3d = new THREE.Scene();
-        scene3d.fog = new THREE.FogExp2(0xF7D3B2, 0.0034);
+        scene3d.fog = new THREE.FogExp2(0xCCF2F7, 0.0044);
 
         camera3d = new THREE.PerspectiveCamera(58, 9 / 16, 0.8, 340);
 
@@ -2119,6 +2529,7 @@
         renderer3d.setSize(w, h, false);
         camera3d.aspect = w / h;
         camera3d.updateProjectionMatrix();
+        if (skyUniforms) skyUniforms.uAspect.value = w / h;
       }
     }
 
@@ -2133,18 +2544,27 @@
 
       const isOcean = activeBiomeId === 'OCEAN_REEF';
       const isIce = activeBiomeId === 'GLACIER_SLIDE' || activeBiomeId === 'CHRISTMAS_WORKSHOP';
-      const pegColors = isOcean ? [0xFB7185, 0x38BDF8, 0xFACC15, 0xC084FC] : isIce ? [0xBAE6FD, 0x38BDF8, 0xE2E8F0, 0x818CF8] : [0xF5D08A, 0xFB923C, 0x38BDF8, 0xFACC15];
-      const pegMats = pegColors.map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.28, metalness: 0.16 }));
-      const bumperBaseMat = new THREE.MeshStandardMaterial({ color: 0xFFD54F, roughness: 0.22, metalness: 0.72 });
+      const pinSpec = THEMED_PIN_PROFILES[activeBiomeId] || THEMED_PIN_PROFILES.OCEAN_REEF;
+      const pinGeos = pinSpec.top.map((topHex, idx) =>
+        createThemedPinGeometry(activeBiomeId, topHex, pinSpec.base[idx % pinSpec.base.length])
+      );
+      const pinMat = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: pinSpec.flat ? 0.18 : 0.30,
+        metalness: pinSpec.flat ? 0.18 : 0.08,
+        flatShading: pinSpec.flat
+      });
+      const brassTex = loadStudioTexture('tex_brushed_brass.webp', 2, 2);
+      const bumperBaseMat = new THREE.MeshStandardMaterial({ map: brassTex || undefined, color: 0xFFD54F, roughness: 0.22, metalness: 0.72 });
       const bumperTex = makeStripedBumperTexture(isOcean ? '#0D9488' : isIce ? '#0284C7' : '#DC2626', '#FEF08A');
       const bumperCapMat = new THREE.MeshStandardMaterial({ map: bumperTex, roughness: 0.22, metalness: 0.14 });
-      const goldMat = new THREE.MeshStandardMaterial({ color: 0xFFD54F, roughness: 0.18, metalness: 0.78 });
+      const goldMat = new THREE.MeshStandardMaterial({ map: brassTex || undefined, color: 0xFFD54F, roughness: 0.18, metalness: 0.78 });
 
-      // 1. Unclipped 360-degree 3D Swirling Whirlpool Vortex Bowls
+      // 1. Recessed 3D Contoured Swirling Whirlpool Funnel Bowls + Brushed Brass Bezel
       const wpTex = makeWhirlpoolTexture(activeBiomeId);
       vortices.forEach(v => {
-        const wpPos = worldForTrackPos(v.x, 0.12, v.z);
-        const wpAhead = worldForTrackPos(v.x, 0.12, v.z + 2.0);
+        const wpPos = worldForTrackPos(v.x, 0.14, v.z);
+        const wpAhead = worldForTrackPos(v.x, 0.14, v.z + 2.0);
         const wpPitch = Math.atan2(wpAhead.y - wpPos.y, Math.hypot(wpAhead.x - wpPos.x, wpAhead.z - wpPos.z));
         const wpHolder = new THREE.Group();
         wpHolder.position.set(wpPos.x, wpPos.y, wpPos.z);
@@ -2152,21 +2572,34 @@
         wpHolder.rotation.y = wpPos.f ? Math.atan2(wpPos.f.tx, wpPos.f.tz) : 0;
         wpHolder.rotation.x = -wpPitch;
         wpHolder.rotation.z = wpPos.f ? wpPos.f.bank : 0;
+
+        const funnelGeo = new THREE.CircleGeometry(v.outerR, 44);
+        const fPos = funnelGeo.attributes.position;
+        for (let vi = 0; vi < fPos.count; vi++) {
+          const r = Math.hypot(fPos.getX(vi), fPos.getY(vi));
+          const t = Math.min(1, r / v.outerR);
+          // Concave 3D whirlpool bowl dipping down into the drain
+          fPos.setZ(vi, -0.52 * Math.pow(1 - t, 1.8));
+        }
+        funnelGeo.computeVertexNormals();
         const wpDisc = new THREE.Mesh(
-          new THREE.CircleGeometry(v.outerR, 48),
+          funnelGeo,
           new THREE.MeshBasicMaterial({
-            map: wpTex, transparent: true, depthWrite: false,
+            map: wpTex, transparent: true, depthWrite: false, side: THREE.DoubleSide,
             polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
           })
         );
         wpDisc.rotation.x = -Math.PI / 2;
-        wpHolder.add(wpDisc);
+        const brassBezel = new THREE.Mesh(new THREE.TorusGeometry(v.outerR * 0.96, 0.14, 10, 44), goldMat);
+        brassBezel.rotation.x = Math.PI / 2;
+        brassBezel.position.y = 0.05;
+        wpHolder.add(wpDisc, brassBezel);
         courseGroup.add(wpHolder);
         whirlpoolMeshes.push({ v, mesh: wpDisc });
         whirlpoolMesh = wpDisc;
       });
 
-      // 2. Striped Pinball Dome Bumpers & Biome-Themed Plinko Cone Pins
+      // 2. Striped Pinball Dome Bumpers & Ported ThemedPinMeshes3D Lathed Biome Pins
       pegs.forEach((p, idx) => {
         const wp = worldForTrackPos(p.x, 0, p.z);
         const bank = (wp.f && wp.f.bank) ? wp.f.bank : 0;
@@ -2189,8 +2622,12 @@
           p.mesh = grp;
           p.capMat = cap.material;
         } else {
-          const pm = new THREE.Mesh(new THREE.ConeGeometry(p.r * 1.08, 1.15, 14), pegMats[idx % pegMats.length]);
-          pm.position.set(wp.x, wp.y + 0.56, wp.z);
+          const pm = new THREE.Mesh(pinGeos[idx % pinGeos.length].clone(), pinMat);
+          const scaleXZ = p.r * 2.04;
+          pm.scale.set(scaleXZ, 1.0, scaleXZ);
+          pm.position.set(wp.x, wp.y + 0.04, wp.z);
+          pm.rotation.order = 'YXZ';
+          pm.rotation.y = yaw + (idx * 0.7);
           pm.rotation.z = bank;
           courseGroup.add(pm);
           p.mesh = pm;
@@ -3340,6 +3777,15 @@
           camera3d.lookAt(targetPt.x, targetPt.y, targetPt.z);
         }
 
+        if (skyUniforms) {
+          skyUniforms.uTime.value = nowSec;
+          skyUniforms.uScroll.value = camFocusZ / TRACK_LEN;
+        }
+        renderer3d.clear();
+        if (skyScene3d && skyCamera3d) {
+          renderer3d.render(skyScene3d, skyCamera3d);
+          renderer3d.clearDepth();
+        }
         renderer3d.render(scene3d, camera3d);
 
         // In-app dark rounded-pill floating nameplates + cyan/gold leader chevron (clamped away from right progress rail!)
@@ -3434,19 +3880,43 @@
       document.getElementById('winHeadline').textContent = `👑 ${shownName(botMarble ? botMarble.name : winName)} WINS!`;
       const topEl = document.getElementById('podiumTop3');
       if (topEl) {
-        const medals = ['🥇', '🥈', '🥉'];
         const list = Array.isArray(rankedList) && rankedList.length ? rankedList.slice(0, 3) : marbles.slice(0, 3);
-        const badges = list.map((m, idx) => {
-          const b = document.createElement('span');
-          b.className = 'podium-badge';
+        const plinthFiles = ['podium_plinth_gold_1st.webp', 'podium_plinth_silver_2nd.webp', 'podium_plinth_bronze_3rd.webp'];
+        const trophyFiles = ['ic_podium_trophy_1st_3d.webp', 'ic_podium_trophy_2nd_3d.webp', 'ic_podium_trophy_3rd_3d.webp'];
+        const order = list.length >= 3 ? [1, 0, 2] : list.length === 2 ? [1, 0] : [0];
+        const cols = order.map(idx => {
+          const m = list[idx];
+          if (!m) return null;
+          const col = document.createElement('div');
+          col.className = 'obs-podium-col' + (idx === 0 ? ' champ' : idx === 2 ? ' third' : '');
+          const nameEl = document.createElement('span');
+          nameEl.className = 'obs-podium-name';
+          nameEl.textContent = (idx === 0 ? '👑 ' : '') + formatRoleAndName(m.name, 10);
           const av = document.createElement('img');
+          av.className = 'obs-podium-marble';
           av.src = critterImgUrl(m.species);
           av.alt = m.species;
-          b.appendChild(av);
-          b.appendChild(document.createTextNode(`${medals[idx] || ''} ${formatRoleAndName(m.name, 10)}`));
-          return b;
-        });
-        topEl.replaceChildren(...badges);
+          const pWrap = document.createElement('div');
+          pWrap.className = 'obs-plinth-wrap';
+          const pArt = document.createElement('img');
+          pArt.className = 'obs-plinth-art';
+          pArt.src = '../play/res/' + plinthFiles[idx];
+          pArt.alt = '';
+          const plaque = document.createElement('div');
+          plaque.className = 'obs-plinth-plaque';
+          const tr = document.createElement('img');
+          tr.src = '../play/res/' + trophyFiles[idx];
+          tr.alt = '';
+          plaque.appendChild(tr);
+          plaque.appendChild(document.createTextNode('#' + (idx + 1)));
+          pWrap.appendChild(pArt);
+          pWrap.appendChild(plaque);
+          col.appendChild(nameEl);
+          col.appendChild(av);
+          col.appendChild(pWrap);
+          return col;
+        }).filter(Boolean);
+        topEl.replaceChildren(...cols);
       }
       updateClaimPill();
     }

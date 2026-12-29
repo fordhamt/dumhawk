@@ -439,7 +439,7 @@ function position(){
     const sx=engine.x(),sy=engine.y();
     you.hidden=sx<0||sx>1||sy<.07||sy>1;
     if(!you.hidden){
-      const x=clip(sx*w,55,w-55),y=clip((sy-.031)*h,Math.max(58,h*.115),h*.88);
+      const x=clip(sx*w,55,w-55),y=clip((sy-.044)*h,Math.max(58,h*.115),h*.88);
       you.style.left=x+'px';you.style.top=y+'px';
       marked.push({x,y:y-13*scale,width:116*scale});
       // The YOU tag is raised and clamped. Keep rival names clear of the
@@ -513,8 +513,8 @@ function paceProgress(elapsed,centiseconds){
 }
 function updateStats(now){
   const h=stats, line=el('rank');
-  const racing=cup&&qualifies()?'✓ CUP RUN':'🏁 RACING';
-  el('phase').textContent=h.canPickLane?'🏁 GET READY':h.finishTime?'🏁 FINISHED':h.phase==='PHOTO_FINISH'?'📸 PHOTO':racing;
+  const racing=cup&&qualifies()?'🏆 CUP RUN':'🏆 RACING';
+  el('phase').textContent=h.canPickLane?'🏆 GET READY':h.finishTime?'🏆 FINISHED':h.phase==='PHOTO_FINISH'?'📸 PHOTO':racing;
   el('timer').textContent=h.canPickLane?(cup?selectedRound+'/2':''):(h.finishTime??h.elapsed).toFixed(1)+'s';
   if(h.countdownDigit!==lastDigit){
     if(!h.countdownDigit){sound.play('countdown_go',1);callout('GO! GO! GO!',2000);}
@@ -632,14 +632,23 @@ function settle(){
     Object.assign(document.createElement('span'),{textContent:'🏁 '+time(cs)}));
   const stage=el('winners');stage.replaceChildren();
   const results=[...stats.results].sort((a,b)=>a.rank-b.rank);
+  const plinthFiles=['podium_plinth_gold_1st.webp','podium_plinth_silver_2nd.webp','podium_plinth_bronze_3rd.webp'];
+  const trophyFiles=['ic_podium_trophy_1st_3d.webp','ic_podium_trophy_2nd_3d.webp','ic_podium_trophy_3rd_3d.webp'];
   for(const i of [1,0,2]){
     const r=results[i],w=byId.get(r.id),tile=document.createElement('div');
-    tile.className='winner'+(i===0?' champ':'');
-    const badge=new Image();badge.alt='';badge.src=resource('ic_podium_trophy_'+['1st','2nd','3rd'][i]+'_3d.webp');
-    const label=document.createElement('span');label.textContent=w.name;
-    const face=new Image();face.src=resource(w.texture+'.webp');face.alt=w.species;
-    const score=document.createElement('b');score.append(badge,time(Math.round(r.finishTime*100)));
-    tile.append(label,face,score);stage.append(tile);
+    tile.className='winner'+(i===0?' champ':i===2?' third':'')+(r.id===stats.playerId?' me':'');
+    const namePill=document.createElement('span');namePill.className='winner-name';
+    namePill.textContent=(i===0?'👑 ':'')+w.name;
+    const face=new Image();face.className='winner-marble';face.src=resource(w.texture+'.webp');face.alt=w.species;
+    const plinthWrap=document.createElement('div');plinthWrap.className='plinth-wrap';
+    const plinthArt=new Image();plinthArt.className='plinth-art';plinthArt.alt='';plinthArt.src=resource(plinthFiles[i]);
+    const plaque=document.createElement('div');plaque.className='plinth-plaque';
+    const badge=new Image();badge.alt='';badge.src=resource(trophyFiles[i]);
+    const rankNum=document.createElement('em');rankNum.textContent='#'+(i+1);
+    const finishLbl=document.createElement('small');finishLbl.textContent=time(Math.round(r.finishTime*100));
+    plaque.append(badge,rankNum,finishLbl);
+    plinthWrap.append(plinthArt,plaque);
+    tile.append(namePill,face,plinthWrap);stage.append(tile);
   }
   let result=el('summary'),detail=document.createElement('b');
   const target=currentTarget;
