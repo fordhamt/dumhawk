@@ -1168,205 +1168,376 @@
       uniform float uAspect;
 
       float hash21(vec2 p) {
-        p = fract(p * vec2(123.34, 456.21));
-        p += dot(p, p + 45.32);
-        return fract(p.x * p.y);
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
       }
+
       float skyNoise(vec2 p) {
-        vec2 i = floor(p);
-        vec2 f = fract(p);
-        vec2 u = f * f * (3.0 - 2.0 * f);
-        return mix(
-          mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
-          mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
-          u.y
-        );
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(
+              mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+              mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+              u.y
+          );
       }
+
       float skyFbm(vec2 p) {
-        float v = skyNoise(p) * 0.56;
-        v += skyNoise(p * 2.08 + vec2(4.7, 1.9)) * 0.29;
-        v += skyNoise(p * 4.21 + vec2(9.2, 5.4)) * 0.15;
-        return v;
+          float v = skyNoise(p) * 0.56;
+          v += skyNoise(p * 2.08 + vec2(4.7, 1.9)) * 0.29;
+          v += skyNoise(p * 4.21 + vec2(9.2, 5.4)) * 0.15;
+          return v;
       }
-      vec3 applyCumulusBank(vec3 sky, vec2 uv, float yTop, float yBot, float drift, vec2 sunPos, vec3 litCol, vec3 shadowCol, float strength) {
-        float band = smoothstep(yTop - 0.08, yTop + 0.05, uv.y) * (1.0 - smoothstep(yBot - 0.06, yBot + 0.08, uv.y));
-        if (band < 0.004) return sky;
-        vec2 q = vec2(uv.x * 4.6 + drift, (uv.y - yTop) * 8.4);
-        float base = skyFbm(q);
-        float billow = skyFbm(q * 1.9 + vec2(2.3, -1.1));
-        float density = smoothstep(0.45, 0.72, base * 0.72 + billow * 0.34) * band;
-        if (density < 0.005) return sky;
-        vec2 toSun = normalize(sunPos - uv + vec2(0.0001));
-        float litSample = skyFbm(q + toSun * vec2(0.18, 0.34));
-        float topLight = clamp(0.58 + (base - litSample) * 2.6 + (1.0 - (uv.y - yTop) / max(yBot - yTop, 0.05)) * 0.36, 0.0, 1.0);
-        float sunRim = exp(-length((uv - sunPos) * vec2(1.0, 1.6)) * 3.2) * 0.28;
-        vec3 cCol = mix(shadowCol, litCol, smoothstep(0.16, 0.84, topLight)) + vec3(1.0, 0.96, 0.84) * sunRim;
-        return mix(sky, cCol, density * strength);
+
+      // Volumetric sunlit 3D cumulus cloud bank: sun-kissed bright tops and soft shaded undersides.
+      vec3 applyCumulusBank(
+          vec3 sky,
+          vec2 uv,
+          float yBandTop,
+          float yBandBot,
+          float drift,
+          vec2 sunPos,
+          vec3 litCol,
+          vec3 shadowCol,
+          float strength
+      ) {
+          // Keep a clear opening around the key light. Two scales of scallops and
+          // a thin sunlit edge give the banks a silhouette even at racing resolution.
+          float level = (uv.y - yBandTop) / (yBandBot - yBandTop);
+          if (level < 0.0 || level > 1.0) return sky;
+          float x = uv.x * 3.6 + drift + float(uBiomeId) * 1.37;
+          vec2 q = vec2(x, level * 2.2);
+          float detail = skyFbm(q * 2.6);
+          float opening = 1.0 - smoothstep(0.02, 0.34, abs(uv.x - sunPos.x));
+          float scallop = sin(x * 3.1) * 0.15 + sin(x * 7.9 + 1.8) * 0.058;
+          float top = 0.34 + 0.32 * opening + scallop + 0.26 * (detail - 0.5);
+          float inside = level - top;
+          float density = smoothstep(-0.012, 0.024, inside) * (1.0 - smoothstep(0.63, 1.0, level));
+          if (density < 0.004) return sky;
+          float depth = smoothstep(0.02, 0.29, inside + 0.14 * (0.5 - detail));
+          float silver = 1.0 - smoothstep(0.0, 0.065, inside);
+          float fold = smoothstep(0.34, 0.73, skyFbm(q * 1.4 + vec2(0.7, 4.8)));
+          vec3 cloud = mix(litCol, shadowCol * 0.86, depth * (0.46 + 0.51 * fold));
+          cloud += litCol * (0.08 + 0.13 * opening) * silver;
+          return mix(sky, cloud, density * strength);
       }
+
       float hexRim(vec2 p) {
-        p = abs(p);
-        float d = max(dot(p, normalize(vec2(1.0, 1.732))), p.x);
-        return smoothstep(0.42, 0.48, d) * (1.0 - smoothstep(0.49, 0.52, d));
+          p = abs(p);
+          float d = max(dot(p, normalize(vec2(1.0, 1.732))), p.x);
+          return smoothstep(0.42, 0.48, d) * (1.0 - smoothstep(0.49, 0.52, d));
       }
+
       void main() {
-        float y = vUv.y;
-        vec3 col = vec3(0.18, 0.60, 0.95);
-        if (uBiomeId == 0) {
-          col = mix(vec3(0.10, 0.42, 0.82), vec3(0.56, 0.80, 0.96), smoothstep(0.0, 0.24, y));
-          col = mix(col, vec3(1.00, 0.82, 0.54), smoothstep(0.18, 0.50, y));
-          vec2 sunPos = vec2(0.75, 0.22);
-          float radius = length((vUv - sunPos) * vec2(1.0, 1.95));
-          col += vec3(0.44, 0.24, 0.06) * exp(-7.2 * radius);
-          col = mix(col, vec3(1.00, 0.98, 0.80), 1.0 - smoothstep(0.060, 0.067, radius));
-          col = applyCumulusBank(col, vUv, 0.04, 0.36, uTime * 0.012 + uScroll * 0.18, sunPos, vec3(1.00, 0.97, 0.88), vec3(0.76, 0.66, 0.72), 0.82);
-          for (int layer = 0; layer < 3; layer++) {
-            float k = float(layer);
-            float x = vUv.x * (5.6 + k * 1.1) + k * 9.3 + uScroll * (0.38 + k * 0.26);
-            float h = 0.295 + k * 0.088 + 0.052 * sin(x) + 0.028 * cos(x * 2.64) + 0.008 * sin(x * 9.2);
-            vec3 ridge = mix(vec3(0.40, 0.44, 0.62), vec3(0.14, 0.34, 0.38), k * 0.48);
-            vec3 mapleWarm = mix(vec3(0.92, 0.46, 0.20), vec3(0.96, 0.72, 0.34), 0.5 + 0.5 * sin(x * 2.3));
-            ridge = mix(ridge, mapleWarm, smoothstep(0.0, 0.04, y - h) * (0.28 + 0.12 * k));
-            ridge = mix(ridge, vec3(0.94, 0.80, 0.60), smoothstep(h, h + 0.18, y) * 0.62);
-            col = mix(col, ridge, smoothstep(h - 0.0025, h + 0.0025, y));
+          float y = vUv.y;
+          float aspect = uAspect;
+          vec2 discScale = vec2(1.0, 1.0 / max(aspect, 0.001));
+          vec3 col = vec3(0.18, 0.60, 0.95);
+
+          if (uBiomeId == 0) {
+              // Sunlit Maple: deep cerulean zenith to golden-apricot horizon, volumetric clouds, 3 autumn ridges.
+              col = mix(vec3(0.085, 0.32, 0.69), vec3(0.54, 0.78, 0.96), smoothstep(0.0, 0.20, y));
+              col = mix(col, vec3(1.00, 0.75, 0.46), smoothstep(0.10, 0.27, y));
+              vec2 sunPos = vec2(0.74, 0.175);
+              vec2 toSun = (vUv - sunPos) * discScale;
+              float radius = length(toSun);
+              col += vec3(0.65, 0.29, 0.035) * exp(-6.5 * radius);
+              col = mix(col, vec3(1.00, 0.98, 0.80), 1.0 - smoothstep(0.060, 0.067, radius));
+              col = applyCumulusBank(
+                  col, vUv, 0.04, 0.36, uTime * 0.012 + uScroll * 0.18, sunPos,
+                  vec3(1.00, 0.97, 0.88), vec3(0.76, 0.66, 0.72), 0.82
+              );
+              for (int layer = 0; layer < 3; layer++) {
+                  float k = float(layer);
+                  float x = vUv.x * (5.6 + k * 1.1) + k * 9.3 + uScroll * (0.38 + k * 0.26);
+                  float h = 0.226 + k * 0.049 + 0.026 * sin(x) + 0.019 * cos(x * 2.64)
+                          + 0.008 * sin(x * 9.2) + 0.003 * cos(x * 19.2);
+                  vec3 ridge = mix(vec3(0.69, 0.43, 0.44), vec3(0.13, 0.23, 0.37), k * 0.48);
+                  vec3 mapleWarm = mix(vec3(0.92, 0.46, 0.20), vec3(0.96, 0.72, 0.34), 0.5 + 0.5 * sin(x * 2.3));
+                  ridge = mix(ridge, mapleWarm, smoothstep(0.0, 0.04, y - h) * (0.28 + 0.12 * k));
+                  ridge = mix(ridge, vec3(0.94, 0.80, 0.60), smoothstep(h, h + 0.18, y) * 0.62);
+                  col = mix(col, ridge, smoothstep(h - 0.0025, h + 0.0025, y));
+              }
+          } else if (uBiomeId == 1) {
+              // Honeycomb Hive: warm sunlit amber cathedral sky, diagonal golden sunbeams, wax arch horizon.
+              col = mix(vec3(0.56, 0.205, 0.065), vec3(1.00, 0.80, 0.34), smoothstep(0.0, 0.31, y));
+              col = mix(col, vec3(0.90, 0.54, 0.12), smoothstep(0.54, 1.0, y));
+              float sunShaft = pow(sin((vUv.x * 1.15 - y * 0.68) * 11.0 + uTime * 0.22) * 0.5 + 0.5, 4.0);
+              col += vec3(1.00, 0.96, 0.74) * sunShaft * 0.26 * (1.0 - smoothstep(0.15, 0.85, y));
+              vec2 hUv = vec2(vUv.x * 7.5, (y + uScroll * 0.16) * 11.5);
+              vec2 r = vec2(1.0, 1.732);
+              vec2 h = r * 0.5;
+              vec2 a = mod(hUv, r) - h;
+              vec2 b = mod(hUv - h, r) - h;
+              vec2 gv = (dot(a, a) < dot(b, b)) ? a : b;
+              col += vec3(1.00, 0.94, 0.68) * hexRim(gv * 1.02) * 0.28 * (1.0 - smoothstep(0.12, 0.84, y));
+              col = applyCumulusBank(
+                  col, vUv, 0.06, 0.40, uTime * 0.010, vec2(0.24, 0.10),
+                  vec3(1.00, 0.96, 0.78), vec3(0.86, 0.54, 0.16), 0.55
+              );
+              float sun = 1.0 - smoothstep(0.0, 0.82, length(vUv - vec2(0.22, 0.10)));
+              col += vec3(1.00, 0.98, 0.86) * sun * 0.34;
+              vec2 moteCell = floor(vec2(vUv.x * 14.0, (y + uTime * 0.03) * 18.0));
+              vec2 moteLocal = fract(vec2(vUv.x * 14.0, (y + uTime * 0.03) * 18.0)) - 0.5;
+              if (hash21(moteCell) > 0.74) {
+                  float m = 1.0 - smoothstep(0.02, 0.18, length(moteLocal));
+                  col += vec3(1.0, 0.98, 0.78) * m * 0.48;
+              }
+          } else if (uBiomeId == 2) {
+              // Glacier Slide: crisp royal-cobalt alpine sky, puffy sunlit snow-clouds, subtle aurora, 3 snow peaks.
+              col = mix(vec3(0.06, 0.28, 0.72), vec3(0.24, 0.64, 0.96), smoothstep(0.0, 0.48, y));
+              col = mix(col, vec3(0.76, 0.95, 1.00), smoothstep(0.46, 0.96, y));
+              float aurWave = sin(vUv.x * 8.5 + uTime * 0.55) * 0.045 + sin(vUv.x * 15.0 - uTime * 0.35) * 0.02;
+              float aurBand = 1.0 - smoothstep(0.0, 0.20, abs(y - (0.16 + aurWave)));
+              float aurCurtain = 0.5 + 0.5 * sin(vUv.x * 26.0 + uTime * 0.9);
+              vec3 aurCol = mix(vec3(0.16, 0.96, 0.76), vec3(0.24, 0.74, 1.00), smoothstep(0.15, 0.85, vUv.x));
+              col += aurCol * aurBand * (0.22 + 0.24 * aurCurtain);
+              col = applyCumulusBank(
+                  col, vUv, 0.04, 0.34, uTime * 0.011 + uScroll * 0.15, vec2(0.72, 0.12),
+                  vec3(0.99, 0.99, 1.00), vec3(0.64, 0.78, 0.94), 0.78
+              );
+              for (int layer = 0; layer < 3; layer++) {
+                  float k = float(layer);
+                  float x = vUv.x * (2.1 + 0.72 * k) + 0.28 + k * 3.1 + uScroll * (0.025 + 0.020 * k);
+                  float slope = fract(x) - 0.5;
+                  float tooth = abs(slope);
+                  float ridge = 0.162 + k * 0.059 + tooth * 0.21 + sin(x * 12.0) * 0.026
+                              + cos(x * 25.0) * 0.011 + sin(x * 57.0) * 0.004;
+                  ridge += 0.012 * (skyNoise(vec2(x * 34.0, k)) - 0.5);
+                  float below = y - ridge;
+                  float fold = smoothstep(-0.015, 0.015, slope - below * 0.48 + sin(x * 27.0) * 0.025);
+                  float cap = 1.0 - smoothstep(0.028, 0.042, below + sin(44.0 * x) * 0.013 + tooth * 0.049);
+                  vec3 rock = mix(vec3(0.16, 0.30, 0.56), vec3(0.36, 0.58, 0.80), fold);
+                  vec3 snow = mix(vec3(0.48, 0.70, 0.96), vec3(1.00, 0.98, 0.91), fold);
+                  vec3 peak = mix(rock, snow, cap);
+                  peak = mix(peak, vec3(0.64, 0.84, 0.96), smoothstep(0.02, 0.24, below) * 0.65);
+                  col = mix(col, peak, smoothstep(-0.002, 0.002, below) * (0.78 + 0.10 * k));
+              }
+          } else if (uBiomeId == 3) {
+              // Waterfall Canyon: tropical cerulean sky, lush cumulus clouds, rainbow arc, multi-cascade jungle cliffs.
+              col = mix(vec3(0.08, 0.52, 0.90), vec3(0.42, 0.86, 0.98), smoothstep(0.0, 0.52, y));
+              col = mix(col, vec3(0.78, 0.98, 0.98), smoothstep(0.52, 1.0, y));
+              col = applyCumulusBank(
+                  col, vUv, 0.02, 0.32, uTime * 0.014 + uScroll * 0.14, vec2(0.52, 0.08),
+                  vec3(1.00, 0.99, 0.96), vec3(0.62, 0.82, 0.92), 0.85
+              );
+              float rbDist = length((vUv - vec2(0.5, 0.46)) * vec2(1.0, 1.35));
+              float rbBand = smoothstep(0.36, 0.41, rbDist) * (1.0 - smoothstep(0.46, 0.51, rbDist));
+              vec3 rbCol = 0.5 + 0.5 * cos(6.283 * ((rbDist - 0.36) * 7.0 + vec3(0.0, 0.33, 0.67)));
+              col += rbCol * rbBand * 0.30 * (1.0 - smoothstep(0.58, 0.88, y));
+              float cliffTop = 0.246 - abs(vUv.x - 0.5) * 0.19 + sin(vUv.x * 16.0 + uScroll * 0.4) * 0.026
+                             + 0.041 * (skyFbm(vec2(vUv.x * 22.0, 9.0)) - 0.5);
+              if (y > cliffTop) {
+                  float mossLip = 1.0 - smoothstep(0.0, 0.045, y - cliffTop);
+                  vec3 cliff = mix(vec3(0.42, 0.34, 0.24), vec3(0.26, 0.50, 0.34), 0.5 + 0.5 * sin(vUv.x * 22.0 + y * 14.0));
+                  cliff = mix(cliff, vec3(0.20, 0.62, 0.28), mossLip * 0.85);
+                  float wf1 = 1.0 - smoothstep(0.008, 0.038, abs(vUv.x - 0.22));
+                  float wf2 = 1.0 - smoothstep(0.008, 0.032, abs(vUv.x - 0.78));
+                  float wf3 = 1.0 - smoothstep(0.006, 0.022, abs(vUv.x - 0.62));
+                  float fallMask = max(max(wf1, wf2), wf3);
+                  float fallFoam = 0.72 + 0.28 * sin(y * 54.0 - uTime * 11.5);
+                  cliff = mix(cliff, vec3(0.90, 0.99, 1.00) * fallFoam, fallMask * 0.95);
+                  col = mix(col, cliff, smoothstep(cliffTop - 0.004, cliffTop + 0.004, y) * 0.92);
+              }
+              col = mix(col, vec3(0.84, 0.99, 1.00), smoothstep(0.64, 1.0, y) * 0.38);
+          } else if (uBiomeId == 4) {
+              // Volcano Gauntlet: obsidian-crimson sky, fire-underlit ash cumulus clouds, twin erupting calderas.
+              col = mix(vec3(0.09, 0.03, 0.06), vec3(0.82, 0.23, 0.085), smoothstep(0.0, 0.32, y));
+              col = mix(col, vec3(0.98, 0.44, 0.10), smoothstep(0.42, 0.96, y));
+              col = applyCumulusBank(
+                  col, vUv, 0.05, 0.38, uTime * 0.015, vec2(0.50, 0.85),
+                  vec3(0.96, 0.46, 0.14), vec3(0.18, 0.08, 0.10), 0.78
+              );
+              // A second ridge behind the crater keeps the valleys open to the sunset.
+              float vx = vUv.x + uScroll * 0.026;
+              float farLip = 0.204 + 0.034 * sin(vx * 19.0) - 0.055 * skyFbm(vec2(vx * 12.0, 4.7));
+              col = mix(col, vec3(0.38, 0.13, 0.19), 0.67 * smoothstep(-0.003, 0.003, y - farLip));
+              float x = fract(2.0 * vx + 0.56) - 0.5;
+              float slope = max(0.0, abs(x) - 0.072);
+              float top = 0.153 + 0.018 * sin(8.0 * vx) + slope * (0.46 - 0.25 * slope);
+              top += 0.025 * (skyFbm(vec2(vx * 46.0, 3.1)) - 0.5);
+              float z = y - top;
+              float vent = 1.0 - smoothstep(0.034, 0.15, abs(x));
+              col += vec3(1.0, 0.38, 0.04) * vent * exp(-33.0 * abs(z));
+              if (z > -0.004) {
+                  float fold = x + sin(y * 93.0 + 3.0 * sin(y * 39.0)) * 0.007;
+                  float rib = fold / (0.14 + 2.9 * z);
+                  float lava = min(abs(rib + 0.21), abs(rib - 0.31));
+                  float rim = (1.0 - smoothstep(0.004, 0.011, z)) * vent;
+                  float stream = (1.0 - smoothstep(0.010, 0.039, lava)) * (1.0 - smoothstep(0.025, 0.14, z));
+                  vec3 rock = mix(vec3(0.105, 0.055, 0.10), vec3(0.40, 0.12, 0.11),
+                                  0.28 + 0.19 * sin(rib * 15.0) + 0.28 * exp(-19.0 * abs(z)));
+                  rock += vec3(0.70, 0.12, 0.01) * exp(-14.0 * lava - 8.0 * abs(z));
+                  vec3 melt = mix(rock, vec3(1.35, 0.54, 0.08), max(rim, stream));
+                  col = mix(col, melt, smoothstep(-0.002, 0.002, z));
+              }
+              vec2 embUv = vec2(vUv.x * 16.0 + sin(y * 6.0 + uTime) * 0.35, (y + uTime * 0.09) * 20.0);
+              vec2 embCell = floor(embUv);
+              vec2 embLoc = fract(embUv) - 0.5;
+              if (hash21(embCell) > 0.74) {
+                  float spark = 1.0 - smoothstep(0.012, 0.12, length(embLoc * vec2(1.0, 1.35)));
+                  col += vec3(1.0, 0.70, 0.18) * spark * 0.85;
+              }
+          } else if (uBiomeId == 5) {
+              // Christmas Workshop: royal sapphire winter night, twinkling stars, festive aurora, lit alpine village.
+              col = mix(vec3(0.04, 0.11, 0.30), vec3(0.14, 0.36, 0.68), smoothstep(0.0, 0.54, y));
+              col = mix(col, vec3(0.46, 0.74, 0.96), smoothstep(0.54, 1.0, y));
+              vec2 stCell = floor(vUv * vec2(28.0, 38.0));
+              vec2 stLoc = fract(vUv * vec2(28.0, 38.0)) - 0.5;
+              float stRnd = hash21(stCell);
+              if (stRnd > 0.76 && y < 0.52) {
+                  float tw = 0.55 + 0.45 * sin(uTime * 3.8 + stRnd * 30.0);
+                  col += vec3(1.0, 0.97, 0.82) * smoothstep(0.15, 0.01, length(stLoc)) * tw * 0.92;
+              }
+              float xAur = smoothstep(0.20, 0.0, abs(y - (0.19 + sin(vUv.x * 7.0 + uTime * 0.5) * 0.04)));
+              vec3 xAurCol = mix(vec3(0.16, 0.94, 0.60), vec3(0.98, 0.38, 0.60), sin(vUv.x * 5.0) * 0.5 + 0.5);
+              float curtain = 0.5 + 0.5 * sin(41.0 * vUv.x + uTime * 0.52 + 2.5 * sin(17.0 * vUv.x));
+              col += xAurCol * xAur * (0.14 + 0.20 * xAur + 0.10 * curtain);
+              float sx = vUv.x + 0.04 * uScroll;
+              float snowHill = 0.221 + 0.033 * cos(sx * 10.6) - 0.029 * skyFbm(vec2(sx * 9.1, 4.3));
+              float depth = y - snowHill;
+              vec3 hill = mix(vec3(0.78, 0.89, 1.0), vec3(0.16, 0.26, 0.52), smoothstep(0.0, 0.12, depth));
+              col = mix(col, hill, 0.86 * smoothstep(-0.002, 0.002, depth));
+              // Stagger the tree line against moonlit snow, fading into the bank.
+              float fir = sx * 21.0;
+              float seed = hash21(vec2(floor(fir), 5.6));
+              float height = 0.024 + 0.036 * seed;
+              float h = 1.0 + (depth - 0.019 - 0.013 * sin(floor(fir) * 4.0)) / height;
+              float edge = 0.36 * h + 0.11 * fract(3.0 * h) - abs(fract(fir) - 0.5);
+              float trees = smoothstep(-0.05, 0.04, edge) * smoothstep(0.0, 0.12, h);
+              vec3 spruce = mix(vec3(0.075, 0.18, 0.32), vec3(0.42, 0.66, 0.88),
+                                (0.6 + 0.4 * seed) * (1.0 - smoothstep(0.45, 1.0, fract(3.0 * h))));
+              col = mix(col, spruce, trees * (1.0 - smoothstep(0.66, 1.04, h)) * 0.83);
+          } else if (uBiomeId == 6) {
+              // Ocean Reef: vivid cerulean tropical sky, puffy sunlit cumulus clouds, distant tropical islands & sea sparkle.
+              col = mix(vec3(0.05, 0.44, 0.86), vec3(0.24, 0.78, 0.98), smoothstep(0.0, 0.46, y));
+              col = mix(col, vec3(0.56, 0.94, 0.98), smoothstep(0.46, 0.88, y));
+              vec2 sunPos = vec2(0.69, 0.148);
+              float sunD = length((vUv - sunPos) * discScale);
+              float sunOrb = 1.0 - smoothstep(0.0, 0.44, sunD);
+              col = mix(col, vec3(1.0, 0.97, 0.81), 1.0 - smoothstep(0.044, 0.051, sunD));
+              col += vec3(1.00, 0.98, 0.84) * sunOrb * 0.36;
+              col = applyCumulusBank(
+                  col, vUv, 0.04, 0.38, uTime * 0.015 + uScroll * 0.14, sunPos,
+                  vec3(1.00, 0.99, 0.95), vec3(0.62, 0.80, 0.94), 0.90
+              );
+              // Distant sunlit tropical ocean horizon & layered volcanic/palm island silhouettes
+              float horizonY = 0.257 + uScroll * 0.014;
+              if (y < horizonY + 0.02) {
+                  for (int layer = 0; layer < 2; layer++) {
+                      float k = float(layer);
+                      float x = vUv.x + uScroll * (0.025 + 0.030 * k) + 0.19 * k;
+                      float hills = 0.52 + 0.30 * sin(12.0 * x + 0.4) + 0.18 * sin(40.0 * x);
+                      float height = (0.083 - 0.018 * k) * hills + 0.043 * (skyFbm(vec2(x * 23.0, k)) - 0.5);
+                      float depth = y - horizonY + height;
+                      float foliage = 0.5 + 0.5 * sin(44.0 * x + 7.0 * y);
+                      vec3 land = mix(vec3(0.04, 0.40, 0.48), vec3(0.41, 0.75, 0.30),
+                                      0.08 + 0.20 * foliage + 0.43 * exp(-60.0 * abs(depth)));
+                      float beach = smoothstep(-0.006, -0.001, y - horizonY);
+                      land = mix(land, vec3(0.98, 0.92, 0.66), beach * 0.88);
+                      col = mix(col, land, smoothstep(-0.002, 0.002, depth) * (0.58 + 0.36 * k));
+                  }
+              }
+              if (y > horizonY) {
+                  float seaT = smoothstep(horizonY, 1.0, y);
+                  vec3 seaBand = mix(vec3(0.08, 0.72, 0.88), vec3(0.04, 0.40, 0.70), seaT);
+                  float glint = smoothstep(0.12, 0.0, abs(vUv.x - sunPos.x + sin(y * 70.0 + uTime * 1.5) * 0.012));
+                  float spark = 0.5 + 0.5 * sin(y * 160.0 - uTime * 3.0 + vUv.x * 18.0);
+                  seaBand += vec3(1.00, 0.98, 0.86) * glint * spark * (1.0 - seaT * 0.6) * 0.52;
+                  col = mix(col, seaBand, smoothstep(horizonY, horizonY + 0.02, y));
+              }
+          } else if (uBiomeId == 8) {
+              // Carnival Pier: royal sapphire twilight over golden sunset horizon, stars, full moon & boardwalk silhouettes.
+              col = mix(vec3(0.03, 0.09, 0.24), vec3(0.09, 0.24, 0.48), smoothstep(0.0, 0.46, y));
+              col = mix(col, vec3(0.89, 0.39, 0.25), smoothstep(0.155, 0.305, y));
+              col = mix(col, vec3(0.09, 0.24, 0.46), smoothstep(0.65, 1.0, y));
+              vec2 stCell = floor(vUv * vec2(34.0, 44.0));
+              vec2 stLoc = fract(vUv * vec2(34.0, 44.0)) - 0.5;
+              float stRnd = hash21(stCell);
+              if (stRnd > 0.78 && y < 0.46) {
+                  float tw = 0.55 + 0.45 * sin(uTime * 3.2 + stRnd * 40.0);
+                  col += vec3(0.94, 0.94, 1.0) * smoothstep(0.14, 0.01, length(stLoc)) * tw * 0.86;
+              }
+              vec2 moonC = vec2(0.80, 0.17);
+              vec2 moonP = (vUv - moonC) * discScale;
+              float moonD = length(moonP);
+              col += vec3(1.00, 0.90, 0.68) * smoothstep(0.32, 0.0, moonD) * 0.34;
+              float moonDisc = smoothstep(0.070, 0.064, moonD);
+              float crater = smoothstep(0.022, 0.0, length(moonP - vec2(-0.018, -0.012))) * 0.08
+                  + smoothstep(0.014, 0.0, length(moonP - vec2(0.022, 0.018))) * 0.07
+                  + smoothstep(0.010, 0.0, length(moonP - vec2(0.010, -0.034))) * 0.06;
+              vec3 moonCol = mix(vec3(1.00, 0.97, 0.88), vec3(0.90, 0.88, 0.82), smoothstep(0.0, 0.07, moonP.x + moonP.y));
+              col = mix(col, moonCol - crater, moonDisc);
+              float horizon = 0.275 + uScroll * 0.012;
+              if (y > horizon) {
+                  float sea = smoothstep(horizon, 1.0, y);
+                  vec3 seaCol = mix(vec3(0.06, 0.18, 0.38), vec3(0.03, 0.09, 0.22), sea);
+                  float path = smoothstep(0.07, 0.0, abs(vUv.x - moonC.x + sin(y * 60.0 + uTime * 1.6) * 0.008));
+                  float ripple = 0.5 + 0.5 * sin(y * 140.0 - uTime * 2.2 + vUv.x * 9.0);
+                  seaCol += vec3(1.0, 0.92, 0.78) * path * ripple * (1.0 - sea) * 0.60;
+                  col = seaCol;
+              }
+              float ground = horizon - 0.012;
+              float tents = ground - max(0.0, 0.05 - abs(fract(vUv.x * 3.2 + 0.1) - 0.5) * 0.24);
+              vec2 fw = (vUv - vec2(0.24, ground - 0.085 * aspect)) * discScale;
+              float fwR = length(fw);
+              float wheel = smoothstep(0.012, 0.004, abs(fwR - 0.085));
+              float spokeA = atan(fw.y, fw.x) + uTime * 0.12;
+              float spokes = smoothstep(0.10, 0.0, abs(sin(spokeA * 6.0))) * step(fwR, 0.085);
+              vec3 sil = vec3(0.03, 0.08, 0.18);
+              if (y > tents && y < horizon && vUv.x > 0.40) col = sil;
+              col = mix(col, sil, max(wheel, spokes * 0.85) * step(y, horizon));
+              float bulbA = floor((atan(fw.y, fw.x) + uTime * 0.12) * 4.0);
+              float onWheel = smoothstep(0.010, 0.002, abs(fwR - 0.085)) * step(0.6, fract((atan(fw.y, fw.x) + uTime * 0.12) * 4.0));
+              vec3 bulbCol = mix(vec3(1.0, 0.42, 0.66), vec3(0.42, 0.92, 1.0), step(0.5, fract(bulbA * 0.5)));
+              col += bulbCol * onWheel * 0.90 * step(y, horizon);
+              float garland = smoothstep(0.006, 0.0, abs(y - (tents - 0.004))) * step(0.40, vUv.x)
+                  * step(0.5, fract(vUv.x * 60.0 + uTime * 0.8));
+              col += vec3(1.0, 0.84, 0.46) * garland * 0.95;
+              float cyc = floor(uTime / 2.7);
+              vec2 fc = vec2(0.15 + 0.7 * hash21(vec2(cyc, 3.1)), 0.20 + 0.16 * hash21(vec2(cyc, 7.7)));
+              float age = fract(uTime / 2.7);
+              float ring = abs(length((vUv - fc) * discScale) - age * 0.11);
+              float sparks = step(0.55, fract(atan(vUv.y - fc.y, vUv.x - fc.x) * 2.6));
+              vec3 fwCol = 0.55 + 0.45 * cos(6.283 * (hash21(vec2(cyc, 1.3)) + vec3(0.0, 0.33, 0.67)));
+              col += fwCol * smoothstep(0.010, 0.0, ring) * sparks * (1.0 - age) * 0.92;
+          } else {
+              // Forest Canopy: sunlit cerulean sky break, puffy clouds, golden sunbeams & layered emerald treetops.
+              col = mix(vec3(0.12, 0.52, 0.66), vec3(0.42, 0.82, 0.66), smoothstep(0.0, 0.48, y));
+              col = mix(col, vec3(0.84, 0.96, 0.72), smoothstep(0.48, 1.0, y));
+              col = applyCumulusBank(
+                  col, vUv, 0.03, 0.32, uTime * 0.012 + uScroll * 0.12, vec2(0.24, 0.10),
+                  vec3(1.00, 0.99, 0.92), vec3(0.64, 0.82, 0.76), 0.82
+              );
+              float godRay = smoothstep(0.82, 0.0, length(vUv - vec2(0.24, 0.10)));
+              col += vec3(1.00, 0.95, 0.72) * godRay * 0.32;
+              float shaft = pow(sin((vUv.x * 0.85 + y * 0.55) * 12.0 + uTime * 0.3) * 0.5 + 0.5, 3.0);
+              col += vec3(0.98, 0.94, 0.64) * shaft * 0.18 * (1.0 - smoothstep(0.24, 0.82, y));
+              for (int layer = 0; layer < 2; layer++) {
+                  float k = float(layer);
+                  float cx = vUv.x * (3.2 + k * 1.4) + k * 2.1 + uScroll * (0.12 + k * 0.08);
+                  float canopy = 0.236 + k * 0.062 + 0.028 * sin(cx * 4.0)
+                               - 0.046 * abs(cos(cx * 3.6)) - 0.012 * sin(cx * 22.6);
+                  canopy -= 0.038 * skyFbm(vec2(cx * 17.0, k));
+                  vec3 treeCol = mix(vec3(0.10, 0.40, 0.24), vec3(0.18, 0.56, 0.26), k * 0.65);
+                  float light = exp(-41.0 * abs(y - canopy)) * (0.6 + 0.4 * sin(cx * 21.0));
+                  treeCol += vec3(0.31, 0.23, 0.06) * light;
+                  col = mix(col, treeCol, smoothstep(canopy - 0.004, canopy + 0.004, y) * (0.76 + 0.16 * k));
+              }
+              vec2 ffCell = floor(vec2(vUv.x * 15.0 + sin(uTime * 0.4) * 0.3, (y - uTime * 0.025) * 19.0));
+              vec2 ffLoc = fract(vec2(vUv.x * 15.0 + sin(uTime * 0.4) * 0.3, (y - uTime * 0.025) * 19.0)) - 0.5;
+              float ffRnd = hash21(ffCell);
+              if (ffRnd > 0.76) {
+                  float tw = 0.55 + 0.45 * sin(uTime * 4.2 + ffRnd * 24.0);
+                  col += vec3(1.00, 0.88, 0.36) * smoothstep(0.16, 0.02, length(ffLoc)) * tw * 0.62;
+              }
           }
-        } else if (uBiomeId == 1) {
-          col = mix(vec3(0.84, 0.44, 0.08), vec3(1.00, 0.86, 0.42), smoothstep(0.0, 0.52, y));
-          col = mix(col, vec3(0.90, 0.54, 0.12), smoothstep(0.54, 1.0, y));
-          float sunShaft = pow(sin((vUv.x * 1.15 - y * 0.68) * 11.0 + uTime * 0.22) * 0.5 + 0.5, 4.0);
-          col += vec3(1.00, 0.96, 0.74) * sunShaft * 0.26 * (1.0 - smoothstep(0.15, 0.85, y));
-          vec2 hUv = vec2(vUv.x * 7.5, (y + uScroll * 0.16) * 11.5);
-          vec2 r = vec2(1.0, 1.732); vec2 h = r * 0.5;
-          vec2 a = mod(hUv, r) - h; vec2 b = mod(hUv - h, r) - h;
-          vec2 gv = (dot(a, a) < dot(b, b)) ? a : b;
-          col += vec3(1.00, 0.94, 0.68) * hexRim(gv * 1.02) * 0.28 * (1.0 - smoothstep(0.12, 0.84, y));
-          col = applyCumulusBank(col, vUv, 0.06, 0.40, uTime * 0.010, vec2(0.24, 0.10), vec3(1.00, 0.96, 0.78), vec3(0.86, 0.54, 0.16), 0.55);
-          col += vec3(1.00, 0.98, 0.86) * (1.0 - smoothstep(0.0, 0.82, length(vUv - vec2(0.22, 0.10)))) * 0.34;
-        } else if (uBiomeId == 2) {
-          col = mix(vec3(0.06, 0.28, 0.72), vec3(0.24, 0.64, 0.96), smoothstep(0.0, 0.48, y));
-          col = mix(col, vec3(0.76, 0.95, 1.00), smoothstep(0.46, 0.96, y));
-          float aurWave = sin(vUv.x * 8.5 + uTime * 0.55) * 0.045 + sin(vUv.x * 15.0 - uTime * 0.35) * 0.02;
-          float aurBand = 1.0 - smoothstep(0.0, 0.20, abs(y - (0.16 + aurWave)));
-          float aurCurtain = 0.5 + 0.5 * sin(vUv.x * 26.0 + uTime * 0.9);
-          vec3 aurCol = mix(vec3(0.16, 0.96, 0.76), vec3(0.24, 0.74, 1.00), smoothstep(0.15, 0.85, vUv.x));
-          col += aurCol * aurBand * (0.22 + 0.24 * aurCurtain);
-          col = applyCumulusBank(col, vUv, 0.04, 0.34, uTime * 0.011 + uScroll * 0.15, vec2(0.72, 0.12), vec3(0.99, 0.99, 1.00), vec3(0.64, 0.78, 0.94), 0.78);
-          for (int layer = 0; layer < 3; layer++) {
-            float k = float(layer);
-            float x = vUv.x * (2.1 + 0.72 * k) + 0.28 + k * 3.1 + uScroll * (0.025 + 0.020 * k);
-            float slope = fract(x) - 0.5;
-            float tooth = abs(slope);
-            float ridge = 0.24 + k * 0.095 + tooth * 0.28 + sin(x * 12.0) * 0.026 + cos(x * 25.0) * 0.011;
-            float below = y - ridge;
-            float fold = smoothstep(-0.015, 0.015, slope - below * 0.48 + sin(x * 27.0) * 0.025);
-            float cap = 1.0 - smoothstep(0.055, 0.075, below + sin(44.0 * x) * 0.016 + tooth * 0.058);
-            vec3 peak = mix(mix(vec3(0.16, 0.30, 0.56), vec3(0.36, 0.58, 0.80), fold), mix(vec3(0.70, 0.86, 1.00), vec3(0.98, 0.99, 1.00), fold), cap);
-            peak = mix(peak, vec3(0.64, 0.84, 0.96), smoothstep(0.02, 0.24, below) * 0.65);
-            col = mix(col, peak, smoothstep(-0.002, 0.002, below) * (0.78 + 0.10 * k));
-          }
-        } else if (uBiomeId == 3) {
-          col = mix(vec3(0.08, 0.52, 0.90), vec3(0.42, 0.86, 0.98), smoothstep(0.0, 0.52, y));
-          col = mix(col, vec3(0.78, 0.98, 0.98), smoothstep(0.52, 1.0, y));
-          col = applyCumulusBank(col, vUv, 0.02, 0.32, uTime * 0.014 + uScroll * 0.14, vec2(0.52, 0.08), vec3(1.00, 0.99, 0.96), vec3(0.62, 0.82, 0.92), 0.85);
-          float rbDist = length((vUv - vec2(0.5, 0.62)) * vec2(1.0, 1.35));
-          float rbBand = smoothstep(0.36, 0.41, rbDist) * (1.0 - smoothstep(0.46, 0.51, rbDist));
-          vec3 rbCol = 0.5 + 0.5 * cos(6.283 * ((rbDist - 0.36) * 7.0 + vec3(0.0, 0.33, 0.67)));
-          col += rbCol * rbBand * 0.30 * (1.0 - smoothstep(0.58, 0.88, y));
-          float cliffTop = 0.34 - abs(vUv.x - 0.5) * 0.24 + sin(vUv.x * 16.0 + uScroll * 0.4) * 0.026;
-          if (y > cliffTop) {
-            float mossLip = 1.0 - smoothstep(0.0, 0.045, y - cliffTop);
-            vec3 cliff = mix(vec3(0.42, 0.34, 0.24), vec3(0.26, 0.50, 0.34), 0.5 + 0.5 * sin(vUv.x * 22.0 + y * 14.0));
-            cliff = mix(cliff, vec3(0.20, 0.62, 0.28), mossLip * 0.85);
-            float fallMask = max(max(smoothstep(0.038, 0.008, abs(vUv.x - 0.22)), smoothstep(0.032, 0.008, abs(vUv.x - 0.78))), smoothstep(0.022, 0.006, abs(vUv.x - 0.62)));
-            float fallFoam = 0.72 + 0.28 * sin(y * 54.0 - uTime * 11.5);
-            cliff = mix(cliff, vec3(0.90, 0.99, 1.00) * fallFoam, fallMask * 0.95);
-            col = mix(col, cliff, smoothstep(cliffTop - 0.004, cliffTop + 0.004, y) * 0.92);
-          }
-          col = mix(col, vec3(0.84, 0.99, 1.00), smoothstep(0.64, 1.0, y) * 0.38);
-        } else if (uBiomeId == 4) {
-          col = mix(vec3(0.09, 0.03, 0.06), vec3(0.46, 0.11, 0.09), smoothstep(0.0, 0.44, y));
-          col = mix(col, vec3(0.98, 0.44, 0.10), smoothstep(0.42, 0.96, y));
-          col = applyCumulusBank(col, vUv, 0.05, 0.38, uTime * 0.015, vec2(0.50, 0.85), vec3(0.96, 0.46, 0.14), vec3(0.18, 0.08, 0.10), 0.78);
-          col += vec3(1.0, 0.58, 0.12) * smoothstep(0.75, 0.0, length(vUv - vec2(0.5, 0.78))) * 0.42;
-          float volcY = 0.42 - abs(fract(vUv.x * 2.1 + 0.12) - 0.5) * 0.28 - sin(vUv.x * 16.0) * 0.02 + uScroll * 0.04;
-          if (y > volcY) {
-            vec3 basalt = vec3(0.13, 0.07, 0.08);
-            float lavaStream = smoothstep(0.036, 0.005, abs(sin(vUv.x * 13.2 + sin(y * 9.0) * 0.5)));
-            float pulse = 0.78 + 0.22 * sin(uTime * 3.5 + y * 10.0);
-            col = mix(col, mix(basalt, vec3(1.00, 0.56, 0.08) * pulse, lavaStream * 0.92), 0.94);
-          }
-        } else if (uBiomeId == 5) {
-          col = mix(vec3(0.04, 0.11, 0.30), vec3(0.14, 0.36, 0.68), smoothstep(0.0, 0.54, y));
-          col = mix(col, vec3(0.46, 0.74, 0.96), smoothstep(0.54, 1.0, y));
-          vec2 stCell = floor(vUv * vec2(28.0, 38.0)); vec2 stLoc = fract(vUv * vec2(28.0, 38.0)) - 0.5;
-          float stRnd = hash21(stCell);
-          if (stRnd > 0.76 && y < 0.52) {
-            float tw = 0.55 + 0.45 * sin(uTime * 3.8 + stRnd * 30.0);
-            col += vec3(1.0, 0.97, 0.82) * smoothstep(0.15, 0.01, length(stLoc)) * tw * 0.92;
-          }
-          float xAur = smoothstep(0.20, 0.0, abs(y - (0.19 + sin(vUv.x * 7.0 + uTime * 0.5) * 0.04)));
-          col += mix(vec3(0.16, 0.94, 0.60), vec3(0.98, 0.38, 0.60), sin(vUv.x * 5.0) * 0.5 + 0.5) * xAur * 0.40;
-          float snowHill = 0.46 - abs(fract(vUv.x * 2.2 + 0.3) - 0.5) * 0.22 - sin(vUv.x * 11.0) * 0.02;
-          if (y > snowHill) {
-            vec3 hill = mix(vec3(0.86, 0.94, 1.00), vec3(0.22, 0.36, 0.60), smoothstep(snowHill, snowHill + 0.16, y));
-            float winDot = step(0.82, hash21(floor(vec2(vUv.x * 38.0, y * 44.0)))) * smoothstep(snowHill + 0.08, snowHill + 0.14, y);
-            hill += vec3(1.00, 0.82, 0.36) * winDot * 0.85;
-            col = mix(col, hill, 0.86);
-          }
-        } else if (uBiomeId == 6) {
-          col = mix(vec3(0.05, 0.44, 0.86), vec3(0.24, 0.78, 0.98), smoothstep(0.0, 0.46, y));
-          col = mix(col, vec3(0.56, 0.94, 0.98), smoothstep(0.46, 0.88, y));
-          vec2 sunPos = vec2(0.76, 0.14);
-          col += vec3(1.00, 0.98, 0.84) * smoothstep(0.72, 0.0, length((vUv - sunPos) * vec2(1.0, 1.6))) * 0.36;
-          col = applyCumulusBank(col, vUv, 0.04, 0.38, uTime * 0.015 + uScroll * 0.14, sunPos, vec3(1.00, 0.99, 0.95), vec3(0.62, 0.80, 0.94), 0.90);
-          float horizonY = 0.48 + uScroll * 0.03;
-          float isleH = horizonY - max(0.0, 0.075 - abs(fract(vUv.x * 1.9 + 0.18) - 0.5) * 0.26) - max(0.0, 0.032 * sin(vUv.x * 14.0));
-          if (y > isleH && y < horizonY + 0.02) {
-            col = mix(col, mix(vec3(0.10, 0.52, 0.50), vec3(0.22, 0.68, 0.44), smoothstep(isleH, horizonY, y)), 0.84);
-          }
-          if (y > horizonY) {
-            float seaT = smoothstep(horizonY, 1.0, y);
-            vec3 seaBand = mix(vec3(0.08, 0.72, 0.88), vec3(0.04, 0.40, 0.70), seaT);
-            float glint = smoothstep(0.12, 0.0, abs(vUv.x - sunPos.x + sin(y * 70.0 + uTime * 1.5) * 0.012));
-            seaBand += vec3(1.00, 0.98, 0.86) * glint * (0.5 + 0.5 * sin(y * 160.0 - uTime * 3.0 + vUv.x * 18.0)) * (1.0 - seaT * 0.6) * 0.52;
-            col = mix(col, seaBand, smoothstep(horizonY, horizonY + 0.02, y));
-          }
-        } else if (uBiomeId == 8) {
-          col = mix(vec3(0.03, 0.09, 0.24), vec3(0.09, 0.24, 0.48), smoothstep(0.0, 0.46, y));
-          col = mix(col, vec3(0.90, 0.50, 0.24), smoothstep(0.40, 0.68, y));
-          col = mix(col, vec3(0.09, 0.24, 0.46), smoothstep(0.65, 1.0, y));
-          vec2 stCell = floor(vUv * vec2(34.0, 44.0)); vec2 stLoc = fract(vUv * vec2(34.0, 44.0)) - 0.5;
-          float stRnd = hash21(stCell);
-          if (stRnd > 0.78 && y < 0.46) {
-            float tw = 0.55 + 0.45 * sin(uTime * 3.2 + stRnd * 40.0);
-            col += vec3(0.94, 0.94, 1.0) * smoothstep(0.14, 0.01, length(stLoc)) * tw * 0.86;
-          }
-          vec2 aspectV = vec2(1.0, 1.0 / max(uAspect, 0.35));
-          vec2 moonC = vec2(0.80, 0.17);
-          float moonD = length((vUv - moonC) * aspectV);
-          col += vec3(1.00, 0.90, 0.68) * smoothstep(0.32, 0.0, moonD) * 0.34;
-          col = mix(col, vec3(0.98, 0.95, 0.86), smoothstep(0.070, 0.064, moonD));
-          float horizon = 0.56 + uScroll * 0.04;
-          if (y > horizon) {
-            float sea = smoothstep(horizon, 1.0, y);
-            vec3 seaCol = mix(vec3(0.06, 0.18, 0.38), vec3(0.03, 0.09, 0.22), sea);
-            float path = smoothstep(0.07, 0.0, abs(vUv.x - moonC.x + sin(y * 60.0 + uTime * 1.6) * 0.008));
-            seaCol += vec3(1.0, 0.92, 0.78) * path * (1.0 - sea) * 0.58;
-            col = seaCol;
-          }
-        } else {
-          col = mix(vec3(0.12, 0.52, 0.66), vec3(0.42, 0.82, 0.66), smoothstep(0.0, 0.48, y));
-          col = mix(col, vec3(0.84, 0.96, 0.72), smoothstep(0.48, 1.0, y));
-          col = applyCumulusBank(col, vUv, 0.03, 0.32, uTime * 0.012 + uScroll * 0.12, vec2(0.24, 0.10), vec3(1.00, 0.99, 0.92), vec3(0.64, 0.82, 0.76), 0.82);
-          col += vec3(1.00, 0.95, 0.72) * smoothstep(0.82, 0.0, length(vUv - vec2(0.24, 0.10))) * 0.32;
-          for (int layer = 0; layer < 2; layer++) {
-            float k = float(layer);
-            float cx = vUv.x * (3.2 + k * 1.4) + k * 2.1 + uScroll * (0.12 + k * 0.08);
-            float canopy = 0.42 + k * 0.10 - abs(fract(cx) - 0.5) * 0.16 - sin(cx * 6.5) * 0.025;
-            col = mix(col, mix(vec3(0.10, 0.40, 0.24), vec3(0.18, 0.56, 0.26), k * 0.65), smoothstep(canopy - 0.004, canopy + 0.004, y) * (0.76 + 0.16 * k));
-          }
-        }
-        col = mix(col, uFogColor, smoothstep(0.36, 0.82, y) * uFogMix);
-        gl_FragColor = vec4(col, 1.0);
+
+          // Soft horizon atmosphere blend — keeps upper sky, clouds & distant peaks crisp while tying into the sea.
+          col = mix(col, uFogColor, smoothstep(0.36, 0.82, y) * uFogMix);
+          gl_FragColor = vec4(col, 1.0);
       }
     `;
 
@@ -2273,6 +2444,89 @@
       animatedBiomeProps.push({ obj: wheel, kind: 'ferris' });
     }
 
+    // Generated from Shaders3D.kt by scripts/sync_course_shaders.py
+    const OBS_SHOULDER = `vec3 finishShoulder(vec3 bed, float edge, float sun, float shadow) {
+        float aa = clamp(fwidth(edge) * 0.65, 0.002, 0.06);
+        float run = vCourseUv.y * 2.4;
+        float blur = clamp(fwidth(run) * 0.60, 0.008, 0.24);
+        float shade = smoothstep(0.60, 1.0, edge);
+        bed *= mix(vec3(1.0), vec3(0.71, 0.79, 0.91), shade);
+
+        if (edge < 0.74) return bed;
+        // Enamel inset, with a recessed hairline, gilded bevel and a themed centre.
+        vec2 p = vec2((edge - 0.916) * 6.0, fract(run) - 0.5);
+        vec2 q = abs(p);
+        float feather = max(aa * 6.0, blur);
+        vec3 enamel;
+        vec3 metal = vec3(1.0, 0.73, 0.26);
+        float mark;
+        if (uBiomeId == 0) {
+            // Lozenge marquetry in red-stained walnut.
+            enamel = bed * vec3(0.50, 0.23, 0.17);
+            mark = q.x + 0.84 * q.y - 0.195;
+        } else if (uBiomeId == 1) {
+            // Amber cell with an inset dark centre.
+            enamel = bed * vec3(0.48, 0.24, 0.14);
+            float hex = max(q.x, q.x * 0.5 + q.y * 0.866);
+            mark = abs(hex - 0.153) - 0.050;
+            metal = vec3(1.0, 0.78, 0.35);
+        } else if (uBiomeId == 2 || uBiomeId == 5) {
+            // Four-point ice stars in blue glass or evergreen ribbon.
+            enamel = (uBiomeId == 2) ? bed * vec3(0.18, 0.42, 0.75) : bed * vec3(0.07, 0.38, 0.39);
+            metal = (uBiomeId == 2) ? vec3(0.70, 0.98, 1.0) : vec3(1.0, 0.83, 0.48);
+            mark = (q.x + q.y) * 0.72 + 3.5 * q.x * q.y - 0.170;
+        } else if (uBiomeId == 3 || uBiomeId == 6) {
+            // Sea-glass wave with a pearl in each trough.
+            enamel = bed * (uBiomeId == 3 ? vec3(0.08, 0.44, 0.48) : vec3(0.09, 0.34, 0.56));
+            metal = vec3(0.92, 0.98, 0.82);
+            mark = min(abs(p.x + 0.12 * cos(6.2831853 * p.y)) - 0.038,
+                       length(p - vec2(0.098, 0.0)) - 0.075);
+        } else if (uBiomeId == 4) {
+            // A line of copper chevrons set in cooled basalt.
+            enamel = vec3(0.062, 0.038, 0.070) + bed * 0.24;
+            metal = vec3(1.0, 0.49, 0.105);
+            mark = max(abs(p.y + q.x * 0.74) - 0.079, q.x - 0.192);
+        } else if (uBiomeId == 7) {
+            // Paired inlaid leaves.
+            enamel = bed * vec3(0.14, 0.57, 0.37);
+            metal = vec3(0.96, 0.85, 0.42);
+            float offset = p.x * sign(p.y) - 0.085;
+            mark = length(vec2(offset - 0.45 * (q.y - 0.19), (q.y - 0.19) * 0.55)) - 0.096;
+        } else {
+            // Brass-rimmed lights in the pier's midnight-blue fascia.
+            enamel = bed * vec3(0.15, 0.25, 0.61);
+            mark = length(p) - 0.125;
+        }
+        float ornament = (1.0 - smoothstep(-feather, feather, mark))
+                       * (1.0 - smoothstep(0.08, 0.23, feather));
+        float bevel = 1.0 - smoothstep(0.009 - aa, 0.009 + aa, abs(edge - 0.842));
+        float flute = 1.0 - smoothstep(0.005 - aa, 0.005 + aa, abs(edge - 0.812));
+        float seam = 1.0 - smoothstep(0.012 - aa, 0.025 + aa, abs(edge - 0.835));
+        vec3 base = mix(bed * (1.0 - 0.44 * seam), enamel, smoothstep(0.84 - aa, 0.84 + aa, edge));
+        float sheen = 0.62 + 0.41 * sun * shadow + 0.12 * cos(run * 1.8);
+        vec3 trim = metal * sheen + vec3(0.13, 0.12, 0.10) * smoothstep(0.84, 0.85, edge);
+        base = mix(base, trim, max(ornament, max(bevel, flute * 0.74)));
+        return base * (1.0 - 0.56 * smoothstep(0.933, 1.0, edge));
+    }`;
+
+    function applyCourseInlay(deckMat, biome, length) {
+      // Keep the inlay on the unscaled spline UVs. Texture repeats are different
+      // for each material. Convert to display space for the shared enamel palette.
+      const biomeIndex = BIOME_SHADER_INDEX[biome] ?? 6;
+      deckMat.onBeforeCompile = shader => {
+        shader.uniforms.uBiomeId = { value: biomeIndex };
+        shader.uniforms.uCourseLength = { value: length };
+        shader.vertexShader = 'uniform float uCourseLength;\nvarying vec2 vCourseUv;\n' + shader.vertexShader.replace(
+          '#include <uv_vertex>',
+          '#include <uv_vertex>\nvCourseUv = uv * vec2(1.0, uCourseLength * 0.12);'
+        );
+        shader.fragmentShader = 'uniform int uBiomeId;\nvarying vec2 vCourseUv;\n' + OBS_SHOULDER + '\n' +
+          shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+            vec3 enamel = finishShoulder(sqrt(max(diffuseColor.rgb, vec3(0.0))), abs(vCourseUv.x * 2.0 - 1.0), 0.85, 1.0);
+            diffuseColor.rgb = enamel * enamel;`);
+      };
+    }
+
     function buildMultiBiomeCoaster3D(biomeId) {
       activeBiomeId = BIOME_DECK_COLORS[biomeId] ? biomeId : 'OCEAN_REEF';
       const theme = BIOME_DECK_COLORS[activeBiomeId];
@@ -2366,6 +2620,7 @@
         metalness: activeBiomeId === 'GLACIER_SLIDE' ? 0.16 : 0.06,
         side: THREE.DoubleSide
       });
+      applyCourseInlay(deckMat, activeBiomeId, TRACK_LEN + 28);
       const deckMesh = new THREE.Mesh(geo, deckMat);
       deckMesh.receiveShadow = true;
       defaultTrackGroup.add(deckMesh);
@@ -2936,6 +3191,14 @@
         const rightRailPts = [];
         const skirtDepth = 1.85;
 
+        // Shared layouts may have unevenly spaced samples. Keep the pattern
+        // and the timber grain at constant scale through the short sections.
+        const distances = [0];
+        for (let i = 1; i < rings.length; i++) {
+          const a = rings[i - 1], b = rings[i];
+          distances.push(distances[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1]));
+        }
+        const length = distances[distances.length - 1] || 1;
         for (let i = 0; i < rings.length; i++) {
           const p = rings[i];
           const prev = rings[Math.max(0, i - 1)];
@@ -2947,7 +3210,7 @@
           const rz = tx / tLen;
           const hw = p[3] || 7.0;
           const bank = p[4] || 0;
-          const vCoord = i / (rings.length - 1);
+          const vCoord = distances[i] / length;
 
           for (let k = 0; k <= strips; k++) {
             const uFrac = k / strips;
@@ -2994,6 +3257,7 @@
           metalness: biomeKey === 'GLACIER_SLIDE' ? 0.16 : 0.06,
           side: THREE.DoubleSide
         });
+        applyCourseInlay(deckMat, biomeKey, length);
         const deckMesh = new THREE.Mesh(geo, deckMat);
         deckMesh.receiveShadow = true;
         customLayoutGroup.add(deckMesh);

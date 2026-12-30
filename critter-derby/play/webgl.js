@@ -5,7 +5,7 @@ import {
   RIM_DECOR_ART_IDS,
   createWorldUpgrade,
   upgradeShaderSource,
-} from './world_upgrade.js?v=1';
+} from './world_upgrade.js?v=2';
 
 export function createDriver(gl, art) {
   const objects = [null], releases = new Map(), uniforms = new Map();
@@ -252,6 +252,9 @@ export function createDriver(gl, art) {
           world.drawChasmAndDioramas(state, mode, first, count);
           return;
         }
+        if (first === 0 && count === 96 && (state.material === 1 || state.material === 2)
+          && state.lastModel[2] !== 0 && world.drawSlopedWall(state, mode, count)) return;
+        if (first === 0 && state.lastModel[10] >= 1) world.drawPostSocket(state, count);
       } else if (pKind === 'sprite') {
         // Suppress floating detached 2D rim-decor stickers beside curved rails (gameplay hazards & critters untouched)
         if (rimDecorTexIds.has(state.boundTex0)) return;
