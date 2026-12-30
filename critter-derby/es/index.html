@@ -84,6 +84,10 @@ main{padding-top:8px}.lead{gap:12px}
 .languages nav{position:absolute;top:calc(100% + 8px);right:0;width:min(232px,85vw);max-height:65vh;overflow:auto;background:#102952;border:1px solid #79a2d8;box-shadow:0 10px 36px #020b22aa;border-radius:18px;padding:6px}
 .languages a{display:block;color:#edf6ff;padding:10px 14px;border-radius:12px;text-decoration:none}
 .languages a:is([aria-current],:hover,:focus-visible){background:#274879;color:#ffe077}
+.trailer-sec{display:grid;gap:14px}
+.trailer-box{position:relative;border-radius:24px;overflow:hidden;border:2px solid #ffdb62;background:#060e1f;aspect-ratio:16/9;cursor:pointer;box-shadow:0 24px 55px -24px #03091b}
+.trailer-box img,.trailer-box iframe{width:100%;height:100%;object-fit:cover;display:block;border:0}
+.trailer-play{position:absolute;inset:auto auto 16px 16px;display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;background:linear-gradient(180deg,#ffe985,#ffbf37);color:#0a2044;font-weight:900;font-size:.96rem;border:0;box-shadow:0 4px 0 #ae5a0a,0 10px 24px rgba(0,0,0,.45);cursor:pointer}
 :focus-visible{outline:3px solid #8af8fc;outline-offset:3px}</style>
   <script defer src="/critter-derby/play-link.js" referrerpolicy="no-referrer"></script>
 </head>
@@ -116,6 +120,13 @@ main{padding-top:8px}.lead{gap:12px}
     </div>
     <figure><img src="/critter-derby/assets/courses/glacier.jpg" width="800" height="450" fetchpriority="high" alt="Tres canicas de animales bajan por una curva de hielo entre montañas nevadas"><figcaption>Glacier Slide</figcaption></figure>
   </section>
+  <section class="trailer-sec" aria-label="Tráiler oficial 3D a 60 FPS">
+    <h2>Tráiler oficial 3D a 60 FPS</h2>
+    <div class="trailer-box" id="trailerBox" role="button" tabindex="0" aria-label="VER TRÁILER OFICIAL">
+      <img src="/critter-derby/assets/showcase/youtube_trailer_poster.webp" alt="Vista previa del tráiler oficial 3D de Critter Derby" width="1280" height="720" loading="lazy">
+      <button class="trailer-play" type="button">▶ VER TRÁILER OFICIAL</button>
+    </div>
+  </section>
   <section class="android">
     <div><h2>Monta una carrera con tu grupo</h2><p>En Android puedes elegir entre nueve pistas en 3D y participar en carreras de hasta 100 canicas. Ponle una corona a tu animal favorito y comparte el código de cuatro letras de tu sala. Si ya te sabes las curvas de memoria, diseña tu propia pista en el editor y pásala con un código CD-TRK.</p><a class="btn" data-store href="https://play.google.com/store/apps/details?id=com.critterderby.app&amp;utm_source=dumhawk&amp;utm_medium=organic&amp;utm_campaign=derby_locale_es_v1&amp;referrer=utm_source%3Ddumhawk%26utm_medium%3Dorganic%26utm_campaign%3Dderby_locale_es_v1">Descargar en Google Play</a></div>
     <div class="pals" aria-hidden="true"><img loading="lazy" src="/critter-derby/assets/critters/loki.webp" width="120" height="120" alt=""><img loading="lazy" src="/critter-derby/assets/critters/nala.webp" width="120" height="120" alt=""><img loading="lazy" src="/critter-derby/assets/critters/midi.webp" width="120" height="120" alt=""></div>
@@ -137,6 +148,23 @@ main{padding-top:8px}.lead{gap:12px}
 <footer><a href="/">DUMHAWK</a><nav><a href="/critter-derby/privacy/">Privacidad</a> <a href="/critter-derby/terms/">Condiciones de uso</a> <a href="/critter-derby/delete-account/">Eliminar la cuenta</a></nav></footer>
 <script>
 (() => {
+  const trailerBox = document.getElementById('trailerBox');
+  function launchTrailer() {
+    if (!trailerBox || trailerBox.dataset.playing === '1') return;
+    trailerBox.dataset.playing = '1';
+    const iframe = document.createElement('iframe');
+    iframe.src = 'https://www.youtube-nocookie.com/embed/FMa4qge8vSE?autoplay=1&rel=0';
+    iframe.title = 'Critter Derby Official 3D Trailer';
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+    iframe.allowFullscreen = true;
+    trailerBox.replaceChildren(iframe);
+  }
+  if (trailerBox) {
+    trailerBox.addEventListener('click', launchTrailer);
+    trailerBox.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); launchTrailer(); }
+    });
+  }
   const input = new URLSearchParams(location.search);
   if (!input.size && !input.toString()) return;
   const context = ['starter','ref','room','track','n','ghost','c','s','t','k','gift','club','creator'];
