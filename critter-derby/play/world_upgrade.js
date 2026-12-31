@@ -412,10 +412,298 @@ void main() {
     fragColor = vec4(col, 1.0);
 }`;
 
+const MARBLE_FRAG = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform sampler2D uTex;
+uniform samplerCube uEnvCube;
+uniform float uAngleRad;
+uniform float uRollAngle;
+uniform float uHighlightAlpha;
+uniform vec3 uHaloColor;
+uniform float uDizzyAmount;
+uniform int uFinishStyle;
+uniform float uTime;
+uniform float uBodyAlpha;
+out vec4 fragColor;
+
+// Integrate the rotated pixel footprint before sharpening. A single sample
+// with a negative LOD bias makes thin whiskers blink as the pack moves.
+vec4 sampleMarble(vec2 uv, vec2 dx, vec2 dy, float pixelSpan) {
+    vec2 size = vec2(textureSize(uTex, 0));
+    float footprint = max(length(dx * size), length(dy * size));
+    float lod = log2(max(footprint, 1.0));
+    float detail = smoothstep(1.0, 2.0, footprint) * (1.0 - smoothstep(0.10, 0.18, pixelSpan));
+    if (detail <= 0.0) return textureLod(uTex, uv, lod);
+
+    // Four slightly inset quarter-pixel taps leave room for the
+    // bilinear footprint of each lookup on the finer mip.
+    vec2 a = 0.235 * (dx + dy);
+    vec2 b = 0.235 * (dx - dy);
+    float fine = max(lod - 1.30, 0.0);
+    vec4 sprite = 0.25 * (textureLod(uTex, uv + a, fine) + textureLod(uTex, uv - a, fine)
+                        + textureLod(uTex, uv + b, fine) + textureLod(uTex, uv - b, fine));
+    vec4 base = textureLod(uTex, uv, lod);
+    // Compare only covered pixels, so an ear against clear sky can't
+    // acquire a bright outline. Limit the correction on dark markings.
+    vec3 high = sprite.rgb * base.a - base.rgb * sprite.a;
+    sprite.rgb += clamp(0.28 * high, -0.075, 0.075) * sprite.a;
+    return mix(base, sprite, detail);
+}
+
+// The sprite is studio-lit already. Keep the face in the original pigment and
+// reserve the outer curve for the equipped material, as in the shop preview.
+vec3 finishGlaze(vec3 pigment, vec2 sp, vec3 normal, vec3 reflection,
+                 float ndotl, float curve, float roll, float detail) {
+    float horizon = normal.y + 0.14 * sin(4.5 * sp.x + roll) - 0.08 * roll;
+    float band = 1.0 - smoothstep(0.015, 0.22, abs(horizon));
+    float light = 0.68 + 0.32 * ndotl;
+    vec3 coat = pigment;
+    if (uFinishStyle == 1 || uFinishStyle == 2 || uFinishStyle == 8) {
+        // Polished bullion, silver and rose copper share a reflected horizon.
+        vec3 deep = vec3(0.63, 0.29, 0.015);
+        vec3 bright = vec3(1.0, 0.87, 0.18);
+        if (uFinishStyle == 2) {
+            deep = vec3(0.18, 0.25, 0.37);
+            bright = vec3(0.90, 0.96, 1.0);
+        } else if (uFinishStyle == 8) {
+            deep = vec3(0.55, 0.15, 0.12);
+            bright = vec3(1.0, 0.71, 0.58);
+        }
+        float sky = smoothstep(-0.08, 0.12, horizon);
+        float shine = 0.07 + 0.64 * sky + 0.27 * ndotl + 0.34 * max(-horizon, 0.0);
+        vec3 metal = mix(deep, bright, shine) * (0.66 + 0.34 * reflection);
+        // The wardrobe's narrow overhead arc, broken at the ears.
+        float arc = 1.0 - smoothstep(0.012, 0.08, abs(length(sp) - 0.835));
+        arc *= smoothstep(0.26, 0.70, normal.y - 0.18 * roll * normal.x);
+        coat = mix(metal, vec3(1.0, 0.98, 0.90), max(0.75 * band, 0.63 * arc));
+    } else if (uFinishStyle == 3) {
+        // Iridescent pearl
+        vec3 pearl = 0.69 + 0.31 * cos(5.0 * normal.z - uTime * 1.6 + vec3(0.0, 2.09, 4.19));
+        coat = mix(pigment, pearl, 0.76) * light;
+    } else if (uFinishStyle == 4) {
+        // Indigo glass with a moving cyan edge
+        float cloud = 0.5 + 0.5 * sin(5.0 * sp.y + 2.0 * sp.x - uTime * 1.4);
+        coat = mix(vec3(0.26, 0.11, 0.58), vec3(0.19, 0.82, 0.99), cloud);
+    } else if (uFinishStyle == 5) {
+        coat = mix(pigment, vec3(0.07, 0.89, 0.94), 0.58 + 0.28 * band) * light;
+    } else if (uFinishStyle == 6) {
+        // Frosted Diamond. Only resolve the triangular cuts on close marbles.
+        vec2 cut = mat2(4.0, -2.0, 1.0, 4.0) * sp + normal.z * 2.0;
+        vec2 facet = fract(cut);
+        float bevel = step(1.0, facet.x + facet.y) - 0.5;
+        float ice = 0.24 + 0.46 * ndotl + 0.15 * band + 0.26 * bevel * detail;
+        coat = mix(vec3(0.20, 0.56, 0.86), vec3(0.94, 1.0, 1.0), ice);
+    } else if (uFinishStyle == 7) {
+        coat = mix(vec3(0.57, 0.025, 0.11), vec3(1.0, 0.23, 0.37), 0.74 * ndotl + 0.26 * band);
+    } else if (uFinishStyle == 9) {
+        coat = mix(vec3(0.03, 0.37, 0.27), vec3(0.27, 0.98, 0.62), 0.67 * ndotl + 0.33 * band);
+    } else if (uFinishStyle == 10) {
+        // Obsidian has a molten seam under smoked purple glass.
+        float seam = sin(7.0 * sp.x + 3.0 * sp.y + 2.4 * sin(5.0 * sp.y + roll));
+        float ember = 1.0 - smoothstep(0.0, 0.57, abs(seam + 0.45 * normal.z));
+        vec3 lava = mix(vec3(0.56, 0.045, 0.015), vec3(1.0, 0.49, 0.055), ember);
+        vec3 rock = vec3(0.105, 0.055, 0.155) + pigment * 0.10 + 0.13 * band;
+        coat = mix(rock, lava, ember * (0.78 + 0.22 * sin(3.0 * sp.y + uTime * 2.6)));
+    } else if (uFinishStyle == 11) {
+        float wave = 0.5 + 0.5 * sin(sp.y * 5.5 - uTime * 2.4 + sp.x * 2.5);
+        coat = mix(vec3(0.12, 0.91, 0.61), vec3(0.63, 0.30, 1.0), wave) * light;
+    } else if (uFinishStyle >= 12 && uFinishStyle <= 14) {
+        // Oscillate through the roll so the inlay stays continuous when the angle wraps.
+        float theta = roll * 0.54;
+        vec2 q = mat2(cos(theta), sin(theta), -sin(theta), cos(theta)) * sp;
+        vec3 brass = vec3(1.0, 0.72, 0.24);
+        vec3 enamel;
+        if (uFinishStyle == 12) {
+            float fold = sin(10.0*q.y + 3.0*q.x + 3.2*cos(4.0*q.x + q.y) + 2.0*normal.z);
+            enamel = mix(vec3(1.0, 0.91, 0.73), vec3(1.0, 0.46, 0.61), smoothstep(-0.84, -0.43, fold));
+            enamel = mix(enamel, vec3(0.81, 0.06, 0.27), smoothstep(0.20, 0.61, fold));
+            enamel = mix(enamel, brass, detail * (1.0 - smoothstep(0.01, 0.16, abs(fold - 0.08))));
+        } else if (uFinishStyle == 13) {
+            float patchTone = sin(6.0*q.x + q.y*1.5 + sin(8.0*q.y)) + 0.55*cos(10.0*q.y - 3.0*normal.z);
+            enamel = mix(vec3(0.09, 0.13, 0.27), vec3(1.0, 0.98, 0.92), smoothstep(-0.87, -0.79, patchTone));
+            enamel = mix(enamel, vec3(0.94, 0.25, 0.11), smoothstep(0.24, 0.37, patchTone));
+            float scales = 1.0 - abs(sin(13.0*q.x + 4.0*normal.z)) + sin(22.0*q.y + 3.0*q.x);
+            enamel = mix(enamel, brass, 0.64 * detail * (1.0 - smoothstep(0.02, 0.19, abs(scales - 0.72))));
+        } else {
+            float facet = 0.5 + 0.5*sin(9.0*q.y - 4.0*q.x + 4.0*cos(3.0*q.x + normal.z));
+            enamel = mix(vec3(0.24, 0.12, 0.55), vec3(0.27, 0.84, 0.92), facet);
+            float ring = abs(length(q - vec2(0.1, 0.04)) - 0.68);
+            float moon = (1.0 - smoothstep(0.15, 0.19, length(q - vec2(-0.57, 0.49))))
+                       * smoothstep(0.14, 0.17, length(q - vec2(-0.51, 0.55)));
+            enamel = mix(enamel, brass, max(moon, 1.0 - smoothstep(0.01, 0.048, ring)));
+        }
+        coat = enamel * light;
+    }
+    // Curve the reflected sky around the lower edge of the lacquer.
+    float horizonLight = smoothstep(0.38, 0.85, -normal.y);
+    coat *= 1.0 - 0.23 * horizonLight;
+    coat += reflection * (0.055 + 0.07 * horizonLight) * smoothstep(0.73, 0.93, length(sp));
+    return mix(pigment, coat, 0.88 * curve);
+}
+
+void main() {
+    vec2 p = vUv * 2.0 - 1.0;
+
+    float c = cos(-uAngleRad);
+    float s = sin(-uAngleRad);
+    vec2 rotP = vec2(p.x * c - p.y * s, p.x * s + p.y * c);
+    vec2 texUv = rotP * 0.5 + 0.5;
+    float pixelSpan = max(length(dFdx(p)), length(dFdy(p))) / 0.84;
+    vec4 sprite = sampleMarble(texUv, dFdx(texUv), dFdy(texUv), pixelSpan);
+    if (any(greaterThan(abs(rotP), vec2(1.0)))) sprite = vec4(0.0);
+
+    float bodyDist = length(p - vec2(0.0, 0.04));
+    float ringAlpha = 0.0;
+    if (uHighlightAlpha > 0.05) {
+        float outerFade = 1.0 - smoothstep(0.90, 0.98, bodyDist);
+        ringAlpha = smoothstep(0.79, 0.85, bodyDist) * outerFade * uHighlightAlpha;
+    }
+
+    if (sprite.a < 0.04) {
+        if (ringAlpha > 0.02) {
+            fragColor = vec4(uHaloColor, ringAlpha * uBodyAlpha);
+            return;
+        }
+        discard;
+    }
+
+    // Compensate for transparent black in the mip chain. Bound the
+    // recovery because some backends supply straight-alpha edge texels.
+    sprite.rgb = clamp(sprite.rgb / mix(0.29, 1.0, sprite.a), 0.0, 1.0);
+
+    // Recover the sphere in view space. The cubemap uses world Z for up.
+    vec2 sp = (p - vec2(0.0, 0.04)) / 0.84;
+    float clampedSd = min(length(sp), 0.992);
+    float nz = sqrt(max(0.0, 1.0 - clampedSd * clampedSd));
+    vec3 normal = normalize(vec3(sp.x, -sp.y, nz));
+    float ndotl = max(0.0, dot(normal, vec3(-0.36, 0.48, 0.80)));
+    float rimFresnel = pow(1.0 - nz, 3.0);
+
+    if (uFinishStyle == 99) {
+        float scan = 0.72 + 0.28 * sin(p.y * 34.0 - uTime * 9.0);
+        vec3 ghostCol = mix(vec3(0.22, 0.94, 1.00), vec3(1.00, 0.92, 0.42), rimFresnel);
+        fragColor = vec4(ghostCol * scan, sprite.a * 0.58 * uBodyAlpha);
+        return;
+    }
+    if (uFinishStyle == 98) {
+        float scan = 0.70 + 0.30 * sin(p.y * 30.0 - uTime * 11.0);
+        float luma = dot(sprite.rgb, vec3(0.299, 0.587, 0.114));
+        vec3 toxicBody = mix(vec3(0.14, 0.76, 0.36), vec3(0.76, 0.28, 1.00), rimFresnel);
+        vec3 zombieCol = mix(sprite.rgb * 0.42, toxicBody * (0.65 + 0.65 * luma), 0.72) * scan;
+        float outA = max(sprite.a * 0.56 * uBodyAlpha, ringAlpha * uBodyAlpha);
+        fragColor = vec4(mix(uHaloColor, zombieCol, sprite.a), outA);
+        return;
+    }
+
+    vec3 reflected = reflect(vec3(0.0, 0.0, -1.0), normal);
+    vec3 envRefl = texture(uEnvCube, vec3(reflected.x, -reflected.z, reflected.y)).rgb;
+
+    // A small contrast curve restores the dark markings lost to minification.
+    // Leave the neutral end points in place so white feathers retain their shading.
+    float luma = dot(sprite.rgb, vec3(0.299, 0.587, 0.114));
+    vec3 ink = clamp(mix(vec3(luma), sprite.rgb, 1.12), 0.0, 1.0);
+    ink += 0.48 * ink * (1.0 - ink) * (ink - 0.48);
+    float body = 1.0 - smoothstep(0.96, 1.14, length(sp));
+    float key = 0.81 + 0.22 * ndotl + 0.075 * normal.y;
+    vec3 col = ink * mix(0.98, min(key, 1.0), body);
+
+    // Keep button eyes and the muzzle legible even where they meet the glaze.
+    float pigment = smoothstep(0.10, 0.42, luma);
+    float curve = smoothstep(0.53, 0.91, clampedSd) * body * (0.10 + 0.90 * pigment);
+    float roll = sin(uRollAngle);
+    if (uFinishStyle > 0) {
+        float detail = 1.0 - smoothstep(0.035, 0.08, pixelSpan);
+        col = finishGlaze(col, sp, normal, envRefl, ndotl, curve, roll, detail);
+    }
+
+    // Broad satin shoulder and a small, curved studio reflection. Move
+    // the light with the roll, keeping it high above the button eyes.
+    float lacquer = uFinishStyle > 0 ? curve : 0.0;
+    vec2 axis = normalize(vec2(-0.54 + 0.14 * roll, 0.84));
+    vec2 keyUv = vec2(dot(normal.xy, axis) - 0.67, dot(normal.xy, vec2(axis.y, -axis.x)));
+    keyUv.x += 0.84 * keyUv.y * keyUv.y;
+    vec2 gleam = keyUv * vec2(13.0, 4.8);
+    float shoulder = exp2(-21.0 * dot(keyUv, keyUv));
+    float spec = 0.21 * shoulder + (0.51 + 0.16 * lacquer) * exp2(-dot(gleam, gleam));
+    spec *= 1.0 - 0.56 * smoothstep(0.66, 0.95, luma);
+    col = mix(col, vec3(1.0, 0.98, 0.90), spec * pigment * body);
+
+    // A curved cool strip from the sky and a low bounce from the deck.
+    float side = smoothstep(0.46, 0.86, dot(normal.xy, vec2(0.91, 0.42)));
+    float edge = smoothstep(0.66, 0.87, clampedSd) * (1.0 - smoothstep(0.87, 0.97, clampedSd));
+    float strip = 1.0 - smoothstep(0.0, 0.085 + pixelSpan, abs(clampedSd - 0.825 - 0.03 * roll));
+    float bounce = smoothstep(0.28, 0.85, -normal.y);
+    float rim = (0.07 + 0.21 * side + 0.095 * bounce) * edge;
+    col = mix(col, envRefl, rim * (0.30 + 0.70 * pigment));
+    col = mix(col, vec3(0.85, 0.96, 1.0), strip * side * (0.27 + 0.24 * lacquer) * pigment);
+
+    if (uDizzyAmount > 0.01) {
+        col = mix(col, vec3(1.0, 0.94, 0.55), uDizzyAmount * 0.28);
+    }
+
+    // Composite only the visible portion of an active halo under the sprite.
+    float halo = ringAlpha * (1.0 - sprite.a);
+    float coverage = sprite.a + halo;
+    fragColor = vec4(mix(col, uHaloColor, halo / coverage), coverage * uBodyAlpha);
+}`;
+
+const SPRITE_FRAG = `#version 300 es
+precision mediump float;
+in vec2 vUv;
+in vec3 vNormal;
+uniform sampler2D uTex;
+uniform float uGlow;
+uniform vec3 uGlowColor;
+uniform float uAlpha;
+// Critter sphere in this layer's UV space (centre u, v; radius) and 0 = plain, 1 = wrap
+// shading onto the sphere, 2 = soft contact shadow clipped to the sphere.
+uniform vec3 uSphere;
+uniform float uShadeMode;
+out vec4 fragColor;
+void main() {
+    vec2 sd = (vUv - uSphere.xy) / max(uSphere.z, 0.001);
+    if (uShadeMode > 1.5) {
+        if (dot(sd, sd) > 0.985) discard;
+        float sa = texture(uTex, vUv, 2.6).a;
+        if (sa < 0.02) discard;
+        fragColor = vec4(0.09, 0.05, 0.02, sa * 0.34 * uAlpha);
+        return;
+    }
+    vec4 tex = texture(uTex, vUv, uShadeMode > 0.5 ? -0.42 : 0.0);
+    if (tex.a < 0.04) discard;
+    vec3 n = normalize(vNormal);
+    vec3 sunDir = normalize(vec3(-0.36, 0.48, 0.80));
+    vec3 halfVec = normalize(sunDir + vec3(0.0, 0.0, 1.0));
+    float ndotl = clamp(dot(n, sunDir), 0.0, 1.0);
+    float ndoth = clamp(dot(n, halfVec), 0.0, 1.0);
+    // 3D Spherical normal diffuse + Blinn-Phong metallic/glossy specular + horizon limb wrap!
+    float limbWrap = 0.86 + 0.14 * smoothstep(0.20, 0.88, n.z);
+    float spec = pow(ndoth, 34.0) * 0.22 * smoothstep(0.25, 0.95, tex.a);
+    vec3 col;
+    if (uShadeMode > 0.5) {
+        // Front wearables already contain reflections. A uniform white highlight
+        // across a whole pair of sunglasses turns the dark lenses grey.
+        float sheen = smoothstep(0.12, 0.58, max(tex.r, max(tex.g, tex.b)));
+        col = tex.rgb * limbWrap * (0.92 + 0.11 * ndotl);
+        col = mix(col, vec3(1.0, 0.95, 0.82), spec * sheen);
+        col = mix(col, uGlowColor, 0.26 * uGlow * sheen);
+        float wrapDark = 0.30 * smoothstep(0.42, 1.0, abs(sd.x)) + 0.30 * smoothstep(0.15, 1.0, sd.y);
+        col *= 1.0 - clamp(wrapDark, 0.0, 0.45);
+    } else {
+        col = tex.rgb * limbWrap * (0.90 + 0.18 * ndotl)
+            + vec3(1.0, 0.99, 0.96) * spec
+            + uGlowColor * uGlow * 0.35;
+    }
+    fragColor = vec4(col, tex.a * uAlpha);
+}`;
+
 const MESH_VERT = `#version 300 es
 layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec3 aNormal;
-layout(location = 2) in vec2 aUv;
+// GroundQuadBatch supplies the fade in Z. Standard two-component
+// mesh attributes default the third component to zero.
+layout(location = 2) in vec3 aUv;
 uniform mat4 uMvp;
 uniform mat4 uModel;
 uniform mat4 uLightSpaceMatrix;
@@ -423,6 +711,7 @@ out vec3 vNormal;
 out vec3 vWorldPos;
 out vec2 vUv;
 out vec4 vLightSpacePos;
+flat out float vShadowFade;
 void main() {
     vec4 world = uModel * vec4(aPos, 1.0);
     vWorldPos = world.xyz;
@@ -432,7 +721,8 @@ void main() {
     mat3 cof = mat3(cross(m[1], m[2]), cross(m[2], m[0]), cross(m[0], m[1]));
     vec3 normal = cof * aNormal;
     vNormal = normalize(dot(m[0], cof[0]) < 0.0 ? -normal : normal);
-    vUv = aUv;
+    vUv = aUv.xy;
+    vShadowFade = aUv.z;
     vLightSpacePos = uLightSpaceMatrix * world;
     gl_Position = uMvp * vec4(aPos, 1.0);
 }`;
@@ -571,6 +861,8 @@ vec3 finishRail(vec3 paint, float sun, float shadow, float gloss) {
     return paint + vec3(1.0, 0.96, 0.85) * (skim * 0.18 + gloss * 0.42) * shadow;
 }
 
+flat in float vShadowFade;
+
 void shadeSurface() {
     vec3 n = normalize(vNormal);
     vec3 sunDir = normalize(vec3(-0.34, 0.40, 0.85));
@@ -584,6 +876,19 @@ void shadeSurface() {
     // Cool skylight on the unlit side, warm key on the crown.
     vec3 hemiFill = mix(vec3(0.70, 0.73, 0.90), vec3(1.04, 1.01, 0.98),
                         clamp(0.30 + 0.33 * n.z + 0.47 * dot(n, sunDir), 0.0, 1.0));
+
+    // Material 30: One tight contact patch and a broader sun shadow.
+    // UV Y grows toward -Y in deck space. The core cancels the offset
+    // in resolveContactShadowPlacement at every marble size.
+    if (uMaterial == 30) {
+        vec2 p = vUv * 2.0 - 1.0;
+        float core = 1.0 - smoothstep(0.08, 0.58, length(p + vec2(0.16, 0.18)));
+        float penumbra = 1.0 - smoothstep(0.20, 0.85, length(p - vec2(0.10, 0.12)));
+        float contact = 1.0 - max(vShadowFade, uPulse);
+        float alpha = (1.12 * core * contact + 0.88 * penumbra) * contact * uColor.a;
+        fragColor = vec4(uColor.rgb * 0.34, alpha);
+        return;
+    }
 
     // Material 4: Soft radial contact AO / glow disc`;
 
@@ -1053,6 +1358,8 @@ function section(src, start, end, replacement) {
 
 export function upgradeShaderSource(src) {
   if (typeof src !== 'string') return src;
+  if (src.includes('uniform int uFinishStyle;') && src.includes('uniform float uRollAngle;')) return MARBLE_FRAG;
+  if (src.includes('uniform float uShadeMode;') && src.includes('uniform vec3 uSphere;')) return SPRITE_FRAG;
   if (src.includes('uniform float uFogMix') && src.includes('uniform float uScroll')) {
     return UPGRADED_SKY_FRAG;
   }

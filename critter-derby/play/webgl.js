@@ -5,7 +5,7 @@ import {
   RIM_DECOR_ART_IDS,
   createWorldUpgrade,
   upgradeShaderSource,
-} from './world_upgrade.js?v=2';
+} from './world_upgrade.js?v=4';
 
 export function createDriver(gl, art) {
   const objects = [null], releases = new Map(), uniforms = new Map();
